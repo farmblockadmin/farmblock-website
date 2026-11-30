@@ -55,11 +55,14 @@
     <section class="tx-pick" id="tx-pick" role="dialog" aria-modal="true" aria-labelledby="tx-pick-h" hidden>
       <div class="tx-pick-in">
         <button type="button" class="tx-close" id="tx-pick-x" aria-label="Đóng">${ICON.x}</button>
+        <div class="tx-xtra" id="tx-xtra">
+          <button type="button" class="tx-xtra-b" id="tx-xtra-b" aria-expanded="false" aria-controls="tx-more">${ICON.tv}<span>Cách xem khác</span><svg class="tx-xtra-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="tx-more" id="tx-more" hidden></div>
+        </div>
         <p class="tx-eyebrow"><i></i>Tự xem</p>
         <h2 id="tx-pick-h">Chọn một hành trình qua vườn Ia Ko</h2>
         <p class="tx-pick-sub">Ngồi yên, máy quay và giọng đọc sẽ đưa bạn đi qua từng điểm, như đi cùng một hướng dẫn viên. Kéo ảnh bất cứ lúc nào để tạm dừng.</p>
         <div class="tx-cards" id="tx-cards"></div>
-        <div class="tx-more" id="tx-more"></div>
         <div class="tx-opts">
           <p class="tx-legend">${Object.entries(ST).map(([k, v]) => `<span class="tx-tt tx-tt-${k}" style="--st:${v.rgb}">${esc(v.ten)}</span>`).join('')}<small>Nét đứt trên ảnh là công trình dự kiến, chưa có thật.</small></p>
         </div>
@@ -98,15 +101,14 @@
       // xem xuyên suốt cho TV: một nút rộng ở hàng dưới
       if (!t.stops.length) return;
       const b = h('button', 'tx-tv'); b.type = 'button'; b.dataset.id = id;
-      b.innerHTML = `<span class="tx-tv-i">${ICON.tv}</span><span class="tx-tv-t"><small>${esc(t.kicker)}</small><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></span>
-        <em>${nStops(t)} điểm dừng · khoảng ${mins(t)} phút${t.lap ? ' · tự lặp lại' : ''}<i>${ICON.arrow}</i></em>`;
+      b.innerHTML = `<span class="tx-tv-i">${ICON.tv}</span><span class="tx-tv-t"><b>${esc(t.title)}</b><span>${esc(t.kicker)}</span><em>${nStops(t)} điểm dừng · khoảng ${mins(t)} phút${t.lap ? ' · tự lặp lại' : ''}</em></span><i>${ICON.arrow}</i>`;
       b.addEventListener('click', () => start(id));
       more.insertBefore(b, more.firstChild); return;
     }
     if (t.sapCo) {
       // chỗ để sẵn cho tour sắp có
       const b = h('button', 'tx-mc soon'); b.type = 'button'; b.dataset.id = id; b.disabled = true; b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = `<small>Sắp có</small><b>${esc(t.title)}</b><span>${esc(t.sub)}</span>`;
+      b.innerHTML = `<span class="tx-tv-t"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></span><small>Sắp có</small>`;
       more.appendChild(b); return;
     }
     const b = h('button', 'tx-tc'); b.type = 'button'; b.dataset.id = id; b.style.setProperty('--tc', t.tint);
@@ -116,6 +118,11 @@
     b.addEventListener('click', () => start(id));
     cards.appendChild(b);
   });
+  // nút nhỏ góc trên phải: các cách xem khác (cả hai hành trình cho TV, timelapse), để màn chọn tập trung vào 2 hành trình
+  const xtraB = $('#tx-xtra-b');
+  const xtra = open => { more.hidden = !open; xtraB.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  xtraB.addEventListener('click', e => { e.stopPropagation(); xtra(more.hidden); });
+  pick.addEventListener('click', e => { if (!more.hidden && !e.target.closest('#tx-xtra')) xtra(false); });
   // thời gian dừng: theo giọng đọc nếu có, không thì theo độ dài chữ
   function dwellOf(s) {
     if (VO[s.id]) return Math.max(s.kieu === 'chuong' ? 5 : 8, VO[s.id] + 1.6);
@@ -288,7 +295,7 @@
     setTimeout(() => cards.firstElementChild && cards.firstElementChild.focus({ preventScroll: true }), 60);
   }
   function closePick() {
-    pick.classList.remove('on'); document.documentElement.classList.remove('tx-picking');
+    xtra(false); pick.classList.remove('on'); document.documentElement.classList.remove('tx-picking');
     setTimeout(() => { if (!pick.classList.contains('on')) pick.hidden = true; }, 350);
   }
   $('#tx-pick-x').addEventListener('click', () => { closePick(); if (lastFocus) lastFocus.focus({ preventScroll: true }); });
@@ -319,7 +326,7 @@
     X.scene = first && first === X.tour.stops[0] ? first.scene : '0713';
     titleEl.classList.remove('chuong');
     await A.setScene(X.scene);
-    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2);
+    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2, -50);
   }
   function stop(silent) {
     if (!X.active) return;
@@ -372,7 +379,9 @@
   // khung hình: điểm cần xem nằm giữa phần ảnh còn trống, không bị thẻ che
   function aimStop(s, ms) {
     const A = api(), [lon, lat] = resolve(s.at), W = A.W, H = A.H, fov = Math.min(118, (s.fov || (s.kieu === 'chuong' ? 104 : 80)) + (A.portrait() ? 14 : 0));
-    if (s.kieu === 'chuong') { A.aim(lon, lat, ms, fov, 0, 3); return; }
+    // góc rộng: không cắm thẳng xuống (ảnh chụp ngay trên vườn sẽ thành "hành tinh nhỏ"), trừ điểm cần nhìn trọn vườn từ trên xuống
+    const lo = s.nhinXuong ? -84 : fov >= 95 ? -50 : -84;
+    if (s.kieu === 'chuong') { A.aim(lon, lat, ms, fov, 0, 3, lo); return; }
     const vf = Math.min(fov, 100), hf = 2 * Math.atan(Math.tan(vf * Math.PI / 360) * W / H) * 180 / Math.PI;
     let dx = 0, dy = 3;
     const r = sideW();
@@ -381,7 +390,7 @@
     else if (r) { const x = (W - r) / 2; dx = ((W / 2 - x) / (W / 2)) * hf / 2 * 0.9; }
     // lệch khung riêng cho từng điểm (độ): nhin: [sang phải, lên trên]
     if (s.nhin) { dx += s.nhin[0] || 0; dy += s.nhin[1] || 0; }
-    A.aim(lon, lat, ms, fov, dx, dy);
+    A.aim(lon, lat, ms, fov, dx, dy, lo);
   }
   const sideW = () => { const A = api(); if (A.portrait()) return 0; return innerHeight < 521 ? Math.min(A.W * 0.46, 380) + 10 : Math.min(460, Math.max(330, A.W * 0.32)) + 24; };
 
@@ -515,7 +524,7 @@
   $('#tx-next').addEventListener('click', () => { X.playing = true; setPP(true); go(X.i + 1); });
   $('#tx-exit').addEventListener('click', () => stop());
   addEventListener('keydown', e => {
-    if (!pick.hidden && e.key === 'Escape') { closePick(); return; }
+    if (!pick.hidden && e.key === 'Escape') { if (!more.hidden) { xtra(false); return; } closePick(); return; }
     if (!X.active || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return;
     const popOpen = !$('#pop').hidden; if (popOpen) return;
     if (e.key === ' ' && !(e.target && e.target.closest && e.target.closest('button,a'))) { e.preventDefault(); X.playing && !X.ended ? pause() : resume(); }

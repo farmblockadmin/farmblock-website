@@ -128,7 +128,7 @@
     const first = X.tour.stops.find(s => s.scene);
     X.scene = first && first === X.tour.stops[0] ? first.scene : '0713';
     await A.setScene(X.scene);
-    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2);
+    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2, -50);
   }
   function stop(silent) {
     if (!X.active) return;
@@ -183,7 +183,7 @@
     if (noi()) { dx = hf * 0.07; dy = -vf * 0.06; }
     else if (A.portrait()) { const sh = Math.min(H * 0.52, 470) + 84, y = (H - sh) * 0.55; dy = -((H / 2 - y) / (H / 2)) * vf / 2 * 0.95; }
     else if (r) { const x = (W - r) / 2; dx = ((W / 2 - x) / (W / 2)) * hf / 2 * 0.9; }
-    A.aim(lon, lat, ms, fov, dx, dy);
+    A.aim(lon, lat, ms, fov, dx, dy, fov >= 95 ? -50 : -84); // góc rộng: không cắm thẳng xuống
   }
   const sideW = () => { const A = api(); if (A.portrait()) return 0; return innerHeight < 521 ? Math.min(A.W * 0.46, 380) + 10 : Math.min(460, Math.max(330, A.W * 0.32)) + 24; };
 
@@ -271,7 +271,7 @@
     if (X.loop) X.loopT = setTimeout(() => { if (X.active && X.ended) start(other || X.tid); }, 9000);
     outroEl.querySelector('[data-go]') && outroEl.querySelector('[data-go]').addEventListener('click', e => { outroEl.classList.remove('on'); start(e.currentTarget.dataset.go); });
     outroEl.querySelector('[data-free]').addEventListener('click', () => stop());
-    const g = A.gc(); A.aim(g[0], g[1], 3600, A.portrait() ? 118 : 112, 0, 4);
+    const g = A.gc(); A.aim(g[0], g[1], 3600, A.portrait() ? 118 : 112, 0, 4, -50);
     setTimeout(() => { const f = outroEl.querySelector('.tx-btn'); f && f.focus({ preventScroll: true }); }, 400);
   }
 

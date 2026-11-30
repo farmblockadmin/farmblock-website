@@ -172,7 +172,8 @@
     if (!board) return;
     const half = viewCam(sc), fr = portrait() ? 0.4 : 0.2;
     // biển: phía bắc vườn cạnh đường vào, đứng thẳng, quay về phía người xem; thu nhỏ nếu chạm thanh menu
-    const bLat = north[1] + (D.local ? 88 : 0.0008), bLon = north[0], top = new THREE.Vector3();
+    // bang: [mét về đông, mét về bắc] dời biển riêng cho cảnh (cảnh chụp ngay trên vườn thì đẩy biển ra xa cho thẳng khung)
+    const bo = sc.bang || [0, 0], bLat = north[1] + (D.local ? 88 + bo[1] : 0.0008 + bo[1] / 110574), bLon = north[0] + (D.local ? bo[0] : bo[0] / (111320 * Math.cos(north[1] * RAD))), top = new THREE.Vector3();
     let w = 0;
     for (let n = 0; n < 8; n++) {
       let a = geoAE(sc, bLon, bLat); board.position.copy(aeDir(sc, a)).multiplyScalar(RS);
@@ -533,6 +534,17 @@
     const d = a.az - S.sc.yaw, el = Math.max(-62, a.el + S.sc.tilt[portrait() ? 1 : 0]), f = sceneFov(S.sc);
     if (ms) flyTo(d, el, ms, f); else { S.d = d; S.el = el; S.fov = f; }
   }
+  // đổi tháng: giữ nguyên chỗ đang nhìn. Tìm điểm mặt đất ở giữa màn hình trong ảnh cũ,
+  // rồi quay ảnh mới về đúng điểm đó (mỗi ảnh chụp ở vị trí, độ cao khác nhau). Giữ độ phóng.
+  function keepView(prev, sc) {
+    S.anim = null;
+    const az = (S.d + prev.yaw) * RAD;
+    if (S.el > -3) { S.d = wrap(S.d + prev.yaw - sc.yaw); return; } // đang nhìn trời: giữ hướng la bàn
+    const g = prev.h / Math.tan(-S.el * RAD), e = g * Math.sin(az), n = g * Math.cos(az);
+    const lon = prev.lon + (D.local ? e : e / (111320 * Math.cos(prev.lat * RAD))), lat = prev.lat + (D.local ? n : n / 110574);
+    const a = geoAE(sc, lon, lat);
+    S.d = wrap(a.az - sc.yaw); S.el = Math.max(-88, Math.min(-3, a.el));
+  }
   async function setScene(id, first) {
     const sc = C.scenes.find(s => s.id === id) || C.scenes[0];
     if (S.sc && S.sc.id === sc.id) return;
@@ -547,10 +559,9 @@
     }
     matA.map = tex; matA.needsUpdate = true; matB.opacity = 0;
     S.sc = sc;
-    if (prev) S.d = wrap(S.d + prev.yaw - sc.yaw); // giữ hướng la bàn khi đổi ảnh
+    if (prev && !first) keepView(prev, sc); else aimGarden(0);
     polys = buildPolys(sc);
     items.forEach(it => { it.dir = sc.devices ? geoDir(sc, it.lon, it.lat) : null; });
-    aimGarden(first ? 0 : 1400);
     S.introAt = performance.now() - (first ? 0 : 200);
     placeSigns(sc);
     subEl.textContent = sc.sub; metaEl.textContent = sc.meta; dateEl.textContent = sc.illus ? 'Phối cảnh 3D' : sc.date; illusEl.hidden = !sc.illus;
@@ -658,7 +669,7 @@
       gc: () => GC, lake: () => lc, boundary: () => D.boundary, zoneC: id => { const z = D.zones.find(q => q.id === id); return z && areaC(z.ring); },
       vfov: () => Math.min(S.fov, 100),
       proj(lon, lat, z = 0) { if (!S.sc) return null; toCam(aeDir(S.sc, geoAE(S.sc, lon, lat, z)).multiplyScalar(R), tmpB); return tmpB.z < NEAR ? toScreen(tmpB) : null; },
-      aim(lon, lat, ms, fov, dx = 0, dy = 0) { const a = geoAE(S.sc, lon, lat); flyTo(a.az - S.sc.yaw + dx, Math.max(-84, Math.min(-4, a.el + dy)), ms, fov); },
+      aim(lon, lat, ms, fov, dx = 0, dy = 0, lo = -84) { const a = geoAE(S.sc, lon, lat); flyTo(a.az - S.sc.yaw + dx, Math.max(lo, Math.min(-4, a.el + dy)), ms, fov); },
       zonePath(id, from = 0, to = 1) { const z = polys && polys.zones.find(q => q.id === id); if (!z) return null; const r = screenRuns(z.pts, from, to); return r.length ? { p: pathOf(r, to >= 1), full: allInFront(z.pts) } : null; },
       saber, flying: () => !!S.anim
     };

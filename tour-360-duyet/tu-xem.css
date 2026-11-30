@@ -341,3 +341,35 @@
 .tx-cc.off,.tx-rep.off{color:rgba(255,255,255,.45)}
 .tx-rep:not(.off){color:rgb(var(--tx))}
 .tx-cd{margin-top:14px;font-size:13px;color:rgba(255,255,255,.62)}
+
+/* 30/11 chiều: nút Thoát đỏ cho dễ thấy; cách xem khác gom vào nút nhỏ góc trên phải */
+.tx-exit{background:#d64035;color:#fff;box-shadow:0 6px 18px -6px rgba(214,64,53,.7)}
+.tx-exit:hover,.tx-exit:focus-visible{background:#b9342b}
+.tx-exit span{font-weight:600}
+.tx-pick .tx-eyebrow{min-height:44px}
+.tx-xtra{position:absolute;right:56px;top:0;z-index:3}
+.tx-xtra-b{height:44px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;border-radius:22px;color:#fff;font-size:14px;font-weight:500;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .2s}
+.tx-xtra-b:hover,.tx-xtra-b[aria-expanded="true"]{background:rgba(255,255,255,.16)}
+.tx-xtra-b>svg:first-child{width:18px;height:18px;color:rgb(181,227,131)}
+.tx-xtra-c{width:16px;height:16px;transition:transform .2s}
+.tx-xtra-b[aria-expanded="true"] .tx-xtra-c{transform:rotate(180deg)}
+.tx-pick .tx-more{position:absolute;right:0;top:52px;width:min(360px,calc(100vw - 32px));margin:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(10,22,13,.97);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 24px 50px -16px rgba(0,0,0,.8)}
+.tx-pick .tx-more[hidden]{display:none}
+.tx-pick .tx-tv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:none;box-shadow:none}
+.tx-pick .tx-tv:hover,.tx-pick .tx-tv:focus-visible{background:rgba(181,227,131,.14);box-shadow:none}
+.tx-pick .tx-tv-i{width:38px;height:38px;border-radius:11px}
+.tx-pick .tx-tv-i svg{width:21px;height:21px}
+.tx-pick .tx-tv-t{gap:2px}
+.tx-pick .tx-tv-t b{font-size:15px}
+.tx-pick .tx-tv-t>span{display:block;font-size:12px;color:rgba(255,255,255,.62);line-height:1.35}
+.tx-pick .tx-tv-t em{font-style:normal;font-size:12px;color:rgb(181,227,131)}
+.tx-pick .tx-tv>i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(181,227,131);color:#0c1f10}
+.tx-pick .tx-tv>i svg{width:14px;height:14px}
+.tx-pick .tx-mc{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px 10px 62px;border-radius:12px;background:none;box-shadow:none;outline:none}
+.tx-pick .tx-mc small{flex:none;font-size:10.5px;padding:3px 8px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.tx-pick .tx-mc .tx-tv-t{flex:1}
+@media (max-width:600px){
+  .tx-xtra-b span{display:none}
+  .tx-xtra-b{padding:0 10px 0 12px}
+  .tx-pick .tx-tv-t>span{display:none}
+}

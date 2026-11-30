@@ -8,8 +8,8 @@
 // kieu          'chuong' = màn tiêu đề mở một chương (chỉ cần kicker, title, sub)
 // at            chỗ máy quay bay tới: id điểm nóng ('ho', 'nha-dieu-hanh', 'tram'), 'khu-A'..., 'vuon' (cả vườn)
 //               hoặc id một công trình dự kiến trong quyHoach (vd 'ho-phan')
-// fov           độ mở khi dừng (nhỏ = gần) · nhin: [độ sang phải, độ lên trên] để chỉnh khung riêng điểm này
-//               nhinXuong: true cho phép nhìn thẳng từ trên xuống cả vườn khi góc rộng (mặc định góc rộng không cắm xuống quá 50°) · scene: đổi cảnh trước khi bay ('0408', '0711', '0713')
+// fov           độ mở khi dừng (nhỏ = gần) · nhin: [độ sang phải, độ lên trên] để chỉnh khung riêng điểm này · scene: đổi cảnh trước khi bay ('0408', '0711', '0713c')
+//               '0713c' là ảnh bay thấp 126 m cũ, ẩn khỏi thanh chọn tháng, chỉ dùng cho Tự xem (góc nhìn điện ảnh)
 // kicker, title, lead, text   chữ trên thẻ
 // loi           lời đọc (giọng Hải Đăng), kể đủ cả "vì sao"; đọc xong mới sang điểm sau. Số viết bằng chữ số,
 //               đơn vị viết như đọc (mét khối, ki lô oát). Sửa lời thì đọc lại giọng cho riêng mục đó.
@@ -97,7 +97,7 @@ window.FB360_TUXEM = {
 
     { id: 'gieng', trangThai: 'da-co', hanhTrinh: { nong: 20 },
       loi: 'Tháng 6, giàn khoan được đưa vào vườn. Ở nhiều vùng Tây Nguyên, kênh mương thủy lợi không chạy tới, nước chỉ nằm dưới lòng đất. Một cái giếng chỉ cho ra một lượng nước có hạn. Vào mùa khô, khi mực nước hạ xuống, giếng ra càng ít. Vì thế, vườn không trông vào một giếng. Hiện có 3 giếng khoan, cùng bơm dồn nước về một hồ trữ. Nhiều giếng cùng chạy thì hồ mới đầy kịp, trước khi cây cần nước.',
-      scene: '0713', at: 'ho', fov: 66, kicker: 'Tháng 6/2026', title: 'Ba giếng cho một hồ',
+      scene: '0713c', at: 'ho', fov: 66, kicker: 'Tháng 6/2026', title: 'Ba giếng cho một hồ',
       lead: 'Có nước rồi mới có cây.',
       text: 'Trước khi trồng một cây nào, vườn khoan giếng. Hiện có 3 giếng, cùng bơm dồn về hồ trữ.',
       viSao: 'Như nhiều vùng Tây Nguyên, kênh mương thủy lợi không chạy tới vườn, nước chỉ có dưới đất. Một giếng cho ra lượng nước có hạn, vào mùa khô mực nước hạ thì ra càng ít. Vì vậy vườn không trông vào một giếng: nhiều giếng cùng bơm thì hồ mới đầy kịp.',
@@ -210,7 +210,7 @@ window.FB360_TUXEM = {
 
     { id: 'ba-ho', trangThai: 'du-kien', hanhTrinh: { nong: 140 },
       loi: 'Khi triển khai xong, hồ phân và hai hồ nước sẽ nối thông với nhau, nối tiếp với trang trại chăn nuôi. Khu nào thiếu nước có thể lấy từ hồ bên cạnh. Nước phân được pha vào nước tưới, theo lượng chuyên gia đặt cho từng giai đoạn của cây. Cả vườn thành một hệ thống chung, không phải mỗi khu tự lo. Mỗi hạng mục làm xong sẽ chuyển từ dự kiến sang đã có, ngay trong hành trình này.',
-      at: 'vuon', fov: 112, nhinXuong: true, kicker: 'Quy hoạch · Cả vườn', title: 'Ba hồ thông nhau',
+      at: 'ho', fov: 112, nhin: [14, -14], kicker: 'Quy hoạch · Cả vườn', title: 'Ba hồ thông nhau',
       lead: 'Nước và phân đi chung một mạng.',
       text: 'Khi triển khai xong, hồ phân và hai hồ nước nối thông nhau, nối tiếp với trang trại chăn nuôi.',
       viSao: 'Hồ thông nhau thì khu nào thiếu nước lấy được từ hồ bên cạnh, nước phân pha vào nước tưới theo lượng chuyên gia đặt. Cả vườn thành một hệ thống, không phải mỗi khu tự lo.',
@@ -271,7 +271,7 @@ window.FB360_TUXEM = {
 
     { id: 'camera', trangThai: 'dang-lam', hanhTrinh: { tech: 60 },
       loi: 'Lớp thứ năm là hình ảnh. Camera chạy bằng pin mặt trời, gắn trên cột, góc nhìn khoảng 110 độ, đặt ở chỗ thấy được nhiều hàng cây nhất. Vườn bố trí 22 vị trí camera trên khắp vùng trồng, triển khai dần theo quy hoạch. Vì sao cần camera? Vườn được vận hành tập trung, chuyên gia ở xa. Camera cho thấy việc tưới, phun, làm cỏ có được làm thật, có đúng lúc không, và cây đang lên ra sao, mà không cần lái xe lên vườn mỗi ngày. Nhật ký canh tác vì thế có hình làm chứng.',
-      at: 'vuon', fov: 116, nhinXuong: true, nhin: [0, -16], kicker: 'Lớp 4 · Hình ảnh', title: 'Camera trên cột',
+      at: 'vuon', fov: 98, nhin: [0, -6], kicker: 'Lớp 4 · Hình ảnh', title: 'Camera trên cột',
       lead: 'Nhật ký có hình làm chứng.',
       text: 'Camera chạy pin mặt trời, góc nhìn khoảng 110°, đặt ở chỗ thấy nhiều hàng cây nhất. Vườn bố trí 22 vị trí trên khắp vùng trồng, triển khai dần theo quy hoạch.',
       viSao: 'Vườn được vận hành tập trung, chuyên gia ở xa. Camera cho thấy việc tưới, phun, làm cỏ có làm thật, đúng lúc, và cây đang lên ra sao, không cần lái xe lên vườn mỗi ngày.',
@@ -317,7 +317,7 @@ window.FB360_TUXEM = {
 
     { id: 'cn-nuoc', trangThai: 'du-kien', hanhTrinh: { tech: 110 },
       loi: 'Cùng với ba hồ thông nhau, quy hoạch sắp tới sẽ triển khai thêm công nghệ cho nước. Đo mực nước từng hồ, đếm nước từng giếng bơm lên, và lượng nước chuyển giữa các hồ. Vì sao điều này quan trọng? Ở Tây Nguyên, các giếng trong một vùng cùng hút chung một tầng nước ngầm. Khoan thêm giếng không tạo ra nước mới. Đo được từng mét khối, là cách để vườn đi hết mùa khô, mà không hút cạn phần nước của các vườn xung quanh.',
-      at: 'vuon', fov: 108, nhinXuong: true, kicker: 'Lớp 2 · Nước, mở rộng', title: 'Công nghệ cho ba hồ nước',
+      at: 'ho-moi', fov: 100, kicker: 'Lớp 2 · Nước, mở rộng', title: 'Công nghệ cho ba hồ nước',
       lead: 'Biết từng giếng bơm bao nhiêu, từng hồ còn bao nhiêu.',
       text: 'Cùng với ba hồ thông nhau, vườn sẽ triển khai đo mực nước từng hồ, lượng nước từng giếng và nước chuyển giữa các hồ [cần xác nhận: thiết bị cụ thể].',
       viSao: 'Các giếng trong một vùng hút chung một tầng nước, khoan thêm giếng không tạo ra nước mới. Đo được từng khối nước là cách để vườn đi hết mùa khô mà không hút cạn phần nước của các vườn xung quanh.',

@@ -68,7 +68,7 @@
   function dwellOf(s) { return Math.min(17, Math.max(10.5, 4 + (s.text.length + (s.lead || '').length) * 0.05 + (s.timeline ? 2 : 0))); }
 
   // ---------- trạng thái ----------
-  const X = { layout: 'noi', loop: false, cx: 0, cy: 0, active: false, playing: false, tour: null, tid: '', i: -1, clock: 0, last: 0, stopAt: 0, cardAt: 0, dwell: 0, fly: 0, fxAt: 0, slides: [], cur: -1, scene: '0713', busy: false, ended: false };
+  const X = { layout: 'noi', loop: false, cx: 0, cy: 0, active: false, playing: false, tour: null, tid: '', i: -1, clock: 0, last: 0, stopAt: 0, cardAt: 0, dwell: 0, fly: 0, fxAt: 0, slides: [], cur: -1, scene: '0713c', busy: false, ended: false };
   const api = () => C.api;
   let lastFocus = null;
   // lựa chọn của người xem: nhớ trên máy này (không có cũng chạy bình thường)
@@ -126,9 +126,9 @@
     titleEl.hidden = false; requestAnimationFrame(() => titleEl.classList.add('on'));
     X.titleUntil = X.clock + (A.reduce ? 1.6 : 3.4);
     const first = X.tour.stops.find(s => s.scene);
-    X.scene = first && first === X.tour.stops[0] ? first.scene : '0713';
+    X.scene = first && first === X.tour.stops[0] ? first.scene : '0713c';
     await A.setScene(X.scene);
-    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2, -50);
+    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2);
   }
   function stop(silent) {
     if (!X.active) return;
@@ -140,6 +140,8 @@
     setTimeout(() => { if (!X.active) { titleEl.hidden = true; bar.hidden = true; card.hidden = true; if (outroEl) outroEl.hidden = true; } }, 450);
     const A = api(); A.S.selZone = null; A.markMini(null); A.items.forEach(x => x.el.classList.remove('sel', 'txf'));
     if (!silent && lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    // thoát Tự xem đang ở ảnh bay thấp (cảnh ẩn): về ảnh mặc định, khung nhìn trọn vườn
+    if (!silent && A.S.sc && A.S.sc.an) A.setScene(C.defaultScene).then(() => { if (!X.active && A.home) A.home(1400); });
   }
 
   // ---------- điểm dừng ----------
@@ -156,7 +158,7 @@
     X.busy = true; X.ended = false; X.i = i; titleEl.classList.remove('on'); document.documentElement.classList.remove('tx-ended');
     const s = X.tour.stops[i];
     hideCard(); outroEl && outroEl.classList.remove('on');
-    const sc = s.scene || (X.scene === '0408' ? '0713' : X.scene);
+    const sc = s.scene || (X.scene === '0408' ? '0713c' : X.scene);
     const switching = sc !== (A.S.sc && A.S.sc.id);
     X.scene = sc;
     if (switching) await A.setScene(sc);
@@ -183,7 +185,7 @@
     if (noi()) { dx = hf * 0.07; dy = -vf * 0.06; }
     else if (A.portrait()) { const sh = Math.min(H * 0.52, 470) + 84, y = (H - sh) * 0.55; dy = -((H / 2 - y) / (H / 2)) * vf / 2 * 0.95; }
     else if (r) { const x = (W - r) / 2; dx = ((W / 2 - x) / (W / 2)) * hf / 2 * 0.9; }
-    A.aim(lon, lat, ms, fov, dx, dy, fov >= 95 ? -50 : -84); // góc rộng: không cắm thẳng xuống
+    A.aim(lon, lat, ms, fov, dx, dy);
   }
   const sideW = () => { const A = api(); if (A.portrait()) return 0; return innerHeight < 521 ? Math.min(A.W * 0.46, 380) + 10 : Math.min(460, Math.max(330, A.W * 0.32)) + 24; };
 
@@ -271,7 +273,7 @@
     if (X.loop) X.loopT = setTimeout(() => { if (X.active && X.ended) start(other || X.tid); }, 9000);
     outroEl.querySelector('[data-go]') && outroEl.querySelector('[data-go]').addEventListener('click', e => { outroEl.classList.remove('on'); start(e.currentTarget.dataset.go); });
     outroEl.querySelector('[data-free]').addEventListener('click', () => stop());
-    const g = A.gc(); A.aim(g[0], g[1], 3600, A.portrait() ? 118 : 112, 0, 4, -50);
+    const g = A.gc(); A.aim(g[0], g[1], 3600, A.portrait() ? 118 : 112, 0, 4);
     setTimeout(() => { const f = outroEl.querySelector('.tx-btn'); f && f.focus({ preventScroll: true }); }, 400);
   }
 

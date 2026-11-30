@@ -4,14 +4,17 @@ window.FB360 = {
   // Ảnh drone thật: GPS, độ cao so với điểm cất cánh và hướng gimbal đọc trong XMP của ảnh DJI.
   // devices: có hiện điểm thiết bị không (tháng 4 chưa lắp gì). fov: góc nhìn lúc mở cảnh.
   scenes: [
-    { id: '0408', src: 'pano/0408', thumb: 'pano/thumb-0408.webp', label: 'Tháng 4', short: 'Tháng 4', date: '08/04/2026', lat: -251.9, lon: 44.3, h: 417.7, yaw: 99.1, fov: 104, tilt: [4, -2], devices: false, trace: true, dry: true, // tháng 4 chưa đào hồ: ranh B1 không khoét chỗ hồ
+    { id: '0408', src: 'pano/0408', thumb: 'pano/thumb-0408.webp', label: 'Tháng 4', short: 'Tháng 4', date: '08/04/2026', lat: -251.9, lon: 44.3, h: 417.7, yaw: 99.1, fov: 104, devices: false, trace: true, dry: true, // tháng 4 chưa đào hồ: ranh B1 không khoét chỗ hồ
       meta: 'Bay cao 418 m', sub: 'Đất mới khai hoang, chưa đào hồ, chưa trồng. Góc nhìn rộng nhất, thấy cả vùng xung quanh.' },
-    { id: '0711', src: 'pano/0711', thumb: 'pano/thumb-0711.webp', label: 'Tháng 7', short: 'Tháng 7', date: '11/07/2026', lat: -118, lon: -97.8, h: 195.3, yaw: 180.5, fov: 98, tilt: [8, -4], devices: true,
+    { id: '0711', src: 'pano/0711', thumb: 'pano/thumb-0711.webp', label: 'Tháng 7', short: 'Tháng 7', date: '11/07/2026', lat: -118, lon: -97.8, h: 195.3, yaw: 180.5, fov: 98, devices: true,
       meta: 'Bay 195 m, ngay trên hồ', sub: 'Vườn vừa trồng xong, nhìn thẳng xuống hồ trữ nước và Nhà điều hành.' },
-    { id: '0713', src: 'pano/0713', thumb: 'pano/thumb-0713.webp', label: 'Tháng 9', short: 'Tháng 9', date: '09/2026', lat: -72.5, lon: 44, h: 302, yaw: 177.8, fov: 98, tilt: [34, 28], bang: [-367, 196], devices: true,
-      meta: 'Bay cao khoảng 300 m', sub: 'Cà phê đã phủ xanh các khu, thấy trọn vườn cùng hồ trữ nước và Nhà điều hành.' },
+    { id: '0713', src: 'pano/0713', thumb: 'pano/thumb-0713.webp', label: 'Tháng 9', short: 'Tháng 9', date: '09/2026', lat: -66.6, lon: 26.6, h: 328.5, yaw: 180.65, nghieng: [1.86, 4.64], fov: 98, bang: [-384, 201], devices: true,
+      meta: 'Bay cao khoảng 330 m', sub: 'Cà phê đã phủ xanh các khu, thấy trọn vườn cùng hồ trữ nước và Nhà điều hành.' },
+    // Ảnh bay thấp 126 m cũ (cùng đợt cà phê xanh): ẩn khỏi thanh chọn tháng, chỉ Tự xem dùng cho góc nhìn điện ảnh. nut: nút tháng sáng lên khi đang ở cảnh này
+    { id: '0713c', an: true, nut: '0713', src: 'pano/0713c', thumb: 'pano/thumb-0713.webp', label: 'Tháng 9', short: 'Tháng 9', date: '09/2026', lat: -138.8, lon: 13, h: 126.2, yaw: 14.6, fov: 98, devices: true,
+      meta: 'Bay thấp 126 m', sub: 'Nhìn rõ từng hàng cà phê con và các điểm thiết bị đang chạy.' },
     // Ảnh 08/04 phủ hàng cà phê dựng 3D theo quy hoạch (lấy từ tour Panoee "360 flycam"). Luôn ghi minh hoạ.
-    { id: '3d', src: 'pano/3d', thumb: 'pano/thumb-3d.webp', label: '3D', short: '3D', date: 'Quy hoạch', illus: true, trace: true, lat: -251.9, lon: 44.3, h: 417.7, yaw: 99.1, fov: 104, tilt: [4, -2], devices: false,
+    { id: '3d', src: 'pano/3d', thumb: 'pano/thumb-3d.webp', label: '3D', short: '3D', date: 'Quy hoạch', illus: true, trace: true, lat: -251.9, lon: 44.3, h: 417.7, yaw: 99.1, fov: 104, devices: false,
       meta: 'Phối cảnh 3D trên ảnh drone 08/04/2026', sub: 'Vườn Ia Ko theo quy hoạch, dựng 3D trên ảnh drone thật.' }
   ],
   // biển chào mừng đặt phía bắc vườn, cạnh đường vào

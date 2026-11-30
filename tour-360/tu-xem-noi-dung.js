@@ -24,7 +24,7 @@ window.FB360_TUXEM = {
           stats: [['22', 'ha đất vườn'], ['8', 'khu trồng']],
           media: [{ src: 'tu-xem/m/tren-cao-2.mp4', cap: 'Flycam tháng 6: hồ còn là hố đất · 15/06/2026' }, { src: '../img/about-redsoil.webp', cap: 'Đất đỏ bazan Tây Nguyên', illus: true }],
           fx: [{ t: 'boundary' }] },
-        { scene: '0713', at: 'ho', fov: 64, kicker: 'Tháng 6/2026', title: 'Nước đến trước',
+        { scene: '0713c', at: 'ho', fov: 64, kicker: 'Tháng 6/2026', title: 'Nước đến trước',
           text: 'Trước khi trồng một cây nào, vườn khoan giếng sâu 150 m và đào hồ lót bạt để trữ nước. Mùa khô Tây Nguyên kéo dài nhiều tháng, có hồ thì cây không bị khát.',
           lead: 'Có nước rồi mới có cây.',
           stats: [['150', 'm giếng khoan'], ['1.800', 'm² mặt hồ']],

@@ -45,8 +45,17 @@
   // z: độ cao so với mặt đất (m)
   function geoAE(sc, lon, lat, z = 0) {
     // D.local: bản công khai đã đổi toạ độ sang mét so với một điểm gốc (không lộ GPS)
-    const e = D.local ? lon - sc.lon : (lon - sc.lon) * 111320 * Math.cos(sc.lat * RAD), n = D.local ? lat - sc.lat : (lat - sc.lat) * 110574, d = Math.hypot(e, n);
-    return { az: Math.atan2(e, n) / RAD, el: Math.atan2(z - sc.h, d) / RAD, dist: Math.hypot(d, z - sc.h) };
+    let e = D.local ? lon - sc.lon : (lon - sc.lon) * 111320 * Math.cos(sc.lat * RAD), n = D.local ? lat - sc.lat : (lat - sc.lat) * 110574, u = z - sc.h;
+    const dist = Math.hypot(e, n, u);
+    if (sc.nghieng) [e, n, u] = tiltV(sc.nghieng, e, n, u);
+    return { az: Math.atan2(e, n) / RAD, el: Math.atan2(u, Math.hypot(e, n)) / RAD, dist };
+  }
+  // nghieng: [pitch, roll] độ, ảnh 360 chụp hơi nghiêng (máy bay không cân hẳn). Quay hướng thật sang hướng trong ảnh; back: quay ngược.
+  function tiltV([p, r], e, n, u, back) {
+    p *= RAD; r *= RAD;
+    if (back) { const e1 = e * Math.cos(r) - u * Math.sin(r), u1 = e * Math.sin(r) + u * Math.cos(r); return [e1, n * Math.cos(p) + u1 * Math.sin(p), -n * Math.sin(p) + u1 * Math.cos(p)]; }
+    const n2 = n * Math.cos(p) - u * Math.sin(p), u2 = n * Math.sin(p) + u * Math.cos(p);
+    return [e * Math.cos(r) + u2 * Math.sin(r), n2, -e * Math.sin(r) + u2 * Math.cos(r)];
   }
   const aeDir = (sc, a) => uvVec(0.5 + (a.az - sc.yaw) / 360, 0.5 + a.el / 180);
   const geoDir = (sc, lon, lat) => aeDir(sc, geoAE(sc, lon, lat)).multiplyScalar(R);
@@ -161,7 +170,7 @@
   // máy ảnh tạm ở góc nhìn mặc định của cảnh, để đặt biển và dòng chữ theo đúng chỗ người xem thấy
   const tcam = new THREE.PerspectiveCamera(80, 1, 0.05, 2000);
   function viewCam(sc) {
-    const a = geoAE(sc, GC[0], GC[1]), d = a.az - sc.yaw, el = Math.max(-62, a.el + sc.tilt[portrait() ? 1 : 0]), f = sceneFov(sc);
+    const { d, el, f } = gardenView(sc);
     const fw = uvVec(0.5 + d / 360, 0.5 + el / 180);
     tcam.fov = Math.min(f, 100); tcam.aspect = (W || 1) / (H || 1); tcam.updateProjectionMatrix();
     tcam.position.copy(fw).multiplyScalar(-camOff(f) * R); tcam.lookAt(tcam.position.clone().add(fw)); tcam.updateMatrixWorld();
@@ -520,6 +529,7 @@
   // ---------- cảnh: thẻ có ảnh xem trước ----------
   const scenesEl = $('#scenes');
   C.scenes.forEach(sc => {
+    if (sc.an) return; // cảnh ẩn: chỉ Tự xem dùng
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'sc'; b.dataset.id = sc.id;
     b.innerHTML = `<span class="th"><img src="${sc.thumb}" alt="" width="320" height="180" decoding="async">${sc.illus ? '<span class="tag3">Minh hoạ</span>' : ''}</span><span class="tx"><b><span class="lgx">${sc.label}</span><span class="shx">${sc.short}</span></b><small>${sc.date}</small></span>`;
@@ -528,28 +538,96 @@
     scenesEl.appendChild(b);
   });
   let switching = 0;
-  // mở cảnh: nhìn về giữa vườn, góc nhìn rộng
+  // mở cảnh: khung hình chuẩn "thấy trọn vườn", giống nhau ở mọi tháng. Tìm hướng nhìn và độ phóng để
+  // ranh vườn nằm gọn trong khung (trừ chỗ thanh chọn tháng ở dưới và bản đồ nhỏ bên phải).
+  const gvCache = {};
+  function gardenView(sc) {
+    const pt = portrait(), key = sc.id + ':' + Math.round(W / 40) + 'x' + Math.round(H / 40);
+    if (gvCache[key]) return gvCache[key];
+    const T = pt ? [-0.94, 0.94, 0.42, -0.62] : [-0.7, 0.6, 0.6, -0.92]; // trái, phải, trên, dưới
+    const dirs = D.boundary.map(p => aeDir(sc, geoAE(sc, p[0], p[1])).multiplyScalar(R));
+    const cost = ([d, el, f]) => {
+      if (el < -89 || el > 10 || f < FOV[0] || f > FOV[1]) return 1e9;
+      setCam(d, el, f); let l = 9, r = -9, t = -9, b = 9, bad = 0;
+      for (const v of dirs) { mv.copy(v).project(mcam); if (mv.z > 1) { bad++; continue; } l = Math.min(l, mv.x); r = Math.max(r, mv.x); t = Math.max(t, mv.y); b = Math.min(b, mv.y); }
+      return bad * 5 + 0.002 * wrap(d + sc.yaw) ** 2 + (l - T[0]) ** 2 + (r - T[1]) ** 2 + (t - T[2]) ** 2 + (b - T[3]) ** 2;
+    };
+    const a = geoAE(sc, GC[0], GC[1]);
+    const v = nm(cost, [-sc.yaw, Math.max(-80, a.el - 8), sceneFov(sc)], [8, 6, 10]); // phía bắc lên trên như bản đồ
+    return (gvCache[key] = { d: wrap(v[0]), el: v[1], f: v[2] });
+  }
   function aimGarden(ms) {
-    const a = geoAE(S.sc, GC[0], GC[1]);
-    const d = a.az - S.sc.yaw, el = Math.max(-62, a.el + S.sc.tilt[portrait() ? 1 : 0]), f = sceneFov(S.sc);
+    const { d, el, f } = gardenView(S.sc);
     if (ms) flyTo(d, el, ms, f); else { S.d = d; S.el = el; S.fov = f; }
   }
-  // đổi tháng: giữ nguyên chỗ đang nhìn. Tìm điểm mặt đất ở giữa màn hình trong ảnh cũ,
-  // rồi quay ảnh mới về đúng điểm đó (mỗi ảnh chụp ở vị trí, độ cao khác nhau). Giữ độ phóng.
+  // Nelder–Mead 3 biến (vài trăm phép tính, 1–2 ms)
+  function nm(cost, x0, st, it = 240) {
+    let P = [x0], F;
+    st.forEach((v, i) => { const x = x0.slice(); x[i] += v; P.push(x); });
+    F = P.map(cost);
+    for (let k = 0; k < it; k++) {
+      const o = [0, 1, 2, 3].sort((i, j) => F[i] - F[j]); P = o.map(i => P[i]); F = o.map(i => F[i]);
+      const c = [0, 1, 2].map(j => (P[0][j] + P[1][j] + P[2][j]) / 3), at = t => c.map((v, j) => v + t * (P[3][j] - v));
+      const r = at(-1), fr = cost(r);
+      if (fr < F[0]) { const e2 = at(-2), fe = cost(e2); [P[3], F[3]] = fe < fr ? [e2, fe] : [r, fr]; }
+      else if (fr < F[2]) { P[3] = r; F[3] = fr; }
+      else { const k2 = at(0.5), fk = cost(k2); if (fk < F[3]) { P[3] = k2; F[3] = fk; } else for (let i = 1; i < 4; i++) { P[i] = P[i].map((v, j) => (v + P[0][j]) / 2); F[i] = cost(P[i]); } }
+    }
+    return P[F.indexOf(Math.min(...F))];
+  }
+  // đổi tháng: giữ nguyên khung hình. Lấy 9 điểm mặt đất trên màn hình ở ảnh cũ, rồi tìm hướng nhìn
+  // và độ phóng của ảnh mới để 9 điểm đó nằm đúng chỗ cũ (mỗi ảnh chụp ở vị trí, độ cao khác nhau).
+  const mcam = new THREE.PerspectiveCamera(80, 1, 0.05, 2000), mv = new THREE.Vector3(), mo = new THREE.Vector3();
+  function setCam(d, el, f) {
+    mcam.fov = Math.min(f, 100); mcam.aspect = (W || 1) / (H || 1); mcam.updateProjectionMatrix();
+    const fw = uvVec(0.5 + d / 360, 0.5 + el / 180);
+    mcam.position.copy(fw).multiplyScalar(-camOff(f) * R); mcam.lookAt(mcam.position.clone().add(fw)); mcam.updateMatrixWorld();
+  }
+  // điểm màn hình (-1..1) -> [lon, lat] mặt đất trong cảnh sc (theo máy ảnh mcam); null nếu nhìn lên trời
+  function screenGround(sc, x, y) {
+    mv.set(x, y, 0.5).unproject(mcam); mo.copy(mcam.position); mv.sub(mo).normalize();
+    const b = mo.dot(mv), t = -b + Math.sqrt(b * b - mo.lengthSq() + R * R), p = mo.addScaledVector(mv, t).normalize();
+    const az = (Math.atan2(p.z, p.x) / (2 * Math.PI) - 0.5) * 360 + sc.yaw, el = (0.5 - Math.acos(p.y) / Math.PI) * 180;
+    let e = Math.cos(el * RAD) * Math.sin(az * RAD), n = Math.cos(el * RAD) * Math.cos(az * RAD), u = Math.sin(el * RAD);
+    if (sc.nghieng) [e, n, u] = tiltV(sc.nghieng, e, n, u, true);
+    if (u > -0.06) return null;
+    const k = sc.h / -u; e *= k; n *= k;
+    return D.local ? [sc.lon + e, sc.lat + n] : [sc.lon + e / (111320 * Math.cos(sc.lat * RAD)), sc.lat + n / 110574];
+  }
   function keepView(prev, sc) {
     S.anim = null;
-    const az = (S.d + prev.yaw) * RAD;
-    if (S.el > -3) { S.d = wrap(S.d + prev.yaw - sc.yaw); return; } // đang nhìn trời: giữ hướng la bàn
-    const g = prev.h / Math.tan(-S.el * RAD), e = g * Math.sin(az), n = g * Math.cos(az);
-    const lon = prev.lon + (D.local ? e : e / (111320 * Math.cos(prev.lat * RAD))), lat = prev.lat + (D.local ? n : n / 110574);
-    const a = geoAE(sc, lon, lat);
-    S.d = wrap(a.az - sc.yaw); S.el = Math.max(-88, Math.min(-3, a.el));
+    setCam(S.d, S.el, S.fov);
+    const k = S.kept, same = k && Math.abs(k.d - S.d) < 0.01 && Math.abs(k.el - S.el) < 0.01 && Math.abs(k.fov - S.fov) < 0.01;
+    // chưa kéo, chưa phóng từ lần đổi trước: dùng lại đúng 9 điểm đất cũ, đi qua lại nhiều tháng không bị trôi khung
+    const pts = same ? k.pts : [];
+    if (!same) for (const y of [-0.6, 0, 0.6]) for (const x of [-0.6, 0, 0.6]) { const g = screenGround(prev, x, y); if (g) pts.push([x, y, g]); }
+    const mid = pts.find(p => !p[0] && !p[1]);
+    if (!mid) { S.d = wrap(S.d + prev.yaw - sc.yaw); return; } // đang nhìn trời: giữ hướng la bàn
+    const a = geoAE(sc, mid[2][0], mid[2][1]), asp = (W || 1) / (H || 1), hd = S.d + prev.yaw;
+    const dirs = pts.map(p => [p[0], p[1], aeDir(sc, geoAE(sc, p[2][0], p[2][1])).multiplyScalar(R)]);
+    const lim = ([d, el, f]) => [d, Math.max(-89, Math.min(20, el)), clampF(f)];
+    const cost = x => {
+      const [d, el, f] = lim(x), out = (x[1] - el) ** 2 + (x[2] - f) ** 2; // ra ngoài giới hạn: phạt mềm, không chặn cứng
+      setCam(d, el, f); let s = 0.01 * out + 0.001 * wrap(d + sc.yaw - hd) ** 2; // giữ hướng la bàn, không xoay khung khi ảnh mới không chứa hết
+      // sai số theo góc giữa tia tới điểm đất và tia qua chỗ cũ trên màn hình (trơn cả khi điểm lọt ra sau máy ảnh)
+      for (const [x, y, v] of dirs) { mv.set(x, y, 0.5).unproject(mcam).sub(mcam.position).normalize(); mo.copy(v).sub(mcam.position).normalize(); s += 8 * (1 - mv.dot(mo)); }
+      return s;
+    };
+    // hai điểm xuất phát (nhắm điểm giữa / giữ hướng cũ), mỗi lần chạy lại một vòng cho khỏi kẹt
+    let v = null, best = 1e9;
+    const f0 = Math.min(S.fov, FOV[1] - 12);
+    for (const x0 of [[a.az - sc.yaw, a.el, f0], [hd - sc.yaw, Math.max(-80, a.el - 10), f0]]) {
+      let x = nm(cost, x0, [6, 5, 8]); x = nm(cost, x, [3, 3, 4]);
+      const c = cost(x); if (c < best) { best = c; v = lim(x); }
+    }
+    S.d = wrap(v[0]); S.el = v[1]; S.fov = v[2];
+    S.kept = { pts, d: S.d, el: S.el, fov: S.fov };
   }
   async function setScene(id, first) {
     const sc = C.scenes.find(s => s.id === id) || C.scenes[0];
     if (S.sc && S.sc.id === sc.id) return;
     const my = ++switching;
-    [...scenesEl.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === sc.id ? 'true' : 'false'));
+    [...scenesEl.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === (sc.nut || sc.id) ? 'true' : 'false'));
     const tex = hiReady[sc.id] || await loadTex(sc); if (my !== switching) return;
     const prev = S.sc;
     if (!first && !reduce) {
@@ -659,7 +737,7 @@
     if (window.fbReady) window.fbReady();
     // tải sẵn bản nhỏ của các cảnh khác khi rảnh, để đổi cảnh tức thì
     const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
-    idle(() => C.scenes.forEach(x => loadTex(x).catch(() => {})));
+    idle(() => C.scenes.forEach(x => x.an || loadTex(x).catch(() => {})));
     setTimeout(used, 9000);
     // cho chế độ Tự xem: chiếu toạ độ vườn lên màn hình, bay máy quay, vẽ ranh khu
     const geoOff = (lon, lat, de, dn) => D.local ? [lon + de, lat + dn] : [lon + de / (111320 * Math.cos(lat * RAD)), lat + dn / 110574];
@@ -671,7 +749,7 @@
       proj(lon, lat, z = 0) { if (!S.sc) return null; toCam(aeDir(S.sc, geoAE(S.sc, lon, lat, z)).multiplyScalar(R), tmpB); return tmpB.z < NEAR ? toScreen(tmpB) : null; },
       aim(lon, lat, ms, fov, dx = 0, dy = 0, lo = -84) { const a = geoAE(S.sc, lon, lat); flyTo(a.az - S.sc.yaw + dx, Math.max(lo, Math.min(-4, a.el + dy)), ms, fov); },
       zonePath(id, from = 0, to = 1) { const z = polys && polys.zones.find(q => q.id === id); if (!z) return null; const r = screenRuns(z.pts, from, to); return r.length ? { p: pathOf(r, to >= 1), full: allInFront(z.pts) } : null; },
-      saber, flying: () => !!S.anim
+      saber, flying: () => !!S.anim, home: ms => aimGarden(ms)
     };
     if (C.onReady) C.onReady();
     C.openZone = openZone; C.setScene = setScene; C.openItem = id => openItem(items.find(i => i.id === id)); C.S = S; // để kiểm thử

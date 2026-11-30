@@ -131,7 +131,7 @@
   }
 
   // ---------- trạng thái ----------
-  const X = { layout: 'noi', sound: true, cc: true, loop: false, tint: '', cx: 0, cy: 0, active: false, playing: false, tour: null, tid: '', i: -1, clock: 0, last: 0, stopAt: 0, cardAt: 0, dwell: 0, fly: 0, fxAt: 0, slides: [], cur: -1, scene: '0713', busy: false, ended: false };
+  const X = { layout: 'noi', sound: true, cc: true, loop: false, tint: '', cx: 0, cy: 0, active: false, playing: false, tour: null, tid: '', i: -1, clock: 0, last: 0, stopAt: 0, cardAt: 0, dwell: 0, fly: 0, fxAt: 0, slides: [], cur: -1, scene: '0713c', busy: false, ended: false };
   const api = () => C.api;
   let lastFocus = null;
   // lựa chọn của người xem: nhớ trên máy này (không có cũng chạy bình thường)
@@ -323,10 +323,10 @@
     X.titleUntil = X.clock + (A.reduce ? 1.6 : 3.4);
     AM.start(); setTimeout(() => AM.fx('chuong'), 350);
     const first = X.tour.stops.find(s => s.scene);
-    X.scene = first && first === X.tour.stops[0] ? first.scene : '0713';
+    X.scene = first && first === X.tour.stops[0] ? first.scene : '0713c';
     titleEl.classList.remove('chuong');
     await A.setScene(X.scene);
-    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2, -50);
+    const g = A.gc(); A.aim(g[0], g[1], 3200, A.portrait() ? 112 : 100, 0, 2);
   }
   function stop(silent) {
     if (!X.active) return;
@@ -338,6 +338,8 @@
     setTimeout(() => { if (!X.active) { titleEl.hidden = true; bar.hidden = true; card.hidden = true; if (outroEl) outroEl.hidden = true; } }, 450);
     const A = api(); A.S.selZone = null; A.markMini(null); A.items.forEach(x => x.el.classList.remove('sel', 'txf'));
     if (!silent && lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    // thoát Tự xem đang ở ảnh bay thấp (cảnh ẩn): về ảnh mặc định, khung nhìn trọn vườn
+    if (!silent && A.S.sc && A.S.sc.an) A.setScene(C.defaultScene).then(() => { if (!X.active && A.home) A.home(1400); });
   }
 
   // ---------- điểm dừng ----------
@@ -356,7 +358,7 @@
     const s = X.tour.stops[i];
     hideCard(); stopVo(); outroEl && outroEl.classList.remove('on'); clearTimeout(X.loopT);
     setTint(s._tint || X.tour.tint);
-    const sc = s.scene || (X.scene === '0408' ? '0713' : X.scene);
+    const sc = s.scene || (X.scene === '0408' ? '0713c' : X.scene);
     const switching = sc !== (A.S.sc && A.S.sc.id);
     X.scene = sc;
     if (switching) await A.setScene(sc);
@@ -380,8 +382,7 @@
   function aimStop(s, ms) {
     const A = api(), [lon, lat] = resolve(s.at), W = A.W, H = A.H, fov = Math.min(118, (s.fov || (s.kieu === 'chuong' ? 104 : 80)) + (A.portrait() ? 14 : 0));
     // góc rộng: không cắm thẳng xuống (ảnh chụp ngay trên vườn sẽ thành "hành tinh nhỏ"), trừ điểm cần nhìn trọn vườn từ trên xuống
-    const lo = s.nhinXuong ? -84 : fov >= 95 ? -50 : -84;
-    if (s.kieu === 'chuong') { A.aim(lon, lat, ms, fov, 0, 3, lo); return; }
+    if (s.kieu === 'chuong') { A.aim(lon, lat, ms, fov, 0, 3); return; }
     const vf = Math.min(fov, 100), hf = 2 * Math.atan(Math.tan(vf * Math.PI / 360) * W / H) * 180 / Math.PI;
     let dx = 0, dy = 3;
     const r = sideW();
@@ -390,7 +391,7 @@
     else if (r) { const x = (W - r) / 2; dx = ((W / 2 - x) / (W / 2)) * hf / 2 * 0.9; }
     // lệch khung riêng cho từng điểm (độ): nhin: [sang phải, lên trên]
     if (s.nhin) { dx += s.nhin[0] || 0; dy += s.nhin[1] || 0; }
-    A.aim(lon, lat, ms, fov, dx, dy, lo);
+    A.aim(lon, lat, ms, fov, dx, dy);
   }
   const sideW = () => { const A = api(); if (A.portrait()) return 0; return innerHeight < 521 ? Math.min(A.W * 0.46, 380) + 10 : Math.min(460, Math.max(330, A.W * 0.32)) + 24; };
 

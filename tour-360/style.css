@@ -287,3 +287,44 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   .pop-b h2{font-size:22px}
   .sec{margin-top:14px;padding-top:12px}
 }
+
+/* ---------- nút Tự xem nổi bật + bong bóng gợi ý cho người mới (30/11) ---------- */
+.sbar{position:relative}
+.tour{width:auto;min-width:122px;padding:10px 16px;gap:7px;background:var(--lime);color:var(--g800);box-shadow:0 10px 28px -10px rgba(181,227,131,.75);position:relative}
+.tour-i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--g800);color:var(--lime);flex:none}
+.tour .tour-i svg{width:18px;height:18px;margin-left:2px}
+.tour-t{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.tour-t b{font-size:16px;font-weight:700}
+.tour-t small{font-size:11.5px;font-weight:500;opacity:.75;white-space:nowrap}
+.tour:hover:not([aria-pressed="true"]){background:#c6ee9b}
+.tour:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .tour:not(.da-bam)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:tourPulse 2.6s ease-out infinite}
+  @keyframes tourPulse{0%{box-shadow:0 0 0 0 rgba(181,227,131,.65)}70%,100%{box-shadow:0 0 0 14px rgba(181,227,131,0)}}
+}
+.goiy{position:absolute;right:0;bottom:calc(100% + 14px);width:max-content;max-width:min(340px,calc(100vw - 2*var(--m)));padding:13px 40px 13px 16px;border-radius:16px;
+  background:var(--paper);color:var(--g800);font-size:14.5px;line-height:1.45;text-align:left;cursor:pointer;box-shadow:0 18px 44px -14px rgba(0,0,0,.7);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .5s,transform .5s var(--ease)}
+.goiy.on{opacity:1;transform:none;pointer-events:auto}
+.dock:has(.goiy.on){z-index:5}
+.goiy::after{content:"";position:absolute;right:58px;bottom:-7px;width:14px;height:14px;background:var(--paper);transform:rotate(45deg);border-radius:2px}
+.goiy b{display:block;font-size:16px;margin-bottom:3px}
+.goiy em{font-style:normal;font-weight:700;background:var(--lime);padding:0 6px;border-radius:6px}
+.goiy small{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.goiy-x{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:var(--muted)}
+.goiy-x:hover{background:var(--paper-2)}
+@media (max-width:760px){
+  .tour{min-width:0;width:68px;padding:8px 2px;gap:5px}
+  .tour-i{width:30px;height:30px}
+  .tour-t b{font-size:13px}.tour-t small{display:none}
+  .sc .tx small{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:10px}
+  .goiy{font-size:14px;max-width:calc(100vw - 2*var(--m) - 12px)}.goiy small{display:none}
+  .goiy::after{right:28px}
+}
+@media (max-height:520px){
+  .tour{min-width:0;width:70px;padding:6px 4px;gap:4px}
+  .tour-i{width:28px;height:28px}
+  .tour-t b{font-size:12px}.tour-t small{display:none}
+  .goiy{max-width:300px;font-size:13px}.goiy small{display:none}
+  .goiy::after{right:28px}
+}

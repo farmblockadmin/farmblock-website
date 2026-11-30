@@ -15,6 +15,7 @@
 
   const view = $('#view'), glc = $('#gl'), fx = $('#fx'), ctx = fx.getContext('2d');
   const pinsEl = $('#pins'), tip = $('#tip'), pop = $('#pop'), popIn = $('#pop-in'), scrim = $('#scrim'), hint = $('#hint');
+  const goiy = document.createElement('div');
   const subEl = $('#sub'), metaEl = $('#meta'), dateEl = $('#date'), illusEl = $('#illus'), caption = $('#caption'), tourBtn = $('#tour'), mini = $('#mini');
   const cmp = $('#cmp'), cmpT = $('#cmp-t'), cctx = cmp.getContext('2d');
 
@@ -388,7 +389,7 @@
     const a = geoAE(S.sc, lon, lat);
     flyTo(a.az - S.sc.yaw, Math.max(-82, Math.min(-6, a.el + (small() ? 10 : 6))), ms, fov);
   }
-  function used() { if (S.moved) return; S.moved = true; hint.classList.add('gone'); }
+  function used() { goiy.classList.remove('on'); if (S.moved) return; S.moved = true; hint.classList.add('gone'); }
 
   const ptrs = new Map(); let pinch0 = 0, fov0 = 0, moved = 0;
   view.addEventListener('pointerdown', e => {
@@ -601,7 +602,7 @@
   function startTour() {
     if (!pop.hidden) closePop();
     let i = 0;
-    tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('use').setAttribute('href', '#i-pause'); tourBtn.querySelector('span').textContent = 'Dừng';
+    tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('use').setAttribute('href', '#i-pause'); tourBtn.querySelector('.tour-t b').textContent = 'Dừng';
     const step = () => {
       const s = C.tour[i % C.tour.length]; i++;
       if (s.target.startsWith('khu-')) {
@@ -624,10 +625,16 @@
     if (!S.tour) return;
     if (S.tour !== -1) clearInterval(S.tour);
     S.tour = null; caption.classList.remove('on');
-    tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.querySelector('use').setAttribute('href', '#i-play'); tourBtn.querySelector('span').textContent = 'Tự xem';
+    tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.querySelector('use').setAttribute('href', '#i-play'); tourBtn.querySelector('.tour-t b').textContent = 'Tự xem';
     if (pop.hidden) { S.selZone = null; markMini(null); items.forEach(x => x.el.classList.remove('sel')); }
   }
-  tourBtn.addEventListener('click', () => { used(); if (C.tuXem) { closePop(); C.tuXem.open(); return; } S.tour ? stopTour() : startTour(); });
+  tourBtn.addEventListener('click', () => { used(); tourBtn.classList.add('da-bam'); if (C.tuXem) { closePop(); C.tuXem.open(); return; } S.tour ? stopTour() : startTour(); });
+  // gợi ý cho người mới (thay dòng "kéo để nhìn quanh"): một bong bóng chỉ thẳng vào nút Tự xem
+  goiy.className = 'goiy'; goiy.setAttribute('role', 'note');
+  goiy.innerHTML = '<button type="button" class="goiy-x" aria-label="Ẩn gợi ý" title="Ẩn gợi ý">×</button><b>Lần đầu xem vườn?</b>Bấm nút <em>Tự xem</em>, máy sẽ tự dẫn bạn đi khắp vườn và đọc giới thiệu.<small>Hoặc kéo ảnh để tự nhìn quanh, bấm vào điểm sáng để xem chi tiết.</small>';
+  tourBtn.parentNode.appendChild(goiy);
+  goiy.addEventListener('click', e => { if (e.target.closest('.goiy-x')) { goiy.classList.remove('on'); hint.classList.remove('gone'); return; } tourBtn.click(); });
+  if (!location.hash.startsWith('#tu-xem')) { hint.classList.add('gone'); setTimeout(() => { if (!S.moved && !(C.tuXem && C.tuXem.active)) goiy.classList.add('on'); }, 900); }
 
   // ---------- khởi động ----------
   cmp.width = 392; cmp.height = 80;

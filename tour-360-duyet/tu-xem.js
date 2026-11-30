@@ -87,6 +87,10 @@
     body = $('#tx-body'), bar = $('#tx-bar'), segsEl = $('#tx-segs'), nowEl = $('#tx-now'), ppBtn = $('#tx-pp'), call = $('#tx-call'), more = $('#tx-more'), sndBtn = $('#tx-snd'),
     subEl = $('#tx-sub'), subTx = $('#tx-sub span'), ccBtn = $('#tx-cc'), repBtn = $('#tx-rep');
 
+  // nút chỉ có biểu tượng: rê chuột vào hiện chữ (lấy đúng chữ của aria-label, tự đổi theo)
+  const tipOf = b => { b.title = b.getAttribute('aria-label') || ''; };
+  bar.querySelectorAll('.tx-b').forEach(tipOf);
+  new MutationObserver(ms => ms.forEach(m => tipOf(m.target))).observe(bar, { subtree: true, attributes: true, attributeFilter: ['aria-label'] });
   const mins = t => Math.max(1, Math.round((t.stops.reduce((n, s) => n + dwellOf(s) + 2.1, 0) + 3.4) / 60));
   const nStops = t => t.stops.filter(s => s.kieu !== 'chuong').length;
   Object.entries(T.tours).forEach(([id, t]) => {

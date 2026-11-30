@@ -178,14 +178,14 @@ menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',functi
     <p class="hint" id="hint"><svg aria-hidden="true"><use href="#i-drag"/></svg>Kéo để nhìn quanh, bấm vào điểm sáng để xem chi tiết</p>
     <div class="sbar">
       <nav class="scenes" id="scenes" aria-label="Chọn cảnh"></nav>
-      <button type="button" class="tour" id="tour" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Tự xem</span></button>
+      <button type="button" class="tour" id="tour" aria-pressed="false"><i class="tour-i"><svg aria-hidden="true"><use href="#i-play"/></svg></i><span class="tour-t"><b>Tự xem</b><small>Có giọng đọc</small></span></button>
     </div>
   </div>
 
   <div class="ctrl" role="group" aria-label="Điều khiển">
-    <button type="button" class="cb" id="zin" aria-label="Phóng to"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
-    <button type="button" class="cb" id="zout" aria-label="Thu nhỏ, nhìn xa hơn"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
-    <button type="button" class="cb" id="full" aria-label="Toàn màn hình"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+    <button type="button" class="cb" id="zin" aria-label="Phóng to" title="Phóng to"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <button type="button" class="cb" id="zout" aria-label="Thu nhỏ, nhìn xa hơn" title="Thu nhỏ, nhìn xa hơn"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+    <button type="button" class="cb" id="full" aria-label="Toàn màn hình" title="Toàn màn hình"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
   </div>
 
   <div class="scrim" id="scrim" hidden></div>

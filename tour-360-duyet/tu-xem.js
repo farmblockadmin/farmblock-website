@@ -630,6 +630,11 @@
     const z = A.zoneC(o.khu) || A.gc(); return A.geoOff(z[0], z[1], o.dx || 0, o.dy || 0);
   }
   const qhRing = (A, o) => {
+    if (o.vong) { // hình đúng theo bản đồ: chia nhỏ từng cạnh để cạnh cong đúng theo ảnh 360
+      const z = A.zoneC(o.khu) || A.gc(), V = o.vong, out = [];
+      V.forEach((p, i) => { const q = V[(i + 1) % V.length]; for (let j = 0; j < 6; j++) { const t = j / 6, [lx, ly] = A.geoOff(z[0], z[1], p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t); out.push(A.proj(lx, ly)); } });
+      return out;
+    }
     const [cx, cy] = qhC(A, o), a = (o.quay || 0) * Math.PI / 180, w = (o.rong || 40) / 2, d = (o.dai || 30) / 2, r = Math.min(w, d) * 0.28, out = [];
     // hình chữ nhật bo góc như hồ đào thật
     [[w, d], [-w, d], [-w, -d], [w, -d]].forEach(([sx, sy], k) => {

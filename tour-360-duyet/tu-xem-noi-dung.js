@@ -36,8 +36,9 @@ window.FB360_TUXEM = {
   // kieu: 'ho' (hình chữ nhật rong × dai mét), 'diem' (một điểm có vòng tròn), 'ong' (đường ống nối các id theo thứ tự)
   quyHoach: [
     { id: 'trai-chan-nuoi', kieu: 'diem', ten: 'Trang trại chăn nuôi', khu: 'C1', dx: -235, dy: -40, r: 55, coSan: true },
-    { id: 'ho-phan', kieu: 'ho', ten: 'Hồ phân', khu: 'C1', dx: -70, dy: 72, rong: 34, dai: 26, quay: 8 },
-    { id: 'ho-moi', kieu: 'ho', ten: 'Hồ nước mới', khu: 'C2', dx: -42, dy: 28, rong: 46, dai: 32, quay: 8 },
+    // vong: đúng hình trên bản đồ và sơ đồ tách ô (phan_lo.du_kien, 02/12): đỉnh tính bằng mét so với giữa khu; dx, dy = tâm hình
+    { id: 'ho-phan', kieu: 'ho', ten: 'Hồ phân', khu: 'C1', dx: -106.7, dy: 96.4, vong: [[-125.2, 109.5], [-88.7, 102.4], [-106.4, 77.4]] }, // tam giác 500 m² góc tây bắc C1
+    { id: 'ho-moi', kieu: 'ho', ten: 'Hồ nước mới', khu: 'C2', dx: -74.4, dy: 42.9, vong: [[-89.3, 58.6], [-58.7, 57.7], [-59.6, 27.1], [-90.2, 28.0]] }, // 30 × 30 m góc tây bắc ô C2-1
     { id: 'ong-noi', kieu: 'ong', ten: 'Đường ống nối', qua: ['trai-chan-nuoi', 'ho-phan', 'ho', 'ho-moi'] }
   ],
 
@@ -193,7 +194,7 @@ window.FB360_TUXEM = {
       loi: 'Hạng mục đầu tiên sẽ triển khai trong quy hoạch sắp tới là một hồ phân. Ở góc tây bắc của vườn, chỗ những mái nhà màu xanh, là một trang trại chăn nuôi. Theo quy hoạch, phân từ trang trại sẽ được kéo về hồ, và nước phân dùng để tưới cho cây. Vì sao lại làm như vậy? Đất trồng cà phê ở Tây Nguyên thường cần bổ sung chất hữu cơ, để đất tơi, giữ ẩm và nuôi rễ. Phân có sẵn ngay cạnh vườn. Đưa về hồ để tưới thì vừa cải tạo đất, vừa không để phân thành chất thải của cả vùng.',
       at: 'ho-phan', fov: 84, kicker: 'Quy hoạch · Nước phân', title: 'Một hồ phân',
       lead: 'Phân chuồng thành nước tưới, nuôi đất.',
-      text: 'Sẽ triển khai một hồ phân trong quy hoạch sắp tới (vị trí trên ảnh là tạm). Phân kéo từ trang trại chăn nuôi ở góc tây bắc vườn về hồ, nước phân dùng để tưới.',
+      text: 'Sẽ triển khai một hồ phân trong quy hoạch sắp tới (vị trí dự kiến theo bản đồ quy hoạch). Phân kéo từ trang trại chăn nuôi ở góc tây bắc vườn về hồ, nước phân dùng để tưới.',
       viSao: 'Đất trồng cà phê ở Tây Nguyên thường cần bổ sung chất hữu cơ để đất tơi, giữ ẩm và nuôi rễ. Trang trại chăn nuôi ngay sát vườn có sẵn phân; đưa về hồ để tưới vừa cải tạo đất, vừa không để phân thành chất thải của vùng.',
       media: [{ src: 'tu-xem/m/quy-hoach.svg', cap: 'Sơ đồ dự kiến: trang trại chăn nuôi, hồ phân, hai hồ nước', so: true }],
       fx: [{ t: 'quyHoach', noiBat: 'ho-phan' }] },
@@ -202,7 +203,7 @@ window.FB360_TUXEM = {
       loi: 'Tiếp theo, quy hoạch sắp tới sẽ triển khai một hồ nước mới, cỡ như hồ hiện tại, ở phía bên kia vườn, để tưới cho phân khu đó. 3 giếng đang có đã phục vụ cho hồ cũ, nên hồ mới sẽ đi cùng giếng khoan mới. Vì sao cần thêm hồ? Mùa khô Tây Nguyên kéo dài, một hồ chỉ đủ dùng vài tuần, lại nằm ở một phía vườn. Có thêm hồ thì mỗi hồ lo cho phần vườn gần nó, và cả vườn trữ được gấp đôi lượng nước, trước khi khô hạn kéo tới.',
       at: 'ho-moi', fov: 86, kicker: 'Quy hoạch · Nước', title: 'Thêm một hồ nước, thêm giếng',
       lead: 'Hồ thứ hai cho phân khu bên kia.',
-      text: 'Sẽ triển khai thêm một hồ nước cỡ như hồ hiện tại, để tưới cho phân khu phía bên này (vị trí trên ảnh là tạm). 3 giếng hiện có đang phục vụ hồ cũ, nên hồ mới cần khoan thêm giếng; khoan mấy giếng tuỳ mạch nước khi khảo sát.',
+      text: 'Sẽ triển khai thêm một hồ nước cỡ như hồ hiện tại, để tưới cho phân khu phía bên này (vị trí dự kiến theo bản đồ quy hoạch). 3 giếng hiện có đang phục vụ hồ cũ, nên hồ mới cần khoan thêm giếng; khoan mấy giếng tuỳ mạch nước khi khảo sát.',
       viSao: 'Mùa khô Tây Nguyên kéo dài, một hồ chỉ đủ dùng vài tuần, lại nằm ở một phía vườn. Thêm hồ ở phía đông thì mỗi hồ lo cho phần vườn gần nó, và cả vườn trữ được gấp đôi nước trước khi khô hạn tới.',
       stats: [['2', 'hồ nước khi xong'], ['Thêm', 'giếng khoan mới']],
       media: [{ src: 'tu-xem/m/quy-hoach.svg', cap: 'Sơ đồ dự kiến: hồ nước mới ở phía đông', so: true }, { src: 'tu-xem/m/ho-1.mp4', cap: 'Hồ hiện tại, hồ mới cỡ tương tự · 18/06/2026' }],

@@ -1,6 +1,6 @@
 FBI18N.add({
 "__html":{
-"#h1":"<span class=\"nw-d\">New operating</span><br>infrastructure<br class=\"br-m\"> for<br class=\"br-d\"> <span class=\"grad nw-d\">Vietnamese<br class=\"br-m\"> agriculture</span>",
+"#h1":"<span><span class=\"nw-d\">New operating</span> <span class=\"nw-d\">infrastructure for</span></span> <span class=\"grad\">Vietnamese agriculture</span>",
 "#h-j":"A journey to the world, <span class=\"nw\">shaping</span> <span class=\"grad-d nw\">Vietnamese produce</span>",
 "#h-v":"Lasting value <span class=\"nw\">from the land</span> <span class=\"nw\">and its people</span>",
 "#h-t":"Technology shaping <span class=\"nw\">the future of farming</span>",

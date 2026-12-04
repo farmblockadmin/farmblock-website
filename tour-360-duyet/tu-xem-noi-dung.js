@@ -36,9 +36,9 @@ window.FB360_TUXEM = {
   // kieu: 'ho' (hình chữ nhật rong × dai mét), 'diem' (một điểm có vòng tròn), 'ong' (đường ống nối các id theo thứ tự)
   quyHoach: [
     { id: 'trai-chan-nuoi', kieu: 'diem', ten: 'Trang trại chăn nuôi', khu: 'C1', dx: -235, dy: -40, r: 55, coSan: true },
-    // vong: đúng hình trên bản đồ và sơ đồ tách ô (Zyk chốt 04/12: hố phân 25 × 20 m khu A, hồ nước 40 × 30 m khu C2): đỉnh tính bằng mét so với giữa khu; dx, dy = tâm hình
-    { id: 'ho-phan', kieu: 'ho', ten: 'Hồ phân', khu: 'A', dx: -81.1, dy: 56.4, vong: [[-71.1, 43.9], [-71.1, 68.9], [-91.1, 68.9], [-91.1, 43.9]] }, // 20 × 25 m (đông tây × bắc nam) phía tây khu A, theo ảnh chốt 04/12
-    { id: 'ho-moi', kieu: 'ho', ten: 'Hồ nước mới', khu: 'C2', dx: -69.6, dy: 43.1, vong: [[-89.0, 58.8], [-49.0, 57.4], [-50.1, 27.4], [-90.1, 28.9]] }, // 40 × 30 m góc tây bắc C2, sát đường 5 m
+    // vong: đúng hình trên bản đồ và sơ đồ tách ô (Zyk chốt 04/12: hố phân 25 × 20 m khu A, hồ nước 40 × 30 m khu C2; toạ độ lấy đúng phan_lo.du_kien() bản đồ, đổi hệ bằng khớp tâm 8 khu): đỉnh tính bằng mét so với giữa khu; dx, dy = tâm hình
+    { id: 'ho-phan', kieu: 'ho', ten: 'Hồ phân', khu: 'A', dx: -90.9, dy: 52.8, vong: [[-101.1, 40.0], [-80.7, 40.0], [-80.6, 65.5], [-101.1, 65.5]] }, // 20 × 25 m (đông tây × bắc nam) phía tây khu A, cạnh tây cách mương 2 m
+    { id: 'ho-moi', kieu: 'ho', ten: 'Hồ nước mới', khu: 'C2', dx: -69.3, dy: 42.7, vong: [[-89.3, 58.6], [-48.5, 57.4], [-49.4, 26.8], [-90.2, 28.0]] }, // 40 × 30 m góc tây bắc C2, sát đường 5 m
     { id: 'ong-noi', kieu: 'ong', ten: 'Đường ống nối', qua: ['trai-chan-nuoi', 'ho-phan', 'ho', 'ho-moi'] }
   ],
 

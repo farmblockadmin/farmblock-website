@@ -36,9 +36,9 @@ window.FB360_TUXEM = {
   // kieu: 'ho' (hình chữ nhật rong × dai mét), 'diem' (một điểm có vòng tròn), 'ong' (đường ống nối các id theo thứ tự)
   quyHoach: [
     { id: 'trai-chan-nuoi', kieu: 'diem', ten: 'Trang trại chăn nuôi', khu: 'C1', dx: -235, dy: -40, r: 55, coSan: true },
-    // vong: đúng hình trên bản đồ và sơ đồ tách ô (phan_lo.du_kien, 02/12): đỉnh tính bằng mét so với giữa khu; dx, dy = tâm hình
-    { id: 'ho-phan', kieu: 'ho', ten: 'Hồ phân', khu: 'C1', dx: -106.7, dy: 96.4, vong: [[-125.2, 109.5], [-88.7, 102.4], [-106.4, 77.4]] }, // tam giác 500 m² góc tây bắc C1
-    { id: 'ho-moi', kieu: 'ho', ten: 'Hồ nước mới', khu: 'C2', dx: -74.4, dy: 42.9, vong: [[-89.3, 58.6], [-58.7, 57.7], [-59.6, 27.1], [-90.2, 28.0]] }, // 30 × 30 m góc tây bắc ô C2-1
+    // vong: đúng hình trên bản đồ và sơ đồ tách ô (Zyk chốt 04/12: hố phân 25 × 20 m khu A, hồ nước 40 × 30 m khu C2): đỉnh tính bằng mét so với giữa khu; dx, dy = tâm hình
+    { id: 'ho-phan', kieu: 'ho', ten: 'Hồ phân', khu: 'A', dx: -81.1, dy: 56.4, vong: [[-71.1, 43.9], [-71.1, 68.9], [-91.1, 68.9], [-91.1, 43.9]] }, // 20 × 25 m (đông tây × bắc nam) phía tây khu A, theo ảnh chốt 04/12
+    { id: 'ho-moi', kieu: 'ho', ten: 'Hồ nước mới', khu: 'C2', dx: -69.6, dy: 43.1, vong: [[-89.0, 58.8], [-49.0, 57.4], [-50.1, 27.4], [-90.1, 28.9]] }, // 40 × 30 m góc tây bắc C2, sát đường 5 m
     { id: 'ong-noi', kieu: 'ong', ten: 'Đường ống nối', qua: ['trai-chan-nuoi', 'ho-phan', 'ho', 'ho-moi'] }
   ],
 

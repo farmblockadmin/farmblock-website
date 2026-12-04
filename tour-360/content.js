@@ -37,7 +37,7 @@ window.FB360 = {
   kinds: {
     building: {
       kicker: 'Hạ tầng', name: 'Nhà điều hành', photo: 'img/air-house.webp', photoAlt: 'Nhà điều hành mái pin mặt trời cạnh hồ trữ nước, nhìn từ flycam',
-      device: ['68 tấm pin mặt trời, tổng 41,5 kWp', 'Bơm tưới từ giếng khoan sâu 150 m', 'Hai bộ châm phân theo nước tưới'],
+      device: ['68 tấm pin mặt trời, tổng 41,5 kWp', 'Bơm tưới từ 3 giếng khoan qua hồ trữ', 'Hai bộ châm phân theo nước tưới'],
       does: 'Nơi đội vườn làm việc hằng ngày, đặt hệ thống điện và máy bơm cho cả vườn. Nước từ đây đi qua khoảng 71 km ống tới 47.388 béc tưới ở gốc cây.',
       why: 'Đặt sát hồ để đường ống bơm ngắn nhất. Mái nhà vừa che nắng vừa làm ra điện, nên bơm tưới chạy bằng năng lượng mặt trời.'
     },
@@ -70,7 +70,7 @@ window.FB360 = {
     camera: {
       kicker: 'Camera', name: 'Camera', photo: 'img/dev-camera.webp', photoAlt: 'Cột camera chạy pin mặt trời giữa hàng cà phê con',
       device: ['Góc nhìn khoảng 110°', 'Chạy pin mặt trời trên cột'],
-      does: 'Ghi lại việc tưới, phun, làm cỏ mỗi ngày làm bằng chứng cho nhật ký canh tác. Đối tác và nhà đầu tư xem được vườn từ xa.',
+      does: 'Ghi lại việc tưới, phun, làm cỏ mỗi ngày làm bằng chứng cho nhật ký canh tác. Đối tác và chuyên gia xem được vườn từ xa.',
       why: 'Mỗi cột đứng ở chỗ nhìn được nhiều hàng cây nhất của khu. Vườn có 22 vị trí camera, đang lắp dần.'
     }
   },

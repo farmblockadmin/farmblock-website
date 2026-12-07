@@ -147,7 +147,7 @@
 /* Đo lượt xem bằng Google Analytics. Mã đo (G-...) bật hoặc tắt ở trang quản trị, mục Thống kê.
    Chỉ đo trên farmblock.vn; không đo trang quản trị, Soạn bài và bản xem trước. */
 (function () {
-  var GA = '';
+  var GA = 'G-D4FN28QLL3';
   var w = window, d = document;
   if (!GA || !/(^|\.)farmblock\.vn$/.test(location.hostname) || /\/(web-admin\/|soan-bai)/.test(location.pathname)) return;
   w.dataLayer = w.dataLayer || [];

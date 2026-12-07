@@ -172,7 +172,8 @@
     $$('#side a').forEach(function (a) { a.setAttribute('aria-current', a.dataset.r === r ? 'page' : 'false'); });
     $('#side').classList.remove('open');
     var v = $('#view'); v.scrollTop = 0; v.innerHTML = '';
-    $('.body').classList.toggle('rail', r === 'trang' && !!p[1]); /* trang sửa: thu menu trái thành cột biểu tượng cho khung xem trước rộng hơn */
+    pvMsg = null;
+    $('.body').classList.toggle('rail', (r === 'trang' && !!p[1]) || r === 'menu' || r === 'seo' || (r === 'song-ngu' && !!p[1])); /* trang sửa: thu menu trái thành cột biểu tượng cho khung xem trước rộng hơn */
     var fn = VIEWS[r] || viewSoon;
     fn(v, p.slice(1).map(decodeURIComponent), r);
   }
@@ -296,7 +297,35 @@
     if (bar) $$('button', bar).forEach(function (b) { b.addEventListener('click', function () { dev = b.dataset.d; $$('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fit(); }); });
     if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
     fit();
-    return { frame: fr, fit: fit, show: function (html) { var ld = $('.pv-load', stage); ld.classList.add('on'); var y = 0; try { y = fr.contentWindow.scrollY; } catch (e) {} fr.onload = function () { ld.classList.remove('on'); try { if (y) fr.contentWindow.scrollTo(0, y); } catch (e) {} }; fr.srcdoc = html; } };
+    return { frame: fr, fit: fit, show: function (html, cb) { var ld = $('.pv-load', stage); ld.classList.add('on'); var y = 0; try { y = fr.contentWindow.scrollY; } catch (e) {} fr.onload = function () { ld.classList.remove('on'); try { if (y) fr.contentWindow.scrollTo(0, y); } catch (e) {} if (cb) cb(); }; fr.srcdoc = html; } };
+  }
+
+  /* khung chia đôi: bên trái ô sửa, bên phải xem trước (Menu, Song ngữ, SEO) */
+  var pvMsg = null;
+  window.addEventListener('message', function (e) { if (pvMsg && e.data && e.data.fbe) pvMsg(e.data.fbe); });
+  function splitShell(v, o) {
+    var noDev = o.dev === false;
+    v.innerHTML = '<div class="ed-wrap"><div class="ed-bar">' + (o.back ? '<a class="btn sm" href="' + o.back[0] + '">' + ic('back') + esc(o.back[1]) + '</a>' : '') + '<h1><span>' + esc(o.title) + '</span>' + (o.tag ? '<span class="tag">' + esc(o.tag) + '</span>' : '') + '</h1>' + (o.acts || '') + '</div>' +
+      '<div class="ed" id="ed"><div class="ed-l' + (o.tools ? '' : ' nt') + '">' + (o.tools ? '<div class="ed-tabs">' + o.tools + '</div>' : '') + '<div class="ed-list" id="spL">' + (o.left || '') + '</div></div>' +
+      '<div class="pv"><div class="pv-bar"><b>' + esc(o.pvTitle || 'Xem trước') + '</b>' + (o.langs ? '<div class="seg" id="spLang"><button data-l="vi" aria-pressed="' + (o.lang !== 'en') + '">VI</button><button data-l="en" aria-pressed="' + (o.lang === 'en') + '">EN</button></div>' : '') + (noDev ? '' : devBar('spDev')) + '</div><div class="pv-stage' + (noDev ? ' doc' : '') + '" id="spStage"></div></div></div>' +
+      '<button class="pub dk" id="pvToggle" style="position:fixed;right:16px;bottom:16px;z-index:40;display:none">' + ic('eye') + 'Xem trước</button></div>';
+    var mq = matchMedia('(max-width:1100px)'), t = $('#pvToggle');
+    var mqf = function () { if (t.isConnected) t.style.display = mq.matches ? 'inline-flex' : 'none'; }; mqf(); mq.addEventListener('change', mqf);
+    var st = noDev ? { stage: $('#spStage') } : devStage($('#spStage'), $('#spDev'));
+    st.stage = $('#spStage');
+    t.addEventListener('click', function () { var on = $('#ed').classList.toggle('show-pv'); t.innerHTML = on ? ic('edit') + 'Quay lại sửa' : ic('eye') + 'Xem trước'; if (on && st.fit) st.fit(); });
+    if (o.langs) $$('#spLang button').forEach(function (b) { b.addEventListener('click', function () { $$('#spLang button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); if (o.onLang) o.onLang(b.dataset.l); }); });
+    /* tô khung chỗ đang sửa trong bản xem trước, cuộn tới nếu đang khuất */
+    st.mark = function (id, scroll) {
+      var fr = st.frame, doc; try { doc = fr.contentDocument; } catch (e) { return null; } if (!doc) return null;
+      $$('.fbe-on', doc).forEach(function (x) { x.classList.remove('fbe-on'); });
+      if (id == null) return null;
+      var el = doc.querySelector('[data-fbe="' + id + '"]'); if (!el) return null;
+      el.classList.add('fbe-on');
+      if (scroll) { var r = el.getBoundingClientRect(), w = fr.contentWindow; if (r.top < 0 || r.bottom > w.innerHeight) w.scrollTo({ top: w.scrollY + r.top - w.innerHeight / 3, behavior: 'instant' }); }
+      return el;
+    };
+    return st;
   }
 
   /* ---------- trình sửa trang ---------- */
@@ -1020,11 +1049,11 @@
     var m = D.model(src), out = [], seen = {};
     /* khối dịch nguyên cụm (__html) thì các mảnh bên trong coi như đã dịch */
     if (dict && dict.__html) { try { var doc = new DOMParser().parseFromString(src, 'text/html'); Object.keys(dict.__html).forEach(function (sel) { $$(sel, doc).forEach(function (el) { var w = document.createTreeWalker(el, 4), n; while ((n = w.nextNode())) seen[norm(n.nodeValue)] = 1; }); }); } catch (e) {} }
-    var add = function (s, where) { s = norm(s); if (!s || !/[A-Za-zÀ-ỹ]/.test(s) || seen[s]) return; seen[s] = 1; out.push({ vi: s, where: where }); };
+    var add = function (s, where, id) { s = norm(s); if (!s || !/[A-Za-zÀ-ỹ]/.test(s) || seen[s]) return; seen[s] = 1; out.push({ vi: s, where: where, id: id }); };
     m.items.forEach(function (it) {
-      if (it.kind === 'img') { if (it.alt && it.alt.value) add(it.alt.value, 'Mô tả ảnh'); return; }
+      if (it.kind === 'img') { if (it.alt && it.alt.value) add(it.alt.value, 'Mô tả ảnh', it.id); return; }
       if (it.elId) it.__id = it.elId;
-      var t = document.createElement('div'); t.innerHTML = it.html; var w = document.createTreeWalker(t, 4), n; while ((n = w.nextNode())) add(n.nodeValue, it.sec.name);
+      var t = document.createElement('div'); t.innerHTML = it.html; var w = document.createTreeWalker(t, 4), n; while ((n = w.nextNode())) add(n.nodeValue, it.sec.name, it.id);
     });
     ['title', 'description', 'og:title', 'og:description', 'og:image:alt'].forEach(function (k) { if (m.seo[k]) add(m.seo[k].value, 'SEO'); });
     var ids = {}; m.items.forEach(function (it) { if (it.elId) ids['#' + it.elId] = it; });
@@ -1054,54 +1083,104 @@
     if (!S.posts) loadPosts().then(go, go); else go();
   };
   function langPage(v, file) {
-    var page = file.replace(/\.html$/, ''), dp = 'i18n/en/' + page + '.js', L = { ch: {}, only: true };
-    v.innerHTML = '<div class="pg"><div class="pg-h"><div><a class="btn sm" href="#/song-ngu" style="margin-bottom:10px">' + ic('back') + 'Song ngữ</a><h1>' + esc(pageName(file)) + '</h1><p>Câu tiếng Việt bên trái, bản tiếng Anh bên phải. Ô vàng là câu chưa dịch.</p></div><div class="acts"><div class="seg" id="lgF"><button data-f="1" aria-pressed="true">Chưa dịch</button><button data-f="0" aria-pressed="false">Tất cả</button></div><a class="btn" href="#/trang/' + esc(file) + '">' + ic('edit') + 'Mở trang sửa</a><button class="pub" id="lgS" disabled>' + ic('up') + 'Lưu tiếng Anh</button></div></div>' + needToken() + '<div class="panel"><div id="lgT"><p class="hint">Đang tải…</p></div></div></div>';
+    var page = file.replace(/\.html$/, ''), dp = 'i18n/en/' + page + '.js', L = { ch: {}, only: true }, lang = 'en', sel = null, rT, rows = [];
+    var sp = splitShell(v, { back: ['#/song-ngu', 'Song ngữ'], title: pageName(file), langs: true, lang: 'en', onLang: function (l) { lang = l; render(); },
+      tools: '<div class="seg" id="lgF"><button data-f="1" aria-pressed="true">Chưa dịch</button><button data-f="0" aria-pressed="false">Tất cả</button></div><span class="hint" style="margin-left:auto;font-size:.85rem">Bấm chữ bên phải để tìm câu</span>',
+      acts: '<span class="cnt" id="lgN"></span><a class="btn sm hide-s" href="#/trang/' + esc(file) + '">' + ic('edit') + 'Mở trang sửa</a><button class="pub" id="lgS" disabled>' + ic('up') + 'Lưu tiếng Anh</button>',
+      left: needToken() + '<div id="lgT"><p class="hint" style="padding:16px 0">Đang tải…</p></div>' });
     var src, dsrc, dsha, dict, chung, st;
-    Promise.all([readFile(file), readFile(dp), readFile('i18n/en/chung.js')]).then(function (r) {
-      src = r[0].text; dsrc = r[1].text; dsha = r[1].sha; dict = dictParse(dsrc) || {}; chung = dictParse(r[2].text) || {}; st = stringsOf(src, dict); paint();
+    Promise.all([readFile(file), readFile(dp), readFile('i18n/en/chung.js'), langJs()]).then(function (r) {
+      src = r[0].text; dsrc = r[1].text; dsha = r[1].sha; dict = dictParse(dsrc) || {}; chung = dictParse(r[2].text) || {}; st = stringsOf(src, dict); paint(); render();
     }).catch(function (e) { $('#lgT').innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
     var en = function (s) { return L.ch.hasOwnProperty(s) ? L.ch[s] : (dict[s] || chung[s] || ''); };
-    function paint() {
-      var rows = st.list.filter(function (s) { return !L.only || !hasEn(s.vi, dict, chung) || L.ch.hasOwnProperty(s.vi); });
-      $('#lgT').innerHTML = rows.length ? '<div class="tr-h"><span>Tiếng Việt</span><span>Tiếng Anh</span></div>' + rows.map(function (s, i) { return '<div class="tr"><div><small>' + esc(s.where) + (chung[s.vi] && !dict[s.vi] ? ' · dùng chung' : '') + '</small><p>' + esc(s.vi) + '</p></div><textarea class="ta" rows="' + Math.min(4, Math.ceil(s.vi.length / 60)) + '" data-i="' + i + '" placeholder="Chưa có bản tiếng Anh">' + esc(en(s.vi)) + '</textarea></div>'; }).join('') : '<p class="hint">Trang này đã dịch đủ. Chọn "Tất cả" để xem lại.</p>';
-      $$('#lgT textarea').forEach(function (t) { t.addEventListener('input', function () { L.ch[rows[+t.dataset.i].vi] = t.value.trim(); $('#lgS').disabled = !S.token || !Object.keys(L.ch).length; }); });
+    function chNow() { var c = {}; Object.keys(L.ch).forEach(function (k) { if (L.ch[k] && L.ch[k] !== (dict[k] || chung[k] || '')) c[k] = L.ch[k]; }); return c; }
+    function render() {
+      if (src == null) return;
+      var e = st.m.items.map(function (it) { var p = it.el.start + 1 + it.el.tag.length; return { start: p, end: p, text: ' data-fbe="' + it.id + '"' }; });
+      var dk = {}, c = chNow(); if (Object.keys(c).length) { try { dk[page] = dictWrite(dsrc, c, {}); } catch (x) {} }
+      sp.show(toPreview(D.splice(src, e), { path: ROOT + file, lang: lang, dicts: dk, click: true }), function () { if (sel != null) sp.mark(sel, false); });
     }
+    function renderSoon() { clearTimeout(rT); rT = setTimeout(render, 600); }
+    function paint() {
+      rows = st.list.filter(function (s) { return !L.only || !hasEn(s.vi, dict, chung) || L.ch.hasOwnProperty(s.vi); });
+      var miss = st.list.filter(function (s) { return !hasEn(s.vi, dict, chung); }).length;
+      $('#lgN').textContent = miss ? 'Còn ' + miss + ' câu chưa dịch' : 'Đã dịch đủ';
+      $('#lgT').innerHTML = rows.length ? rows.map(function (s, i) { return '<div class="tr" data-i="' + i + '"><div><small>' + esc(s.where) + (chung[s.vi] && !dict[s.vi] ? ' · dùng chung' : '') + '</small><p>' + esc(s.vi) + '</p></div><textarea class="ta" rows="' + Math.min(4, Math.max(1, Math.ceil(s.vi.length / 48))) + '" data-i="' + i + '" placeholder="Chưa có bản tiếng Anh">' + esc(en(s.vi)) + '</textarea></div>'; }).join('') : '<p class="hint" style="padding:16px 0">Trang này đã dịch đủ. Chọn "Tất cả" để xem lại.</p>';
+      $$('#lgT textarea').forEach(function (t) {
+        var s = rows[+t.dataset.i];
+        t.addEventListener('focus', function () { pick(s, t, false); });
+        t.addEventListener('input', function () { L.ch[s.vi] = t.value.trim(); $('#lgS').disabled = !S.token || !Object.keys(L.ch).length; if (lang === 'en') renderSoon(); });
+      });
+    }
+    function pick(s, t, fromPv) {
+      $$('#lgT .tr.on').forEach(function (x) { x.classList.remove('on'); });
+      t.closest('.tr').classList.add('on');
+      sel = s.id == null ? null : s.id; sp.mark(sel, true);
+      if (fromPv) { t.closest('.tr').scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { t.focus({ preventScroll: true }); }, 300); }
+    }
+    pvMsg = function (id) {
+      if (!st) return;
+      var i = rows.findIndex(function (s) { return s.id === id; });
+      if (i < 0) { if (L.only && st.list.some(function (s) { return s.id === id; })) toast('Câu này đã dịch. Chọn "Tất cả" để sửa.'); else toast('Chỗ này không có chữ cần dịch.'); return; }
+      pick(rows[i], $('#lgT textarea[data-i="' + i + '"]'), true);
+    };
     $$('#lgF button').forEach(function (b) { b.addEventListener('click', function () { L.only = b.dataset.f === '1'; $$('#lgF button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); if (st) paint(); }); });
-    leaveGuard = function () { return Object.keys(L.ch).length > 0; };
+    leaveGuard = function () { return Object.keys(chNow()).length > 0; };
     $('#lgS').addEventListener('click', function () {
-      var ch = {}; Object.keys(L.ch).forEach(function (k) { if (L.ch[k] && L.ch[k] !== (dict[k] || chung[k] || '')) ch[k] = L.ch[k]; });
+      var ch = chNow();
       if (!Object.keys(ch).length) return toast('Chưa có câu nào thay đổi.');
       var out; try { out = dictWrite(dsrc, ch, {}); } catch (e) { return toast(e.message, 1); }
       this.disabled = true; status('Đang lưu…', 'busy');
       (dsha ? gh('/contents/' + dp + '?ref=' + CFG.branch) : Promise.resolve({ sha: null })).then(function (x) {
         if (x.sha !== dsha) throw new Error('File tiếng Anh vừa được người khác sửa. Tải lại trang nhé.');
         return commit([{ path: dp, content: out }], msgBy('dịch tiếng Anh trang ' + pageName(file) + ' (' + Object.keys(ch).length + ' câu)'));
-      }).then(function () { return readFile(dp); }).then(function (f) { dsrc = f.text; dsha = f.sha; dict = dictParse(dsrc) || {}; L.ch = {}; paint(); status('Đã lưu'); toast('Đã lưu bản tiếng Anh. Web cập nhật sau 1–2 phút.'); })
+      }).then(function () { return readFile(dp); }).then(function (f) { dsrc = f.text; dsha = f.sha; dict = dictParse(dsrc) || {}; L.ch = {}; paint(); render(); status('Đã lưu'); toast('Đã lưu bản tiếng Anh. Web cập nhật sau 1–2 phút.'); })
         .catch(function (e) { status('Lỗi', 'err'); toast(e.message, 1); $('#lgS').disabled = false; });
     });
   }
 
   /* ================= SEO TOÀN WEB ================= */
   VIEWS['seo'] = function (v) {
-    v.innerHTML = '<div class="pg"><div class="pg-h"><div><h1>SEO và chia sẻ link</h1><p>Mỗi trang có đủ tiêu đề, mô tả và ảnh khi gửi link chưa. Bấm Sửa để vào tab SEO của trang.</p></div></div><div class="panel"><div class="hist" id="seoL"><p class="hint">Đang kiểm tra…</p></div></div><div class="panel" style="margin-top:16px"><h2>Sitemap cho Google</h2><div id="seoSm" class="hint">Đang đọc sitemap.xml…</div></div></div>';
+    var sp = splitShell(v, { title: 'SEO và chia sẻ link', pvTitle: 'Hiện thế nào trên Google và khi gửi link', dev: false,
+      left: '<p class="hint" style="margin:14px 2px 6px">Bấm một trang để xem nó hiện ra sao trên Google và khi gửi link qua Zalo, Facebook, Telegram. Bấm Sửa để sửa ngay.</p><div class="hist" id="seoL"><p class="hint">Đang kiểm tra…</p></div><div class="panel" style="margin:16px 0 0"><h2>Sitemap cho Google</h2><div id="seoSm" class="hint">Đang đọc sitemap.xml…</div></div>' });
+    var info = {}, cur = null, stage = sp.stage;
+    stage.innerHTML = '<p class="hint">Chọn một trang bên trái.</p>';
+    var cutTo = function (t, n) { return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + ' …' : t; };
+    function show(f) {
+      cur = f; $$('.srow', v).forEach(function (x) { x.classList.toggle('on', x.dataset.f === f); });
+      var o = info[f]; if (!o) { stage.innerHTML = '<p class="hint">Đang đọc trang…</p>'; return; }
+      var sd = o.sd, val = function (k) { return sd[k] ? sd[k].value : ''; };
+      var t = val('title'), d = val('description'), ot = val('og:title') || t, od = val('og:description') || d;
+      var im = val('og:image') ? val('og:image').replace(/^https?:\/\/[^/]+\//, ROOT) : '';
+      var url = (CFG.site + (f === 'index.html' ? '' : f)).replace(/^https?:\/\//, '').replace(/\/$/, '');
+      stage.innerHTML = '<div class="sv">' +
+        (o.w.length ? '<div class="banner warn"><p>' + o.w.map(esc).join('<br>') + '</p></div>' : '<div class="banner ok"><p>Trang này đủ tiêu đề, mô tả và ảnh chia sẻ.</p></div>') +
+        '<div class="sv-h">Kết quả trên Google</div><div class="gg"><div class="gg-u"><span class="gg-i">F</span><div><b>FarmBlock</b><small>' + esc(url.replace(/\//g, ' › ')) + '</small></div></div><span class="gg-t">' + esc(cutTo(t || '(chưa có tiêu đề)', 62)) + '</span><p>' + esc(cutTo(d || '(chưa có mô tả, Google sẽ tự lấy một đoạn trong trang)', 160)) + '</p></div>' +
+        '<div class="sv-h">Khi gửi link qua Zalo, Facebook, Telegram</div><div class="share"><div class="si"' + (im ? ' style="background-image:url(&quot;' + esc(im) + '&quot;)"' : '') + '>' + (im ? '' : '<span>Chưa có ảnh chia sẻ</span>') + '</div><div class="st"><small>FarmBlock</small><b>' + esc(ot) + '</b><span>' + esc(od) + '</span></div></div>' +
+        '<a class="pub" href="#/trang/' + esc(f) + '/seo" style="justify-self:start">' + ic('edit') + 'Sửa SEO trang này</a></div>';
+    }
     var go = function () {
       var pages = allPages();
       $('#seoL').innerHTML = pages.map(function (p) { return '<div class="hrow srow" data-f="' + esc(p[0]) + '"><span class="th"></span><div><b>' + esc(p[1]) + '</b><span class="sw">Đang kiểm…</span></div><a class="btn sm" href="#/trang/' + esc(p[0]) + '/seo">Sửa</a></div>'; }).join('');
+      $$('.srow', v).forEach(function (row) { row.addEventListener('click', function (e) { if (!e.target.closest('a')) { show(row.dataset.f); if (matchMedia('(max-width:1100px)').matches) $('#pvToggle').click(); } }); });
+      show(pages[0][0]);
       pages.forEach(function (p) {
         fetch(ROOT + p[0]).then(function (r) { return r.text(); }).then(function (t) {
           var sd = D.model(t).seo, w = [], row = $('.srow[data-f="' + p[0] + '"]', v); if (!row) return;
           var tl = sd.title ? sd.title.value.length : 0, dl = sd.description ? sd.description.value.length : 0;
-          if (!tl) w.push('thiếu tiêu đề'); else if (tl > 65) w.push('tiêu đề dài ' + tl + ' ký tự (Google cắt sau ~60)');
-          if (!dl) w.push('thiếu mô tả'); else if (dl > 170) w.push('mô tả dài ' + dl + ' ký tự'); else if (dl < 70) w.push('mô tả ngắn');
-          if (!sd['og:image']) w.push('thiếu ảnh chia sẻ link'); if (!sd['og:title']) w.push('thiếu tiêu đề chia sẻ');
+          if (!tl) w.push('Thiếu tiêu đề'); else if (tl > 65) w.push('Tiêu đề dài ' + tl + ' ký tự, Google cắt sau khoảng 60');
+          if (!dl) w.push('Thiếu mô tả'); else if (dl > 170) w.push('Mô tả dài ' + dl + ' ký tự'); else if (dl < 70) w.push('Mô tả hơi ngắn (' + dl + ' ký tự)');
+          if (!sd['og:image']) w.push('Thiếu ảnh chia sẻ link'); if (!sd['og:title']) w.push('Thiếu tiêu đề chia sẻ');
+          info[p[0]] = { sd: sd, w: w };
           if (sd['og:image']) $('.th', row).style.backgroundImage = 'url("' + sd['og:image'].value.replace(/^https?:\/\/[^/]+\//, ROOT) + '")';
-          $('.sw', row).innerHTML = w.length ? '<span class="tag amber">' + w.length + ' lưu ý</span> ' + esc(w.join(', ')) : '<span class="tag lime">Ổn</span> ' + esc((sd.title || {}).value || '');
+          $('.sw', row).innerHTML = w.length ? '<span class="tag amber">' + w.length + ' lưu ý</span> ' + esc(w.join(', ').toLowerCase()) : '<span class="tag lime">Ổn</span> ' + esc((sd.title || {}).value || '');
+          if (cur === p[0]) show(cur);
         }).catch(function () {});
       });
       fetch(ROOT + 'sitemap.xml').then(function (r) { return r.text(); }).then(function (sm) {
         var miss = pages.filter(function (p) { return p[0] !== '404.html' && sm.indexOf(CFG.site + (p[0] === 'index.html' ? '' : p[0]) + '<') < 0; });
         var n = (sm.match(/<loc>/g) || []).length;
-        $('#seoSm').innerHTML = 'Sitemap đang có <b>' + n + '</b> địa chỉ (gồm các bài Học viện). ' + (miss.length ? 'Chưa có: ' + miss.map(function (p) { return esc(p[1]); }).join(', ') + '.' : 'Đủ các trang chính và bài Bảng tin.') + ' Bài mới đăng từ trang quản trị tự được thêm vào.';
+        $('#seoSm').innerHTML = 'Sitemap đang có ' + n + ' địa chỉ (gồm các bài Học viện). ' + (miss.length ? 'Chưa có: ' + miss.map(function (p) { return esc(p[1]); }).join(', ') + '.' : 'Đủ các trang chính và bài Bảng tin.') + ' Bài mới đăng từ trang quản trị tự được thêm vào.';
       });
     };
     if (!S.posts) loadPosts().then(go, go); else go();
@@ -1117,21 +1196,60 @@
     return out;
   }
   VIEWS['menu'] = function (v) {
-    v.innerHTML = '<div class="pg"><div class="pg-h"><div><h1>Menu và chân trang</h1><p>Sửa một lần, áp cho mọi trang (kể cả 86 bài Học viện). Chữ và link lấy theo Trang chủ.</p></div><div class="acts"><span class="hint" id="mnN"></span><button class="pub" id="mnS" disabled>' + ic('up') + 'Lưu cho mọi trang</button></div></div>' + needToken() + '<div class="grid2" id="mnG"><p class="hint">Đang tải…</p></div></div>';
+    var lang = 'vi', sel = null, rT;
+    var sp = splitShell(v, { title: 'Menu và chân trang', tag: 'áp cho mọi trang', langs: true, onLang: function (l) { lang = l; render(); },
+      acts: '<span class="cnt" id="mnN"></span><button class="pub" id="mnS" disabled>' + ic('up') + 'Lưu cho mọi trang</button>',
+      left: needToken() + '<p class="hint" style="margin:14px 2px 0">Sửa một lần, áp cho mọi trang (kể cả bài Học viện). Bấm chữ trong khung xem trước để nhảy tới ô sửa.</p><div id="mnG"><p class="hint">Đang tải…</p></div>' });
     var src, items, chung, chSrc, chSha, ch = {};
-    Promise.all([readFile('index.html'), readFile('i18n/en/chung.js')]).then(function (r) {
+    var txtOf = function (h) { var t = document.createElement('div'); t.innerHTML = h; return norm(t.textContent); };
+    function pvHtml() {
+      var e = [], enCh = {};
+      items.forEach(function (it) {
+        var p = it.el.start + 1 + it.el.tag.length; e.push({ start: p, end: p, text: ' data-fbe="' + (it.i + 1) + '"' });
+        var d = ch[it.i]; if (!d) return;
+        var nin = d.html;
+        if (d.href != null && it.href) {
+          if (it.aIn) { var t = document.createElement('div'); t.innerHTML = nin != null ? nin : it.html; var a = t.querySelector('a'); if (a) { a.setAttribute('href', d.href); nin = t.innerHTML; } }
+          else e.push(D.attrEdit(it.href, d.href));
+        }
+        if (nin != null) e.push({ start: it.el.openEnd, end: it.el.closeStart, text: nin });
+        if (d.en != null || d.html != null) { var en = d.en != null ? d.en : chung[norm(it.text)]; if (en) enCh[d.html != null ? txtOf(d.html) : norm(it.text)] = en; }
+      });
+      var dk = {}; if (Object.keys(enCh).length) { try { dk.chung = dictWrite(chSrc, enCh, {}); } catch (x) {} }
+      return toPreview(D.splice(src, e), { path: ROOT + 'index.html', lang: lang, dicts: dk, click: true });
+    }
+    function render() { if (src == null) return; sp.show(pvHtml(), function () { if (sel != null) sp.mark(sel + 1, false); }); }
+    function renderSoon() { clearTimeout(rT); rT = setTimeout(render, 600); }
+    function select(i, fromPv) {
+      sel = i; $$('#mnG .it.on').forEach(function (x) { x.classList.remove('on'); });
+      var c = $('#mnG .it[data-i="' + i + '"]'); if (c) c.classList.add('on');
+      sp.mark(i + 1, true);
+      if (fromPv && c) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); var f = $('[data-f="vi"]', c); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 300); }
+    }
+    pvMsg = function (id) { if (items && items[id - 1]) select(id - 1, true); };
+    Promise.all([readFile('index.html'), readFile('i18n/en/chung.js'), langJs()]).then(function (r) {
       src = r[0].text; chSrc = r[1].text; chSha = r[1].sha; chung = dictParse(chSrc) || {}; items = navParts(src);
       var zones = {}; items.forEach(function (it, i) { it.i = i; (zones[it.zone] = zones[it.zone] || []).push(it); });
-      $('#mnG').innerHTML = Object.keys(zones).map(function (z) { return '<div class="panel"><h2>' + z + '</h2><div class="its">' + zones[z].map(function (it) {
+      $('#mnG').innerHTML = Object.keys(zones).map(function (z) { return '<h2 class="grp">' + z + '</h2><div class="its">' + zones[z].map(function (it) {
         var t = norm(it.text), e = chung[t] || '';
         return '<div class="it" data-i="' + it.i + '"><div class="rt" contenteditable="true" spellcheck="false" data-f="vi">' + it.html + '</div>' + (it.href ? '<div class="ln"><span>Link</span><input class="in mono" data-f="href" value="' + esc(it.href.value) + '"></div>' : '') + '<div class="en-rows"><div style="display:flex;gap:8px;align-items:center"><span class="lg en">EN</span><input class="in" data-f="en" value="' + esc(e) + '" placeholder="Chưa có bản tiếng Anh"></div></div></div>';
-      }).join('') + '</div></div>'; }).join('');
+      }).join('') + '</div>'; }).join('');
       $$('#mnG .it').forEach(function (c) {
         var it = items[+c.dataset.i], vi = $('[data-f="vi"]', c), base = vi.innerHTML;
-        var mark = function () { var d = ch[it.i] = ch[it.i] || {}; d.html = vi.innerHTML === base ? null : vi.innerHTML.replace(/<br>$/, '').replace(/&nbsp;/g, ' '); var hr = $('[data-f="href"]', c); d.href = hr && hr.value.trim() !== it.href.value ? hr.value.trim() : null; var en = $('[data-f="en"]', c).value.trim(); d.en = en !== (chung[norm(it.text)] || '') ? en : null; c.classList.toggle('dirty', !!(d.html != null || d.href != null || d.en != null)); var n = $$('#mnG .it.dirty').length; $('#mnN').textContent = n ? n + ' chỗ đã sửa' : ''; $('#mnS').disabled = !n || !S.token; };
+        var mark = function (ev) {
+          var d = ch[it.i] = ch[it.i] || {}; d.html = vi.innerHTML === base ? null : vi.innerHTML.replace(/<br>$/, '').replace(/&nbsp;/g, ' ');
+          var hr = $('[data-f="href"]', c); d.href = hr && hr.value.trim() !== it.href.value ? hr.value.trim() : null;
+          var en = $('[data-f="en"]', c).value.trim(); d.en = en !== (chung[norm(it.text)] || '') ? en : null;
+          c.classList.toggle('dirty', !!(d.html != null || d.href != null || d.en != null));
+          var n = $$('#mnG .it.dirty').length; $('#mnN').textContent = n ? n + ' chỗ đã sửa' : ''; $('#mnS').disabled = !n || !S.token;
+          /* tiếng Việt: sửa thẳng trong khung xem trước cho nhanh; còn lại dựng lại */
+          if (lang === 'vi' && ev && ev.target === vi && !it.aIn) { var el = sp.mark(it.i + 1, false); if (el) el.innerHTML = vi.innerHTML; } else renderSoon();
+        };
         vi.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
         $$('[data-f]', c).forEach(function (x) { x.addEventListener('input', mark); });
+        c.addEventListener('focusin', function () { if (sel !== it.i) select(it.i, false); });
       });
+      render();
     }).catch(function (e) { $('#mnG').innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
     leaveGuard = function () { return !!$$('#mnG .it.dirty').length; };
     $('#mnS').addEventListener('click', function () {

@@ -373,3 +373,52 @@
   .tx-xtra-b{padding:0 10px 0 12px}
   .tx-pick .tx-tv-t>span{display:none}
 }
+
+/* ---------- 07/12: bảng thông tin gọn, không che bản đồ; từ laptop 14 inch tới TV 49-70 inch ----------
+   một dải thấp: tên điểm | lời kể + số liệu | vì sao ở đây. Cỡ chữ theo bề ngang màn (TV to thì chữ to theo). */
+.tx-noi{--bs:1;--lbh:clamp(18px,4.2vh,44px);--fs:clamp(13.5px,.8vw,30px);--fh:clamp(20px,1.45vw,52px);--pad:clamp(14px,.95vw,36px)}
+.tx-noi .tx-card{width:min(calc(100vw - 2*var(--m)),max(980px,68vw));max-height:none;bottom:calc(var(--lbh) + 84px*var(--bs) + env(safe-area-inset-bottom));border-radius:clamp(16px,1vw,32px)}
+.tx-noi .tx-body{grid-template-columns:minmax(190px,24%) minmax(0,1fr);align-items:center;padding:var(--pad) calc(var(--pad)*1.4);overflow:hidden}
+.tx-noi .tx-c1{padding-right:calc(var(--pad)*1.3)}
+.tx-noi .tx-c2{padding-left:calc(var(--pad)*1.3);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"text why" "sts why" "tl why";column-gap:calc(var(--pad)*1.4);align-content:center}
+.tx-noi .tx-c2:not(:has(.tx-why)){grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "sts" "tl"}
+.tx-noi .tx-text{grid-area:text;margin:0;font-size:var(--fs);line-height:1.5}
+.tx-noi .tx-sts{grid-area:sts;margin-top:.7em;font-size:var(--fs)}
+.tx-noi .tx-tline{grid-area:tl;margin-top:.8em}
+.tx-noi .tx-why{grid-area:why;align-self:center;margin:0;padding:0 0 0 calc(var(--pad)*.9);background:none;border-radius:0;box-shadow:inset 2px 0 0 rgb(var(--tx))}
+.tx-noi .tx-card.du-kien .tx-why{background:none;box-shadow:inset 2px 0 0 rgba(226,232,240,.7)}
+.tx-noi .tx-why b{font-size:calc(var(--fs)*.76)}
+.tx-noi .tx-why p{font-size:var(--fs);line-height:1.5;margin-top:.3em}
+.tx-noi .tx-k{font-size:calc(var(--fs)*.8);gap:.8em}
+.tx-noi .tx-tt{font-size:calc(var(--fs)*.74);height:auto;padding:.3em .8em}
+.tx-noi .tx-h{font-size:var(--fh);margin-top:.35em}
+.tx-noi .tx-lead{font-size:calc(var(--fs)*.95);margin-top:.4em}
+.tx-noi .tx-st{padding-right:1.1em;margin-right:1.1em}
+.tx-noi .tx-st b{font-size:calc(var(--fh)*.85)}
+.tx-noi .tx-st span{font-size:calc(var(--fs)*.85)}
+.tx-noi .tx-sub{font-size:calc(var(--fs)*1.02)}
+.tx-noi .tx-call{width:clamp(240px,19vw,720px)}
+.tx-noi .tx-call:has(.tx-sl.so.on){width:clamp(340px,27vw,980px)}
+.tx-noi .tx-call:has(.tx-sl.fit.on){width:clamp(340px,29vw,1060px)}
+.tx-idle.tx-noi .tx-card{bottom:calc(var(--lbh) + 20px)}
+/* màn thấp (laptop 13-14 inch, màn chiếu): bỏ dải đen trên dưới, bỏ câu phụ, ảnh nhỏ lại */
+@media (max-height:820px){
+  .tx-noi{--lbh:0px}
+  .tx-noi .tx-lb{height:0}
+  .tx-noi .tx-bar{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .tx-noi .tx-card{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .tx-noi .tx-lead{display:none}
+  .tx-noi .tx-call{width:clamp(220px,18vw,300px)}
+  .tx-noi .tx-call:has(.tx-sl.so.on),.tx-noi .tx-call:has(.tx-sl.fit.on){width:clamp(300px,26vw,420px)}
+}
+/* nút ẩn bảng thông tin: bảng ẩn thì cả màn là bản đồ */
+.tx-gon .tx-card{opacity:0!important;pointer-events:none!important}
+.tx-info.off{color:rgba(255,255,255,.45)}
+.tx-noi .tx-k{flex-wrap:wrap;row-gap:.45em}
+.tx-noi .tx-k>span:nth-child(2){white-space:nowrap}
+/* điện thoại: thanh điều khiển chật, giữ như cũ (không có nút ẩn bảng) */
+@media (max-width:760px) and (min-height:521px),(max-height:520px){.tx-info{display:none}.tx-gon .tx-card{opacity:1!important;pointer-events:auto!important}}
+/* TV 4K, màn chiếu rất lớn: thanh điều khiển to theo (scale không đụng tới transform đang dùng để trượt vào) */
+.tx-noi .tx-bar{scale:var(--bs);transform-origin:50% 100%}
+@media (min-width:2400px) and (min-height:1300px){.tx-noi{--bs:1.5}}
+@media (min-width:3200px) and (min-height:1800px){.tx-noi{--bs:2}}

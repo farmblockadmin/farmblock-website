@@ -40,6 +40,7 @@
     snd: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     mute: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     rep: '<svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 13.5h17M7 16.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     cc: '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     tv: '<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 8.2v5.1l4.4-2.55z" fill="currentColor"/></svg>',
     arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -81,6 +82,7 @@
       <button type="button" class="tx-b" id="tx-next" aria-label="Điểm tiếp">${ICON.next}</button>
       <div class="tx-prog"><p class="tx-now" id="tx-now"></p><div class="tx-segs" id="tx-segs"></div></div>
       <button type="button" class="tx-b tx-rep" id="tx-rep" aria-label="Tự chạy lại từ đầu: đang bật" aria-pressed="true" hidden>${ICON.rep}</button>
+      <button type="button" class="tx-b tx-info" id="tx-info" aria-label="Ẩn bảng thông tin" aria-pressed="true">${ICON.info}</button>
       <button type="button" class="tx-b tx-cc" id="tx-cc" aria-label="Tắt phụ đề" aria-pressed="true">${ICON.cc}</button>
       <button type="button" class="tx-b tx-snd" id="tx-snd" aria-label="Tắt âm thanh">${ICON.snd}</button>
       <button type="button" class="tx-b tx-exit" id="tx-exit" aria-label="Thoát Tự xem">${ICON.x}<span>Thoát</span></button>
@@ -149,6 +151,22 @@
   const showCC = () => { ccBtn.classList.toggle('off', !X.cc); ccBtn.setAttribute('aria-pressed', X.cc ? 'true' : 'false'); ccBtn.setAttribute('aria-label', X.cc ? 'Tắt phụ đề' : 'Bật phụ đề'); };
   showCC();
   ccBtn.addEventListener('click', () => { X.cc = !X.cc; store.set('phude', X.cc ? '1' : '0'); showCC(); });
+  // ẩn / hiện bảng thông tin (màn nhỏ muốn nhìn trọn bản đồ); máy ảnh nhắm lại cho điểm đang kể nằm giữa chỗ trống
+  const infoBtn = $('#tx-info');
+  X.gon = store.get('bang') === '0';
+  const showInfo = () => { document.documentElement.classList.toggle('tx-gon', X.gon); infoBtn.classList.toggle('off', X.gon); infoBtn.setAttribute('aria-pressed', X.gon ? 'false' : 'true'); infoBtn.setAttribute('aria-label', X.gon ? 'Hiện bảng thông tin' : 'Ẩn bảng thông tin'); };
+  showInfo();
+  infoBtn.addEventListener('click', () => { X.gon = !X.gon; store.set('bang', X.gon ? '0' : '1'); showInfo(); const s = X.active && X.tour && X.tour.stops[X.i]; if (s && s.kieu !== 'chuong') aimStop(s, 900); });
+  // mép dưới của chỗ trống để nhìn bản đồ: đỉnh bảng thông tin (hoặc thanh điều khiển khi bảng ẩn)
+  const freeBot = () => {
+    if (!X.gon) {
+      const was = card.hidden; card.hidden = false; // thẻ chưa hiện lần nào: mở tạm để đo (chưa có class on nên vẫn trong suốt)
+      const h = card.offsetHeight, bt = parseFloat(getComputedStyle(card).bottom); card.hidden = was;
+      if (h) return innerHeight - bt - h;
+    }
+    const br = bar.getBoundingClientRect(); return br.height ? br.top : innerHeight - 80;
+  };
+  const freeTop = () => { const lb = document.querySelector('.tx-lb-t'); return lb ? lb.offsetHeight : 0; };
   // chú thích nổi chỉ dùng khi màn đủ rộng; điện thoại dọc và xoay ngang giữ tấm thẻ
   const noi = () => X.layout === 'noi' && !api().portrait() && innerHeight >= 521 && innerWidth >= 900;
   function applyLayout() {
@@ -279,7 +297,7 @@
       else { subTx.textContent = caps[k][1]; subEl.classList.remove('on'); void subEl.offsetWidth; subEl.classList.add('on'); }
     }
     // vị trí: ngay trên thẻ (hoặc trên thanh điều khiển ở màn chương)
-    const r = !card.hidden && card.classList.contains('on') ? card.getBoundingClientRect() : null, br = bar.getBoundingClientRect();
+    const r = !X.gon && !card.hidden && card.classList.contains('on') ? card.getBoundingClientRect() : null, br = bar.getBoundingClientRect();
     let bottom, cx, w;
     if (r && r.height) { bottom = innerHeight - r.top + 10; cx = r.left + r.width / 2; w = r.width; }
     else { bottom = innerHeight - (bar.classList.contains('on') && !document.documentElement.classList.contains('tx-idle') ? br.top : innerHeight - 40) + 14; cx = innerWidth / 2; w = Math.min(760, innerWidth - 20); }
@@ -369,10 +387,10 @@
     A.items.forEach(x => x.el.classList.toggle('txf', kinds.has('all') || kinds.has(x.kind) || x.id === (s.fx || []).map(f => f.to).find(Boolean)));
     const zid = s.at && s.at.startsWith('khu-') ? s.at.slice(4) : null; A.S.selZone = zid; A.markMini(zid);
     X.fly = A.reduce ? 0.2 : switching ? 2.6 : 2.9;
+    if (s.kieu !== 'chuong') buildCard(s, i); // dựng thẻ trước để biết thẻ cao bao nhiêu khi nhắm máy
     aimStop(s, X.fly * 1000);
     if (s.kieu !== 'chuong') AM.fx('chuyen');
     X.stopAt = X.clock; X.fxAt = X.clock + X.fly * 0.55; X.cardAt = X.clock + X.fly * 0.72; X.dwell = dwellOf(s); X.cardShown = false;
-    if (s.kieu !== 'chuong') buildCard(s, i);
     preload(X.tour.stops[i + 1]);
     segsEl.querySelectorAll('.tx-seg').forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('cur', k === i); b.style.setProperty('--p', k < i ? 1 : 0); });
     nowEl.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b><span>/ ${String(X.tour.stops.length).padStart(2, '0')}</span> ${esc(s.title)}${s.trangThai === 'du-kien' ? ' <em class="tx-now-dk">Dự kiến</em>' : ''}`;
@@ -386,7 +404,7 @@
     const vf = Math.min(fov, 100), hf = 2 * Math.atan(Math.tan(vf * Math.PI / 360) * W / H) * 180 / Math.PI;
     let dx = 0, dy = 3;
     const r = sideW();
-    if (noi()) { dx = hf * 0.07; dy = -vf * 0.06; }
+    if (noi()) { const y = (freeTop() + freeBot()) / 2; dx = hf * 0.07; dy = -Math.atan((H / 2 - y) / (H / 2) * Math.tan(vf * Math.PI / 360)) * 180 / Math.PI; } // điểm kể nằm giữa phần bản đồ không bị che
     else if (A.portrait()) { const sh = Math.min(H * 0.52, 470) + 84, y = (H - sh) * 0.55; dy = -((H / 2 - y) / (H / 2)) * vf / 2 * 0.95; }
     else if (r) { const x = (W - r) / 2; dx = ((W / 2 - x) / (W / 2)) * hf / 2 * 0.9; }
     // lệch khung riêng cho từng điểm (độ): nhin: [sang phải, lên trên]
@@ -564,7 +582,7 @@
   // chú thích nổi: khung ảnh bám cạnh điểm đang kể, nối bằng một đường mảnh
   function placeCall(ctx, A, s) {
     const [lon, lat] = resolve(s.at), p = A.proj(lon, lat), W = A.W, H = A.H;
-    const cw = call.offsetWidth, ch = call.offsetHeight, m = 24, top = Math.max(18, Math.min(44, H * 0.042)) + 16, bot = H - card.offsetHeight - 150;
+    const cw = call.offsetWidth, ch = call.offsetHeight, m = 24, top = Math.max(18, Math.min(44, H * 0.042)) + 16, bot = freeBot() - 46;
     let tx, ty;
     if (p) {
       // thử bốn chỗ quanh điểm đang kể, chọn chỗ không che tên khu hay thiết bị đang được nhắc tới

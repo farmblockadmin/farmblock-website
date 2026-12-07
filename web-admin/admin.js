@@ -877,7 +877,7 @@
     if (postsOf(src) === null) throw new Error('Danh sách bài sau khi sửa bị lỗi, chưa lưu');
     return src;
   }
-  function loadPosts() { return readFile('bang-tin.html').then(function (f) { var a = postsOf(f.text) || []; S.posts = a; return { list: a, src: f.text, sha: f.sha }; }); }
+  function loadPosts() { return readFile('bang-tin.html').then(function (f) { var a = postsOf(f.text) || []; S.posts = a; try { var cm = CATS_RE.exec(f.text || ''); S.cats = cm ? JSON.parse(cm[1]) : []; } catch (e) { S.cats = []; } return { list: a, src: f.text, sha: f.sha }; }); }
   function dmy2iso(s) { var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : ''; }
   function iso2dmy(s) { var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function isoToday() { var t = today(); return t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6); }
@@ -984,8 +984,17 @@
     }).then(function () { status('Đã gỡ'); toast('Đã gỡ bài khỏi Bảng tin.'); route(); }).catch(function (e) { status('Lỗi', 'err'); toast(e.message, 1); });
   }
 
+
+  /* bài mẫu: chữ gợi ý trong từng ô và hiện ở xem trước khi ô còn trống */
+  var MAU = {
+    title: 'Vườn Ia Ko đón đoàn khuyến nông tỉnh Gia Lai',
+    sub: 'Đoàn xem hệ thống tưới, trạm đo đất và cách ghi nhật ký canh tác trên Sổ Rẫy',
+    coverAlt: 'Đoàn khuyến nông đứng giữa hàng cà phê ở khu A, vườn Ia Ko',
+    ex: 'Sáng 05/12, đoàn cán bộ khuyến nông tỉnh Gia Lai đến vườn Ia Ko, xem trực tiếp cách FarmBlock tưới theo độ ẩm đất và ghi chép từng khu trên Sổ Rẫy.',
+    body: '<h2>Đoàn đến vườn làm gì</h2><p>Mở bài bằng 2–3 câu: ai đến, khi nào, để làm gì. Ví dụ: sáng 05/12, 12 cán bộ khuyến nông đến vườn Ia Ko để xem mô hình vận hành vùng trồng của FarmBlock.</p><h2>Những gì đoàn được xem</h2><ul><li>Trạm đo độ ẩm đất ở khu A và cách đọc số liệu trên điện thoại</li><li>Hệ thống tưới nhỏ giọt chạy bằng điện mặt trời</li><li>Nhật ký canh tác ghi theo từng khu trên Sổ Rẫy</li></ul><h2>Điều đoàn quan tâm nhất</h2><p>Mỗi mục lớn dùng tiêu đề H2, mục lục bài tự tạo theo các tiêu đề này. Câu nói của khách nên để trong trích dẫn:</p><blockquote>“Nhìn số liệu từng khu là biết khu nào thiếu nước, không phải đoán nữa.”</blockquote><h2>Bước tiếp theo</h2><p>Kết bài bằng việc sắp tới, hoặc mời người đọc đặt lịch tham quan vườn mẫu.</p>'
+  };
   function composer(v, file) {
-    var isNew = !file, P = { title: '', sub: '', cat: 'Tin tức', date: isoToday(), cover: '', coverAlt: '', ex: '', body: '<p></p>', w: 1280, h: 720, og: '' }, tpl = null, tplFile = file || TPL_POST, fileSha = null, slugTouched = false, dirty = false, coverNew = false;
+    var isNew = !file, P = { title: '', sub: '', cat: 'Tin tức', date: isoToday(), cover: '', coverAlt: '', ex: '', body: '', w: 1280, h: 720, og: '' }, tpl = null, tplFile = file || TPL_POST, fileSha = null, slugTouched = false, dirty = false, coverNew = false;
     v.innerHTML = '<div class="ed-wrap"><div class="ed-bar"><a class="btn sm" href="#/bai-viet">' + ic('back') + 'Bài viết</a><h1><span>' + (isNew ? 'Bài mới' : 'Sửa bài') + '</span>' + (file ? '<span class="tag">/' + esc(file) + '</span>' : '') + '</h1><span class="cnt" id="cpSt"></span>' +
       '<button class="pub" id="cpPub">' + ic('up') + (isNew ? 'Đăng bài' : 'Cập nhật bài') + '</button></div>' +
       '<div class="ed" id="ed"><div class="ed-l"><div class="ed-tabs"><b style="font-size:.95rem">Nội dung bài</b></div><div class="ed-list" id="cpF"><p class="empty">Đang tải…</p></div></div>' +
@@ -1013,32 +1022,43 @@
 
     function slugOf(t) { return 'bai-viet-' + slug(t).slice(0, 60) + '.html'; }
     function form(list) {
-      var cats = {}; list.forEach(function (x) { cats[x.cat] = 1; });
+      var cats = {}; (S.cats || []).forEach(function (c) { cats[c] = 1; }); list.forEach(function (x) { if (x.cat) cats[x.cat] = 1; }); if (P.cat) cats[P.cat] = 1;
       var F = $('#cpF');
       F.innerHTML = '<div class="seo">' +
-        '<div class="fld"><label>Tiêu đề bài<small><span id="cTl">0</span> ký tự</small></label><textarea class="ta title-in" id="cT" rows="2" placeholder="Vd: Vườn Ia Ko đón đoàn tham quan">' + esc(P.title) + '</textarea></div>' +
+        '<div class="fld"><label>Tiêu đề bài<small><span id="cTl">0</span> ký tự</small></label><textarea class="ta title-in" id="cT" rows="2" placeholder="Vd: ' + esc(MAU.title) + '">' + esc(P.title) + '</textarea></div>' +
         '<div class="fld"><label>Đường dẫn</label><div class="slug"><span>farmblock.vn/</span><input id="cS" value="' + esc(isNew ? '' : file) + '"' + (isNew ? '' : ' readonly') + ' placeholder="tự tạo theo tiêu đề"></div></div>' +
-        '<div class="fld"><label>Tiêu đề phụ</label><input class="in" id="cSub" value="' + esc(P.sub) + '" placeholder="Một dòng nói rõ bài viết về gì"></div>' +
-        '<div class="row2"><div class="fld"><label>Chuyên mục</label><input class="in" id="cC" list="cCl" value="' + esc(P.cat) + '"><datalist id="cCl">' + Object.keys(cats).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></div><div class="fld"><label>Ngày đăng</label><input class="in" id="cD" type="date" value="' + esc(P.date) + '"></div></div>' +
-        '<div class="fld"><label>Ảnh bìa<small>16:9, tự nén; ảnh chia sẻ link tự tạo 1200 × 630</small></label><div class="cover" id="cCov">' + (P.cover ? '<img src="' + esc(imgSrc(P.cover)) + '" alt="">' : '<span>' + ic('image') + 'Chọn ảnh bìa</span>') + '</div><input class="in" id="cA" value="' + esc(P.coverAlt) + '" placeholder="Mô tả ảnh bìa"></div>' +
-        '<div class="fld"><label>Tóm tắt<small>hiện ở Bảng tin, Google, khi chia sẻ link</small></label><textarea class="ta" id="cE" rows="3">' + esc(P.ex) + '</textarea></div>' +
+        '<div class="fld"><label>Tiêu đề phụ</label><input class="in" id="cSub" value="' + esc(P.sub) + '" placeholder="Vd: ' + esc(MAU.sub) + '"></div>' +
+        '<div class="fld"><label>Chuyên mục<small>bấm để chọn, hoặc thêm mục mới</small></label><div class="chips cat-ch" id="cC"></div></div>' +
+        '<div class="fld"><label>Ngày đăng</label><input class="in" id="cD" type="date" value="' + esc(P.date) + '" style="max-width:220px"></div>' +
+        '<div class="fld"><label>Ảnh bìa<small>16:9, tự nén; ảnh chia sẻ link tự tạo 1200 × 630</small></label><div class="cover" id="cCov">' + (P.cover ? '<img src="' + esc(imgSrc(P.cover)) + '" alt="">' : '<span>' + ic('image') + 'Chọn ảnh bìa</span>') + '</div><input class="in" id="cA" value="' + esc(P.coverAlt) + '" placeholder="Mô tả ảnh bìa, vd: ' + esc(MAU.coverAlt) + '"></div>' +
+        '<div class="fld"><label>Tóm tắt<small>hiện ở Bảng tin, Google, khi chia sẻ link</small></label><textarea class="ta" id="cE" rows="3" placeholder="Vd: ' + esc(MAU.ex) + '">' + esc(P.ex) + '</textarea></div>' +
         '<div class="fld"><label>Nội dung</label><div class="wr"><div class="tb" id="cTb">' +
           '<button type="button" data-c="h2" title="Tiêu đề mục (hiện trong mục lục)">H2</button><button type="button" data-c="h3" title="Tiêu đề nhỏ">H3</button><button type="button" data-c="p" title="Đoạn thường">¶</button><span class="sep"></span>' +
           '<button type="button" data-c="bold" title="Đậm"><b>B</b></button><button type="button" data-c="italic" title="Nghiêng"><i>I</i></button><button type="button" data-c="link" title="Liên kết">Link</button><span class="sep"></span>' +
           '<button type="button" data-c="ul" title="Danh sách chấm">• List</button><button type="button" data-c="ol" title="Danh sách số">1. List</button><button type="button" data-c="quote" title="Trích dẫn">“ ”</button><button type="button" data-c="img" title="Chèn ảnh">' + ic('image') + '</button><button type="button" data-c="clear" title="Bỏ định dạng">Tx</button>' +
-        '</div><div class="rte" id="cB" contenteditable="true" spellcheck="false" data-ph="Viết nội dung bài ở đây. Dùng H2 cho từng mục lớn, mục lục tự tạo theo H2.">' + P.body + '</div></div></div>' +
+        '</div><div class="rte" id="cB" contenteditable="true" spellcheck="false" data-ph="Viết nội dung bài ở đây. Bên phải là bài mẫu để dễ hình dung:&#10;• Mở bài 2–3 câu: ai, khi nào, làm gì&#10;• Mỗi mục lớn một tiêu đề H2 (mục lục tự tạo theo H2)&#10;• Ý liệt kê dùng List, câu nói của khách dùng trích dẫn&#10;• Kết bài: việc tiếp theo hoặc lời mời">' + P.body + '</div></div></div>' +
         '</div>';
       var upd = function () { dirty = true; $('#cpSt').textContent = 'Chưa đăng'; $('#cTl').textContent = $('#cT').value.length; showSoon(); };
       $('#cTl').textContent = P.title.length;
       $('#cT').addEventListener('input', function () { P.title = this.value.replace(/\s*\n\s*/g, ' '); if (isNew && !slugTouched) $('#cS').value = P.title ? slugOf(P.title) : ''; upd(); });
       $('#cS').addEventListener('input', function () { slugTouched = !!this.value.trim(); });
       $('#cSub').addEventListener('input', function () { P.sub = this.value; upd(); });
-      $('#cC').addEventListener('input', function () { P.cat = this.value; upd(); });
+      var catPaint = function () {
+        $('#cC').innerHTML = Object.keys(cats).map(function (c) { return '<button type="button" class="btn sm" data-c="' + esc(c) + '" aria-pressed="' + (c === P.cat) + '">' + esc(c) + '</button>'; }).join('') + '<button type="button" class="btn sm add" data-new="1">+ Mục mới</button>';
+        $$('#cC button').forEach(function (b) { b.addEventListener('click', function () {
+          if (b.dataset.new) { var n = (prompt('Tên chuyên mục mới (vd: Tư liệu, Tin tức, Câu chuyện vườn):', '') || '').trim(); if (!n) return; cats[n] = 1; P.cat = n; }
+          else P.cat = b.dataset.c;
+          catPaint(); upd();
+        }); });
+      };
+      catPaint();
       $('#cD').addEventListener('input', function () { P.date = this.value; upd(); });
       $('#cA').addEventListener('input', function () { P.coverAlt = this.value; upd(); });
       $('#cE').addEventListener('input', function () { P.ex = this.value; upd(); });
       $('#cCov').addEventListener('click', function () { picker(function (p) { P.cover = p; coverNew = true; var im = new Image(); im.onload = function () { P.w = im.naturalWidth; P.h = im.naturalHeight; }; im.src = imgSrc(p); $('#cCov').innerHTML = '<img src="' + esc(imgSrc(p)) + '" alt="">'; upd(); }); });
       var B = $('#cB');
+      B.addEventListener('focus', function () { if (!B.textContent.trim() && !B.querySelector('img')) { B.innerHTML = '<p><br></p>'; var r = document.createRange(); r.setStart(B.firstChild, 0); r.collapse(true); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } });
+      B.addEventListener('blur', function () { if (!B.textContent.trim() && !B.querySelector('img')) B.innerHTML = ''; });
       B.addEventListener('input', upd);
       B.addEventListener('paste', function (e) {
         e.preventDefault(); var cd = e.clipboardData, h0 = cd.getData('text/html');
@@ -1072,7 +1092,7 @@
     var sT; function showSoon() { clearTimeout(sT); sT = setTimeout(show, 600); }
     function show() {
       if (!tpl || $('#ed').offsetParent === null && !$('#ed').classList.contains('show-pv')) return;
-      try { var d = data(); if (!d.cover) d.cover = P.cover || 'img/blog-vuon-ia-ko.webp'; var html = artBuild(tpl, tplFile, d); stage.show(toPreview(html, { path: ROOT + d.file, lang: 'vi' })); } catch (e) { $('#cpSt').textContent = e.message; }
+      try { var d = data(); if (!d.cover) d.cover = P.cover || 'img/blog-vuon-ia-ko.webp'; if (!d.title) d.title = MAU.title; if (!d.sub) d.sub = MAU.sub; if (!d.ex) d.ex = d.desc = MAU.ex; if (!d.coverAlt) d.coverAlt = MAU.coverAlt; if (!$('#cB').textContent.trim()) { var mb = bodyOut(MAU.body); d.body = mb.html; d.toc = mb.toc; d.minutes = mb.minutes; } var html = artBuild(tpl, tplFile, d); stage.show(toPreview(html, { path: ROOT + d.file, lang: 'vi' })); } catch (e) { $('#cpSt').textContent = e.message; }
     }
     $('#cpPub').addEventListener('click', function () {
       if (!S.token) return toast('Cần cài khoá GitHub ở Cài đặt trước khi đăng.', 1);

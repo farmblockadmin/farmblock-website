@@ -35,6 +35,7 @@
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    tab: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'
@@ -141,7 +142,7 @@
     var s = '';
     MENU.forEach(function (g) {
       if (g.g) s += '<h4>' + g.g + '</h4>';
-      g.items.forEach(function (it) { s += '<a href="#/' + it[0] + '" data-r="' + it[0] + '">' + ic(it[2]) + '<span>' + it[1] + '</span>' + (it[3] ? '<span class="soon">Sắp có</span>' : '') + '</a>'; });
+      g.items.forEach(function (it) { s += '<a href="#/' + it[0] + '" data-r="' + it[0] + '" title="' + it[1] + '">' + ic(it[2]) + '<span>' + it[1] + '</span>' + (it[3] ? '<span class="soon">Sắp có</span>' : '') + '</a>'; });
     });
     s += '<div class="foot">Web cập nhật khoảng 1–2 phút sau khi lưu.</div>';
     $('#side').innerHTML = s;
@@ -171,6 +172,7 @@
     $$('#side a').forEach(function (a) { a.setAttribute('aria-current', a.dataset.r === r ? 'page' : 'false'); });
     $('#side').classList.remove('open');
     var v = $('#view'); v.scrollTop = 0; v.innerHTML = '';
+    $('.body').classList.toggle('rail', r === 'trang' && !!p[1]); /* trang sửa: thu menu trái thành cột biểu tượng cho khung xem trước rộng hơn */
     var fn = VIEWS[r] || viewSoon;
     fn(v, p.slice(1).map(decodeURIComponent), r);
   }
@@ -274,12 +276,12 @@
       '<div class="ed" id="ed"><div class="ed-l"><div class="ed-tabs"><div class="seg" id="edTab"><button data-t="nd" aria-pressed="true">Nội dung</button><button data-t="seo" aria-pressed="false">SEO, chia sẻ</button></div>' +
       '<input class="in" id="edQ" type="search" placeholder="Tìm chữ…" style="flex:1;min-width:80px"><label class="ck" style="color:var(--muted);font-size:.85rem;white-space:nowrap"><input type="checkbox" id="edEn" checked> Tiếng Anh</label></div>' +
       '<div class="ed-list" id="edList"><p class="empty">Đang tải trang…</p></div></div>' +
-      '<div class="pv"><div class="pv-bar"><b>Xem trước</b><div class="seg" id="pvLang"><button data-l="vi" aria-pressed="true">VI</button><button data-l="en" aria-pressed="false">EN</button></div><div class="seg" id="pvDev"><button data-d="pc" aria-pressed="true" title="Máy tính">' + ic('pc') + '</button><button data-d="phone" aria-pressed="false" title="Điện thoại">' + ic('phone') + '</button></div></div>' +
-      '<div class="pv-stage" id="pvStage"><iframe id="pv" title="Xem trước trang"></iframe><div class="pv-load" id="pvLoad">Đang dựng…</div></div></div></div>' +
+      '<div class="pv"><div class="pv-bar"><b>Xem trước</b><div class="seg" id="pvLang"><button data-l="vi" aria-pressed="true">VI</button><button data-l="en" aria-pressed="false">EN</button></div><div class="seg" id="pvDev"><button data-d="pc" aria-pressed="true" title="Máy tính 16:9">' + ic('pc') + '</button><button data-d="tab" aria-pressed="false" title="iPad">' + ic('tab') + '</button><button data-d="phone" aria-pressed="false" title="Điện thoại">' + ic('phone') + '</button></div></div>' +
+      '<div class="pv-stage" id="pvStage"><div class="pv-dev pc" id="pvBox"><iframe id="pv" title="Xem trước trang"></iframe></div><div class="pv-load" id="pvLoad">Đang dựng…</div><span class="pv-size" id="pvSize"></span></div></div></div>' +
       '<button class="pub dk" id="pvToggle" style="position:fixed;right:16px;bottom:16px;z-index:40;display:none">' + ic('eye') + 'Xem trước</button></div>';
     var mq = matchMedia('(max-width:1100px)'), pvT = $('#pvToggle');
     var mqf = function () { pvT.style.display = mq.matches ? 'inline-flex' : 'none'; }; mqf(); mq.addEventListener('change', mqf);
-    pvT.addEventListener('click', function () { var on = $('#ed').classList.toggle('show-pv'); pvT.innerHTML = on ? ic('edit') + 'Quay lại sửa' : ic('eye') + 'Xem trước'; if (on) render(); });
+    pvT.addEventListener('click', function () { var on = $('#ed').classList.toggle('show-pv'); pvT.innerHTML = on ? ic('edit') + 'Quay lại sửa' : ic('eye') + 'Xem trước'; if (on) { fit(); render(); } });
 
     Promise.all([readFile(file), readFile(dictPath), readFile('i18n/en/chung.js'), LANGJS ? LANGJS : fetch(ROOT + 'lang.js').then(function (r) { return r.text(); })]).then(function (r) {
       if (r[0].text == null) throw new Error('Không đọc được ' + file);
@@ -511,7 +513,19 @@
     function setTab(t) { E.tab = t; $$('#edTab button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'); }); $('#edQ').style.visibility = t === 'nd' ? '' : 'hidden'; draw(); }
     $$('#edTab button').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.t); }); });
     $$('#pvLang button').forEach(function (b) { b.addEventListener('click', function () { E.lang = b.dataset.l; $$('#pvLang button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); render(); }); });
-    $$('#pvDev button').forEach(function (b) { b.addEventListener('click', function () { E.dev = b.dataset.d; $$('#pvDev button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#pvStage').classList.toggle('phone', E.dev === 'phone'); }); });
+    $$('#pvDev button').forEach(function (b) { b.addEventListener('click', function () { E.dev = b.dataset.d; $$('#pvDev button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fit(); }); });
+    /* khung xem trước: dựng trang ở đúng cỡ thiết bị rồi thu nhỏ vừa khung (máy tính 16:9, iPad, điện thoại) */
+    var DEV = { pc: [1440, 810, 'Máy tính 1440 × 810'], tab: [820, 1180, 'iPad 820 × 1180'], phone: [390, 844, 'Điện thoại 390 × 844'] };
+    function fit() {
+      var st = $('#pvStage'), box = $('#pvBox'), fr = $('#pv'); if (!st) return;
+      var d = DEV[E.dev], r = st.getBoundingClientRect(); if (!r.width) return;
+      var sc = Math.min((r.width - 40) / d[0], (r.height - 56) / d[1], 1);
+      box.className = 'pv-dev ' + E.dev; box.style.width = Math.round(d[0] * sc) + 'px'; box.style.height = Math.round(d[1] * sc) + 'px';
+      fr.style.width = d[0] + 'px'; fr.style.height = d[1] + 'px'; fr.style.transform = 'scale(' + sc + ')';
+      $('#pvSize').textContent = d[2] + (sc < 1 ? ' · thu nhỏ ' + Math.round(sc * 100) + '%' : '');
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe($('#pvStage'));
+    fit();
     var qT; $('#edQ').addEventListener('input', function () { clearTimeout(qT); qT = setTimeout(draw, 200); });
     $('#edEn').addEventListener('change', function () { E.showEn = this.checked; $('#edList').classList.toggle('hide-en', !E.showEn); });
     $('#edUndo').addEventListener('click', function () { if (confirm('Bỏ mọi thay đổi chưa lưu của trang này?')) load(); });
@@ -573,12 +587,28 @@
       status('Đã tải ảnh lên'); return path;
     }).catch(function (e) { status('Lỗi tải ảnh', 'err'); throw e; });
   }
-  function libGrid(list, q, pick) {
-    q = (q || '').toLowerCase();
-    return list.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0; }).filter(function (x) { return pick ? isImg(x.name) : true; }).map(function (x) {
-      var th = isImg(x.name) ? '<img loading="lazy" src="' + esc(S.fresh[x.path] || ROOT + x.path) + '" alt="">' : '<span class="vd">' + esc(x.name.split('.').pop().toUpperCase()) + '</span>';
+  /* bản nhỏ (-s, -m, -1200) gộp vào ảnh gốc; ô xem dùng bản nhỏ nhất để thư viện nhẹ */
+  var VAR = /-(s|m|1200|800)(?=\.[a-z0-9]+$)/i;
+  function thumbOf(x, list) {
+    if (S.fresh[x.path]) return S.fresh[x.path];
+    var dot = x.path.lastIndexOf('.'), base = x.path.slice(0, dot), ext = x.path.slice(dot);
+    var names = {}; list.forEach(function (y) { names[y.path] = y; });
+    var c = [base + '-s' + ext, base + '-s.webp', base + '-800' + ext, base + '-m' + ext, base + '-1200' + ext].filter(function (p) { return names[p]; });
+    return ROOT + (c[0] || x.path);
+  }
+  function libGrid(list, q, pick, limit) {
+    q = (q || '').toLowerCase(); limit = limit || 48;
+    var have = {}; list.forEach(function (y) { have[y.path] = 1; });
+    var a = list.filter(function (x) {
+      if (q) return x.name.toLowerCase().indexOf(q) >= 0;
+      return !(VAR.test(x.path) && have[x.path.replace(VAR, '')]);
+    }).filter(function (x) { return pick ? isImg(x.name) : true; });
+    var out = a.slice(0, limit).map(function (x) {
+      var th = isImg(x.name) ? '<img loading="lazy" decoding="async" src="' + esc(thumbOf(x, list)) + '" alt="">' : '<span class="vd">' + esc(x.name.split('.').pop().toUpperCase()) + '</span>';
       return '<button type="button" data-p="' + esc(x.path) + '">' + th + '<small><b>' + esc(x.name) + '</b>' + (x.size ? Math.round(x.size / 1024) + ' KB' : '') + '</small></button>';
-    }).join('') || '<p class="hint">Không có ảnh nào.</p>';
+    }).join('');
+    if (a.length > limit) out += '<div class="more"><button type="button" class="btn" data-more>Xem thêm ' + Math.min(48, a.length - limit) + ' / còn ' + (a.length - limit) + '</button></div>';
+    return { html: out || '<p class="hint">Không có ảnh nào.</p>', n: a.length };
   }
   function dropZone(onFiles, label) {
     var d = h('<label class="drop">' + ic('up') + '<b>' + (label || 'Kéo ảnh vào đây hoặc bấm để chọn') + '</b><span>JPG, PNG, WebP. Ảnh tự nén sang WebP, tối đa 2000px.</span><input type="file" accept="image/*" multiple hidden></label>');
@@ -601,26 +631,28 @@
       uploadFile(fs[0], opt.og).then(done).catch(function (e) { toast(e.message, 1); });
     }, opt.og ? 'Tải ảnh từ máy (tự cắt 1200 × 630)' : null));
     var lib = $('#pkLib', M.box);
-    var paint = function () { lib.innerHTML = libGrid(libCache, $('#pkQ', M.box).value, true); $$('button', lib).forEach(function (b) { b.addEventListener('click', function () {
+    var lim = 48;
+    var paint = function () { lib.innerHTML = libGrid(libCache, $('#pkQ', M.box).value, true, lim).html; var mo = $('[data-more]', lib); if (mo) mo.addEventListener('click', function () { lim += 48; paint(); }); $$('button[data-p]', lib).forEach(function (b) { b.addEventListener('click', function () {
       var p = b.dataset.p;
       if (!opt.og) return done(p);
       toast('Đang tạo ảnh chia sẻ…'); convert(S.fresh[p] || ROOT + p, true).then(function (o) { return saveImage(o, 'og-' + opt.og + '-' + today()); }).then(done).catch(function (e) { toast(e.message, 1); });
     }); }); };
     listImg().then(paint).catch(function (e) { lib.innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
-    $('#pkQ', M.box).addEventListener('input', function () { if (libCache) paint(); });
+    $('#pkQ', M.box).addEventListener('input', function () { lim = 48; if (libCache) paint(); });
   }
 
   VIEWS['anh'] = function (v) {
     v.innerHTML = '<div class="pg"><div class="pg-h"><div><h1>Thư viện ảnh</h1><p>Ảnh và video đang dùng trên web (thư mục img). Ảnh tải lên được nén sẵn để web nhẹ.</p></div></div>' + needToken() + '<div id="lbDrop"></div><div class="lib-bar"><input class="in" id="lbQ" type="search" placeholder="Tìm theo tên…"><span class="hint" id="lbN"></span></div><div class="lib" id="lbLib"><p class="hint">Đang tải…</p></div></div>';
     if (!S.token) { $('#lbLib').innerHTML = '<p class="hint">Cần cài khoá GitHub để xem thư viện.</p>'; return; }
     var lib = $('#lbLib');
-    var paint = function () { lib.innerHTML = libGrid(libCache, $('#lbQ').value); $('#lbN').textContent = libCache.length + ' tệp'; $$('button', lib).forEach(function (b) { b.addEventListener('click', function () { info(b.dataset.p); }); }); };
+    var lim = 48;
+    var paint = function () { var g = libGrid(libCache, $('#lbQ').value, false, lim); lib.innerHTML = g.html; $('#lbN').textContent = g.n + ' ảnh, video (bản cỡ nhỏ gộp vào ảnh gốc)'; var mo = $('[data-more]', lib); if (mo) mo.addEventListener('click', function () { lim += 48; paint(); }); $$('button[data-p]', lib).forEach(function (b) { b.addEventListener('click', function () { info(b.dataset.p); }); }); };
     $('#lbDrop').appendChild(dropZone(function (fs) {
       var i = 0; var next = function () { if (i >= fs.length) { paint(); toast('Đã tải ' + fs.length + ' ảnh lên.'); return; } toast('Đang tải ảnh ' + (i + 1) + '/' + fs.length + '…'); uploadFile(fs[i++]).then(next).catch(function (e) { toast(e.message, 1); paint(); }); };
       next();
     }));
     listImg().then(paint).catch(function (e) { lib.innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
-    $('#lbQ').addEventListener('input', function () { if (libCache) paint(); });
+    var qT2; $('#lbQ').addEventListener('input', function () { clearTimeout(qT2); qT2 = setTimeout(function () { lim = 48; if (libCache) paint(); }, 200); });
     function info(p) {
       var url = CFG.site + p, x = libCache.filter(function (y) { return y.path === p; })[0] || {};
       var M = modal('<div class="modal-h"><h2>' + esc(x.name || p) + '</h2><button class="btn sm" data-close>Đóng</button></div>' + (isImg(p) ? '<img src="' + esc(S.fresh[p] || ROOT + p) + '" alt="" style="width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#fff">' : '<video src="' + esc(ROOT + p) + '" controls style="width:100%;max-height:60vh;border-radius:14px;background:#000"></video>') +
@@ -652,13 +684,14 @@
     var hasHv = !!localStorage.getItem('hv-token');
     v.innerHTML = '<div class="pg"><div class="pg-h"><div><h1>Cài đặt</h1><p>Tên của bạn, khoá GitHub dùng chung để lưu, và mật khẩu vào trang quản trị.</p></div></div><div class="grid2">' +
       '<div class="panel"><h2>Tên của bạn</h2><p class="hint" style="margin-bottom:10px">Ghi vào lịch sử mỗi lần bạn lưu.</p><div style="display:flex;gap:10px"><input class="in" id="stName" value="' + esc(S.name) + '"><button class="btn" id="stNameB">Lưu</button></div><div style="margin-top:18px"><button class="btn red" id="stOut">Đăng xuất khỏi máy này</button></div></div>' +
-      '<div class="panel"><h2>Khoá GitHub ' + (S.token ? '<span class="tag lime">Đã cài</span>' : '<span class="tag amber">Chưa cài</span>') + '</h2><p class="hint" style="margin-bottom:10px">Khoá cho phép trang quản trị lưu thay đổi lên web. Khoá được mã hoá bằng mật khẩu, cả nhóm dùng chung, chỉ cần cài một lần.</p>' +
+      '<div class="panel"><h2>Khoá GitHub ' + (S.token ? '<span class="tag lime">Đã cài</span>' : '<span class="tag amber">Chưa cài</span>') + '</h2>' + (S.token ? '<p class="hint" style="margin-bottom:12px">Cả nhóm đã lưu được lên web. Chỉ cần đổi khoá khi khoá hết hạn hoặc bị lộ.</p><button class="btn sm" id="stTokShow">Đổi khoá</button>' : '') + '<div id="stTokBox"' + (S.token ? ' hidden' : '') + '><p class="hint" style="margin:10px 0">Khoá cho phép trang quản trị lưu thay đổi lên web. Khoá được mã hoá bằng mật khẩu, cả nhóm dùng chung, chỉ cần cài một lần.</p>' +
       '<ol class="hint" style="padding-left:1.2em;margin-bottom:12px;display:grid;gap:4px"><li>Mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">tạo khoá mới trên GitHub</a> (tài khoản farmblockadmin).</li><li>Repository access: chỉ chọn <b>farmblock-website</b>.</li><li>Permissions: <b>Contents</b> chọn Read and write.</li><li>Tạo xong, chép khoá dán vào đây.</li></ol>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><input class="in" id="stTok" type="password" placeholder="github_pat_…" style="flex:1;min-width:200px"><button class="btn" id="stTokB">Kiểm tra và lưu</button></div>' + (hasHv && !S.token ? '<button class="btn sm" id="stHv" style="margin-top:10px">Dùng khoá của trang Soạn bài trên máy này</button>' : '') + '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><input class="in" id="stTok" type="password" placeholder="github_pat_…" style="flex:1;min-width:200px"><button class="btn" id="stTokB">Kiểm tra và lưu</button></div>' + (hasHv && !S.token ? '<button class="btn sm" id="stHv" style="margin-top:10px">Dùng khoá của trang Soạn bài trên máy này</button>' : '') + '</div></div>' +
       '<div class="panel"><h2>Đổi mật khẩu</h2><p class="hint" style="margin-bottom:10px">Mọi người sẽ phải đăng nhập lại bằng mật khẩu mới. Nên dùng mật khẩu khó đoán, ít nhất 10 ký tự.</p><div style="display:grid;gap:10px"><input class="in" id="stP1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password"><input class="in" id="stP2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password"><button class="btn" id="stPB">Đổi mật khẩu</button></div></div>' +
       '</div></div>';
     $('#stNameB').addEventListener('click', function () { var n = $('#stName').value.trim(); if (!n) return; S.name = n; localStorage.setItem(LSN, n); $('#whoN').textContent = n; $('#whoI').textContent = n.charAt(0).toUpperCase(); toast('Đã đổi tên.'); });
     $('#stOut').addEventListener('click', logout);
+    if ($('#stTokShow')) $('#stTokShow').addEventListener('click', function () { $('#stTokBox').hidden = false; this.hidden = true; $('#stTok').focus(); });
     var saveTok = function (t) {
       t = t.trim(); if (!t) return;
       status('Đang kiểm tra khoá…', 'busy'); var old = S.token;

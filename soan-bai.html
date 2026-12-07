@@ -583,6 +583,8 @@ Promise.all([fetch('hoc-vien/config.json').then(function(r){return r.json()}).ca
 .then(function(r){Object.assign(CFG,r[0]);TPL=r[1];$('#repoName').textContent=(CFG.repo||'').split('/')[1]||CFG.repo;
   var d=r[2];if(d&&d.S){S=Object.assign(S,d.S);rte.innerHTML=restoreHTML(d.html||'',d.imgs);if(d.cover){coverBlob=d.cover;coverURL=URL.createObjectURL(d.cover)}toast('Đã mở lại bản nháp gần nhất')}
   if(!S.date)S.date=today();fill();analyse();preview();loadIndex()});
+/* mở thẳng một bài để sửa: soan-bai.html#<slug> */
+(function(){var h=decodeURIComponent(location.hash.slice(1));if(!h||!/^[a-z0-9-]+$/.test(h))return;setTimeout(function(){var li=document.createElement('li'),b=document.createElement('button');li.innerHTML='<b></b>';b.dataset.edit=h;li.appendChild(b);$('#plist').appendChild(li);b.click()},300)})();
 })();
 </script>
 </body>

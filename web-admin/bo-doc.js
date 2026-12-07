@@ -170,6 +170,24 @@
   }
   function attrAdd(el, name, val) { var p = el.start + 1 + el.tag.length; return { start: p, end: p, text: ' ' + name + '="' + escAttr(val) + '"' }; }
 
-  G.FBDoc = { parse: parse, model: model, splice: splice, attrEdit: attrEdit, attrAdd: attrAdd, attr: attr, decode: decode, escText: escText, escAttr: escAttr, textOf: textOf, walk: walk, find: find };
+  /* các khối chữ trong một vùng (thanh menu, chân trang); bỏ qua vùng con theo điều kiện skip */
+  function blocks(src, rootEl, skip) {
+    var out = [];
+    walk(rootEl, function (el) {
+      if (el.tag === '#text' || el._u || el._s) return;
+      for (var p = el.parent; p && p !== rootEl.parent; p = p.parent) if (p._u || p._s) return;
+      if (skipEl(el)) return;
+      if (skip && skip(el)) { el._s = 1; return; }
+      if (isTextBlock(src, el)) {
+        el._u = 1;
+        var aEl = null, aIn = false; for (var q = el; q && q !== rootEl.parent; q = q.parent) if (q.tag === 'a') { aEl = q; break; }
+        if (!aEl) { var as = []; walk(el, function (x) { if (x.tag === 'a') as.push(x); }); if (as.length === 1) { aEl = as[0]; aIn = true; } }
+        out.push({ el: el, tag: el.tag, html: src.slice(el.openEnd, el.closeStart), text: textOf(src, el), aEl: aEl, aIn: aIn, href: aEl ? attr(aEl, 'href') : null });
+      }
+    });
+    walk(rootEl, function (el) { delete el._u; delete el._s; });
+    return out;
+  }
+  G.FBDoc = { parse: parse, model: model, splice: splice, attrEdit: attrEdit, attrAdd: attrAdd, attr: attr, decode: decode, escText: escText, escAttr: escAttr, textOf: textOf, walk: walk, find: find, blocks: blocks };
   if (typeof module !== 'undefined') module.exports = G.FBDoc;
 })(typeof window !== 'undefined' ? window : globalThis);

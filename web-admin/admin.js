@@ -29,6 +29,7 @@
     tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
     form: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     back: '<path d="M15 18l-6-6 6-6"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
     up: '<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>',
@@ -135,8 +136,8 @@
     { g: '', items: [['tong-quan', 'Tổng quan', 'home']] },
     { g: 'Nội dung', items: [['trang', 'Trang', 'page'], ['bai-viet', 'Bài viết Bảng tin', 'news'], ['hoc-vien', 'Học viện', 'book'], ['anh', 'Thư viện ảnh', 'image']] },
     { g: 'Giao diện', items: [['menu', 'Menu, chân trang', 'menu'], ['song-ngu', 'Song ngữ', 'globe'], ['seo', 'SEO, chia sẻ link', 'search']] },
-    { g: 'Kinh doanh', items: [['lien-he', 'Khách liên hệ', 'form', 1], ['thong-ke', 'Thống kê', 'chart', 1]] },
-    { g: 'Hệ thống', items: [['lich-su', 'Lịch sử thay đổi', 'clock'], ['nguoi-dung', 'Người dùng', 'users', 1], ['cai-dat', 'Cài đặt', 'gear'], ['huong-dan', 'Hướng dẫn', 'help']] }
+    { g: 'Kinh doanh', items: [['lien-he', 'Khách liên hệ', 'form', 1], ['thong-ke', 'Thống kê', 'chart']] },
+    { g: 'Hệ thống', items: [['lich-su', 'Lịch sử thay đổi', 'clock'], ['cai-dat', 'Cài đặt', 'gear'], ['huong-dan', 'Hướng dẫn', 'help']] }
   ];
   function buildSide() {
     var s = '';
@@ -800,6 +801,68 @@
     var s = SOON[r]; if (!s) { v.innerHTML = '<div class="pg"><h1>Không có mục này</h1></div>'; return; }
     v.innerHTML = '<div class="pg"><div class="pg-h"><div><h1>' + s[0] + ' <span class="tag amber" style="vertical-align:middle">Sắp có</span></h1><p>' + s[1] + '</p></div></div><div class="panel soon-box"><h2>Sẽ làm được</h2><ul>' + s[2].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (s[3] ? '<p class="hint">' + s[3] + '</p>' : '') + (s[4] ? '<p><a class="btn" href="' + s[4] + '" target="_blank" rel="noopener">' + ic('ext') + 'Mở Soạn bài</a></p>' : '') + '</div></div>';
   }
+
+  /* ================= THỐNG KÊ ================= */
+  /* mã đo nằm trong lang.js (mọi trang đều nạp); link báo cáo Looker Studio mã hoá bằng mật khẩu chung trong thong-ke.json */
+  var GA_RE = /var GA = '([^']*)';/, TK_FILE = 'web-admin/thong-ke.json';
+  VIEWS['thong-ke'] = function (v) {
+    v.innerHTML = '<div class="pg"><p class="hint">Đang tải…</p></div>';
+    var lj, cfg = {}, cfgSha = null;
+    Promise.all([readFile('lang.js'), readFile(TK_FILE)]).then(function (r) {
+      lj = r[0]; cfgSha = r[1].sha; try { cfg = JSON.parse(r[1].text || '{}'); } catch (e) { cfg = {}; }
+      var m = GA_RE.exec(lj.text || ''); if (!m) throw new Error('Không thấy chỗ gắn mã đo trong lang.js');
+      var ga = m[1];
+      return (cfg.report && S.key ? open(S.key, cfg.report).catch(function () { return ''; }) : Promise.resolve('')).then(function (url) { paint(ga, url); });
+    }).catch(function (e) { v.innerHTML = '<div class="pg"><p class="hint">' + esc(e.message) + '</p></div>'; });
+
+    function paint(ga, url) {
+      var head = '<div class="pg-h"><div><h1>Thống kê truy cập</h1><p>' + (ga ? 'Web đang được đo' + (cfg.since ? ' từ ' + esc(iso2dmy(cfg.since)) : '') + ' (mã ' + esc(ga) + '). Số liệu có độ trễ vài giờ.' : 'Số người xem web, trang được xem nhiều, khách đến từ đâu, bấm gọi hay Zalo bao nhiêu lần.') + '</p></div><div class="acts">' +
+        (ga ? '<a class="btn" target="_blank" rel="noopener" href="https://analytics.google.com/">' + ic('ext') + 'Mở Google Analytics</a>' : '') + (url ? '<button class="btn" id="tkRe">' + ic('edit') + 'Đổi báo cáo</button>' : '') + '</div></div>';
+      if (url) {
+        v.innerHTML = '<div class="pg tk">' + head + needToken() + '<div class="tk-r"><iframe class="embed" src="' + esc(url) + '" title="Báo cáo truy cập" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div></div>';
+        $('#tkRe').addEventListener('click', function () { paint(ga, ''); });
+        return;
+      }
+      var step1 = ga
+        ? '<div class="panel tk-s done"><h2><span class="tk-n">' + ic('check') + '</span>Đã bật đo trên web</h2><p>Mã đo <b>' + esc(ga) + '</b> đã gắn vào mọi trang farmblock.vn. Khi có khách vào, số liệu sẽ hiện trong Google Analytics sau vài phút (báo cáo đầy đủ sau khoảng một ngày).</p><div class="acts" style="margin-top:12px"><button class="btn sm" id="tkOff">Tắt đo</button></div></div>'
+        : '<div class="panel tk-s"><h2><span class="tk-n">1</span>Tạo mã đo Google Analytics</h2><ol class="tk-ol">' +
+          '<li>Mở <a target="_blank" rel="noopener" href="https://analytics.google.com/">analytics.google.com</a> bằng tài khoản Google của FarmBlock, bấm <b>Bắt đầu đo lường</b>.</li>' +
+          '<li>Tên tài khoản: <b>FarmBlock</b>. Tên tài sản: <b>farmblock.vn</b>, múi giờ <b>Việt Nam</b>, tiền tệ <b>Đồng Việt Nam</b>.</li>' +
+          '<li>Chọn nền tảng <b>Web</b>, địa chỉ <b>farmblock.vn</b>, tên luồng <b>Website</b>.</li>' +
+          '<li>Chép <b>Mã đo lường</b> (dạng G-XXXXXXXXXX) rồi dán vào ô dưới.</li></ol>' +
+          '<div class="ln" style="margin-top:12px"><input class="in mono" id="tkGa" placeholder="G-XXXXXXXXXX" style="max-width:260px"><button class="pub" id="tkGaS">' + ic('up') + 'Bật đo trên web</button></div></div>';
+      var step2 = '<div class="panel tk-s' + (ga ? '' : ' off') + '"><h2><span class="tk-n">2</span>Gắn báo cáo vào đây</h2><ol class="tk-ol">' +
+        '<li>Mở <a target="_blank" rel="noopener" href="https://lookerstudio.google.com/">lookerstudio.google.com</a>, tạo <b>Báo cáo</b> mới, chọn nguồn <b>Google Analytics</b> → farmblock.vn.</li>' +
+        '<li>Thêm biểu đồ: lượt xem theo ngày, trang xem nhiều, nguồn khách, sự kiện <b>lien_he</b> (bấm gọi, Zalo, email).</li>' +
+        '<li>Bấm <b>Chia sẻ</b> → ai có đường liên kết đều xem được. Rồi <b>Tệp → Nhúng báo cáo</b> → bật nhúng, chép <b>đường liên kết nhúng</b>.</li>' +
+        '<li>Dán vào ô dưới. Link được mã hoá, chỉ người có mật khẩu trang quản trị mới thấy.</li></ol>' +
+        '<div class="ln" style="margin-top:12px"><input class="in mono" id="tkUrl" placeholder="https://lookerstudio.google.com/embed/reporting/…"><button class="pub" id="tkUrlS"' + (ga ? '' : ' disabled') + '>' + ic('up') + 'Gắn báo cáo</button></div></div>';
+      v.innerHTML = '<div class="pg">' + head + needToken() + '<div class="tk-g">' + step1 + step2 + '</div></div>';
+      var save = function (files, msg, ok) {
+        if (!S.token) return toast('Cần cài khoá GitHub ở Cài đặt trước.', 1);
+        status('Đang lưu…', 'busy');
+        return commit(files, msgBy(msg)).then(function () { status('Đã lưu'); toast(ok); route(); }).catch(function (e) { status('Lỗi', 'err'); toast(e.message, 1); });
+      };
+      var cfgFile = function () { return { path: TK_FILE, content: JSON.stringify(cfg, null, 2) + '\n' }; };
+      var setGa = function (id) { return { path: 'lang.js', content: lj.text.replace(GA_RE, function () { return "var GA = '" + id + "';"; }) }; };
+      if (!ga) $('#tkGaS').addEventListener('click', function () {
+        var id = $('#tkGa').value.trim().toUpperCase();
+        if (!/^G-[A-Z0-9]{6,14}$/.test(id)) return toast('Mã đo có dạng G-XXXXXXXXXX, anh chép lại giúp em.', 1);
+        cfg.ga = id; cfg.since = isoToday();
+        save([setGa(id), cfgFile()], 'bật đo lượt xem Google Analytics', 'Đã bật đo. Web cập nhật sau 1–2 phút.');
+      });
+      else $('#tkOff').addEventListener('click', function () {
+        if (!confirm('Tắt đo lượt xem trên toàn web?')) return;
+        delete cfg.ga; save([setGa(''), cfgFile()], 'tắt đo lượt xem', 'Đã tắt đo.');
+      });
+      $('#tkUrlS').addEventListener('click', function () {
+        var u = $('#tkUrl').value.trim().replace(/^https:\/\/(lookerstudio|datastudio)\.google\.com\/(u\/\d+\/)?reporting\//, 'https://lookerstudio.google.com/embed/reporting/');
+        if (!/^https:\/\/(lookerstudio|datastudio)\.google\.com\/embed\/reporting\/[\w-]+/.test(u)) return toast('Link cần là link báo cáo Looker Studio (lookerstudio.google.com/…/reporting/…).', 1);
+        if (!S.key) return toast('Đăng nhập lại rồi thử lại.', 1);
+        seal(S.key, u).then(function (box) { cfg.report = box; save([cfgFile()], 'gắn báo cáo thống kê', 'Đã gắn báo cáo.'); });
+      });
+    }
+  };
 
   /* ================= BÀI VIẾT BẢNG TIN ================= */
   var POSTS_RE = /var POSTS=(\[.*?\])(?=,CATS=|;)/, CATS_RE = /,CATS=(\[.*?\]);/;

@@ -143,3 +143,24 @@
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', addSwitch); else addSwitch();
 })();
+
+/* Đo lượt xem bằng Google Analytics. Mã đo (G-...) bật hoặc tắt ở trang quản trị, mục Thống kê.
+   Chỉ đo trên farmblock.vn; không đo trang quản trị, Soạn bài và bản xem trước. */
+(function () {
+  var GA = '';
+  var w = window, d = document;
+  if (!GA || !/(^|\.)farmblock\.vn$/.test(location.hostname) || /\/(web-admin\/|soan-bai)/.test(location.pathname)) return;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function () { w.dataLayer.push(arguments); };
+  w.gtag('js', new Date());
+  w.gtag('config', GA);
+  var s = d.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+  (d.head || d.documentElement).appendChild(s);
+  /* bấm gọi, Zalo, email, Dashboard, vườn mẫu, mạng xã hội: ghi sự kiện "lien_he" để xem trong báo cáo */
+  d.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+    var h = a.getAttribute('href') || '';
+    var k = /^tel:/.test(h) ? 'goi_dien' : /zalo\.me/.test(h) ? 'zalo' : /^mailto:/.test(h) ? 'email' : /dashboard\.farmblock/.test(h) ? 'dashboard' : /vuonmau\.farmblock/.test(h) ? 'vuon_mau' : /facebook\.com|tiktok\.com|youtube\.com/.test(h) ? 'mang_xa_hoi' : '';
+    if (k) w.gtag('event', 'lien_he', { kenh: k, link: h });
+  }, true);
+})();

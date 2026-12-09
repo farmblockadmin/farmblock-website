@@ -657,7 +657,7 @@ var SOON='<div class="soon-c"><svg viewBox="0 0 48 48" aria-hidden="true"><g fil
 var SCAT='Báo cáo vườn';
 function series(){var a=POSTS.filter(function(p){return p.cat===SCAT});if(!a.length)return '';
   var c=a.map(function(p,i){return '<a class="ser-c'+(i===0?' ser-new':'')+'" href="'+p.slug+'" data-page><span class="ser-img"><img src="'+p.img+'" alt="" loading="lazy">'+(i===0?'<span class="ser-b">Kỳ mới nhất</span>':'')+'</span><span class="ser-tx"><small>'+esc(p.sub.split(' · ')[0])+' · '+esc(p.date)+'</small><b>'+esc(p.title.replace('Báo cáo vườn Ia Ko, ','').replace(/^t/,'T'))+'</b><span>Vườn Ia\u00a0Ko, Gia\u00a0Lai</span></span></a>'}).join('');
-  return '<section class="ser" aria-labelledby="serH"><div class="ser-h"><div><span class="ser-tag">Series · Báo cáo vườn</span><h2 id="serH">Báo cáo tiến độ <span class="grad">vùng trồng</span></h2><p>Mỗi tháng một kỳ: việc ở vườn, thiết bị, công nghệ và bước tiếp theo, kèm ảnh thật tại hiện trường.</p></div><button type="button" class="ser-all" id="serAll">Xem cả series'+ARW+'</button></div><div class="ser-g">'+c+'</div></section>'}
+  return '<section class="ser" aria-labelledby="serH"><div class="ser-h"><div><span class="ser-tag">Series · Báo cáo vườn</span><h2 id="serH">Báo cáo tiến độ <span class="grad">Vùng trồng</span></h2><p>Mỗi tháng một kỳ: việc ở vườn, thiết bị, công nghệ và bước tiếp theo, kèm ảnh thật tại hiện trường.</p></div><button type="button" class="ser-all" id="serAll">Xem tất cả'+ARW+'</button></div><div class="ser-g">'+c+'</div></section>'}
 function isSoTay(p){return /so-tay-dai-ly/.test(p.slug)}
 var cur='Tất cả';try{var qc=new URLSearchParams(location.search).get('cm');if(qc&&CATS.indexOf(qc)>=0)cur=qc}catch(e){}
 var chips=document.getElementById('chips');

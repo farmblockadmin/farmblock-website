@@ -619,6 +619,46 @@ html.fbl-close .fbl-c{transition:opacity .3s ease .3s,transform .5s cubic-bezier
 html.fbl-close .fbl-m .mk{animation:none}
 @media (prefers-reduced-motion:reduce){.fbl-s{transition:none!important}html.fbl-open .fbl{opacity:0;transition:opacity .3s}.fbl-m .mk,.fbl-m b,.fbl-c .fbl-pg::after{animation:none}}
 /* ---- hết vòng 23 ---- */
+/* báo cáo vườn: series trên trang chủ */
+.bcv{padding-bottom:var(--sec)}
+.bcv[hidden]{display:none}
+.bcv-head{display:grid;grid-template-columns:1.25fr 1fr;gap:24px 48px;align-items:end;margin-bottom:44px}
+.bcv-head h2{max-width:14ch}
+.bcv-head .r{display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.bcv-head .r p{color:var(--muted);font-size:var(--fs-lead);line-height:1.5;max-width:34ch}
+.bcv-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:stretch}
+.bcv-f{display:grid;grid-template-rows:auto 1fr;background:var(--white);border-radius:var(--r-lg);overflow:hidden;text-decoration:none;color:inherit;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.bcv-f:hover{transform:translateY(-4px);box-shadow:0 30px 60px -36px rgba(12,31,16,.45)}
+.bcv-f .im{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--paper-2)}
+.bcv-f .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.bcv-f:hover .im img{transform:scale(1.04)}
+.bcv-f .bd{position:absolute;left:20px;top:20px;background:rgba(12,31,16,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:8px 16px;font-size:.95rem;font-weight:500}
+.bcv-f .tx{padding:clamp(22px,2.6vw,34px);display:flex;flex-direction:column;gap:12px}
+.bcv-k{display:flex;align-items:center;gap:10px;font-size:1rem;color:var(--g500);font-weight:500}
+.bcv-k i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+.bcv-f h3{font-size:clamp(1.45rem,2.2vw,2rem);line-height:1.2;letter-spacing:-.015em;color:var(--g800);font-weight:600}
+.bcv-f p{color:var(--muted);max-width:52ch}
+.bcv-go{margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:.5em;font-weight:600;color:var(--g600)}
+.bcv-go svg{width:1.05em;height:1.05em;transition:transform .3s var(--ease)}
+a:hover>.tx>.bcv-go svg,a:hover .bcv-go svg{transform:translateX(4px)}
+.bcv-side{display:flex;flex-direction:column;gap:16px}
+.bcv-it{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;background:var(--white);border-radius:var(--r);padding:12px;text-decoration:none;color:inherit;transition:background-color .3s}
+.bcv-it:hover{background:#fbfdf8}
+.bcv-it img{width:112px;height:84px;object-fit:cover;border-radius:14px}
+.bcv-it b{display:block;font-weight:500;color:var(--g800);line-height:1.35;font-size:1.0625rem}
+.bcv-it .bcv-k{font-size:.9rem;margin-bottom:4px}
+.bcv-next{flex:1;min-height:180px;border:1.5px dashed rgba(58,128,71,.35);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;justify-content:center;gap:6px;color:var(--muted)}
+.bcv-next svg{width:40px;height:40px;color:var(--g500);margin-bottom:8px}
+.bcv-next p{font-size:1.0625rem;color:var(--muted)}
+.bcv-next .bcv-k{color:var(--g400)}
+.bcv-next b{font-size:1.25rem;font-weight:500;color:var(--g700);line-height:1.3}
+.bcv-how{background:var(--paper-2);border-radius:var(--r);padding:24px 26px;display:grid;gap:12px}
+.bcv-how h4{font-size:1.0625rem;font-weight:600;color:var(--g700)}
+.bcv-how ul{list-style:none;display:grid;gap:8px;padding:0;margin:0}
+.bcv-how li{position:relative;padding-left:1.3em;color:var(--muted);font-size:1.0625rem;line-height:1.45}
+.bcv-how li::before{content:"";position:absolute;left:.15em;top:.55em;width:7px;height:7px;background:var(--g500);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+@media (max-width:960px){.bcv-head,.bcv-grid{grid-template-columns:1fr}.bcv-head h2{max-width:none}.bcv-next{min-height:0}}
+@media (max-width:520px){.bcv-it{grid-template-columns:92px 1fr}.bcv-it img{width:92px;height:72px}}
 </style>
 <script>/* vòng 23: màn chờ */
 (function(){var R=document.documentElement,t0=performance.now(),opened=false,MIN=350,MAX=2200;
@@ -865,6 +905,19 @@ addEventListener('pageshow',function(e){if(e.persisted){R.classList.remove('fbl-
       <div class="acc"><button type="button" aria-expanded="false">Tổ chức nghiên cứu &amp; giáo dục<i aria-hidden="true"></i></button><div class="panel"><div><p>Thử nghiệm sản phẩm, dịch vụ hoặc ý tưởng mới ngay trên vùng trồng thật, từ công nghệ nông nghiệp đến du lịch trải nghiệm, truyền thông, giáo dục.</p></div></div></div>
       <div class="acc"><button type="button" aria-expanded="false">Các đối tác phát triển nông nghiệp trong nước<i aria-hidden="true"></i></button><div class="panel"><div><p>Trao đổi kinh nghiệm, cùng chuyển giao kỹ thuật canh tác và công nghệ vận hành với đội ngũ chuyên gia FarmBlock.</p></div></div></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ BÁO CÁO VƯỜN ============ -->
+<section class="bcv" id="bao-cao-vuon" aria-labelledby="h-bcv" hidden>
+  <div class="wrap">
+    <div class="bcv-head">
+      <div><span class="tag">Series Báo cáo vườn</span>
+      <h2 id="h-bcv">Mỗi tháng, <span class="nw grad-d">nhìn lại từng</span> <span class="nw grad-d">vùng trồng</span></h2></div>
+      <div class="r"><p>Mỗi tháng một kỳ: việc ở vườn, thiết bị, công nghệ và bước tiếp theo, kèm ảnh thật tại hiện trường.</p>
+      <a class="btn btn-green" href="bang-tin.html?cm=B%C3%A1o%20c%C3%A1o%20v%C6%B0%E1%BB%9Dn" data-page>Xem cả series<svg aria-hidden="true"><use href="#arr"/></svg></a></div>
+    </div>
+    <div class="bcv-grid" id="bcvGrid"></div>
   </div>
 </section>
 
@@ -1269,5 +1322,27 @@ document.querySelectorAll('.nav-back').forEach(function(a){a.addEventListener('c
 <nav class="fsoc" id="fsoc" aria-label="FarmBlock trên mạng xã hội"><a href="https://www.facebook.com/farmblock.vn" target="_blank" rel="noopener" aria-label="Facebook FarmBlock" data-tip="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a><a href="https://www.tiktok.com/@farmblockofficial" target="_blank" rel="noopener" aria-label="TikTok FarmBlock" data-tip="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v3.1c-1.4.1-2.6-.3-3.9-1v5.6c0 3.6-2.6 5.8-5.6 5.8a5.5 5.5 0 0 1-5.5-5.6c0-3.4 2.9-6 6.6-5.4v3.2a2.4 2.4 0 0 0-3.4 2.2 2.4 2.4 0 0 0 4.8.1V3z"/></svg></a><a href="https://www.youtube.com/@FarmBlockOfficial" target="_blank" rel="noopener" aria-label="YouTube FarmBlock" data-tip="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8A27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a><a href="https://zalo.me/0354060029" target="_blank" rel="noopener" aria-label="Nhắn Zalo 035.406.0029" data-tip="Zalo 035.406.0029"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="15.4" text-anchor="middle" font-size="10.2" font-weight="800" letter-spacing="-.3" font-family="Archivo,Arial,sans-serif">Zalo</text></svg></a><button class="fsoc-t" type="button" aria-expanded="false" aria-label="Mạng xã hội FarmBlock"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="c" d="M4 5h16v11H9l-5 4z"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button></nav>
 <style>.fsoc{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:4px;padding:4.5px;border-radius:999px;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}/* viền đổi màu: vẽ bằng nền 2 lớp, không dùng mask (iPhone đôi khi bỏ mask, lớp viền che mất icon) */.fsoc{border:1.5px solid transparent;background:linear-gradient(#132a18,#132a18) padding-box,linear-gradient(170deg,#7ED839 0%,#F5E4A1 17%,#B5E383 33%,#51ADCA 50%,#7ED839 67%,#F5E4A1 83%,#B5E383 100%) border-box;background-size:100% 100%,100% 300%;animation:fsocB 7s linear infinite}@keyframes fsocB{to{background-position:0 0,0 300%}}@media (prefers-reduced-motion:reduce){.fsoc{animation:none}}.fsoc a{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#EAF5E2;text-decoration:none;transition:background-color .2s,color .2s}.fsoc a:hover,.fsoc a:focus-visible{background:#B5E383;color:#112615;outline:none}.fsoc a svg{width:22px;height:22px;fill:currentColor}.fsoc a::before{content:attr(data-tip);position:absolute;right:calc(100% + 12px);top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;white-space:nowrap;background:#132a18;color:#fff;font:600 .9375rem/1 Archivo,system-ui,sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);transition:opacity .2s,transform .2s}.fsoc a:hover::before,.fsoc a:focus-visible::before{opacity:1;transform:translate(0,-50%)}.fsoc-t{display:none}@media (max-width:620px){.fsoc{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:none;right:max(12px,env(safe-area-inset-right,0px));padding:2.5px;gap:2px}.fsoc a{display:none;width:44px;height:44px}.fsoc.open a{display:grid}.fsoc a::before{display:none}.fsoc-t{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#B5E383;color:#112615;cursor:pointer;padding:0}.fsoc-t svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fsoc-t .x{display:none}.fsoc.open .fsoc-t .x{display:inline}.fsoc.open .fsoc-t .c{display:none}}@media print{.fsoc{display:none}}</style>
 <script>(function(){var n=document.getElementById("fsoc"),t=n&&n.querySelector(".fsoc-t");if(!t)return;t.addEventListener("click",function(e){e.stopPropagation();t.setAttribute("aria-expanded",n.classList.toggle("open"))});document.addEventListener("click",function(e){if(n.classList.contains("open")&&!n.contains(e.target)){n.classList.remove("open");t.setAttribute("aria-expanded","false")}})})();</script>
+<script>/* báo cáo vườn: lấy các kỳ từ Bảng tin (chuyên mục "Báo cáo vườn"), không có kỳ nào thì ẩn mục */
+(function(){var sec=document.getElementById('bao-cao-vuon'),g=document.getElementById('bcvGrid');if(!sec||!window.fetch)return;
+var CAT='Báo cáo vườn',ARW='<svg aria-hidden="true"><use href="#arr"/></svg>';
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nb(t){return esc(t).replace(/Ia Ko/g,'Ia&nbsp;Ko')}
+function d2n(d){var a=String(d).split('/');return +(a[2]+a[1]+a[0])||0}
+fetch('bang-tin.html',{cache:'no-cache'}).then(function(r){return r.text()}).then(function(t){
+  var m=/var POSTS=(\[.*?\])(?=,CATS=|;)/.exec(t);if(!m)return;
+  var L=JSON.parse(m[1]).filter(function(p){return p.cat===CAT}).sort(function(a,b){return d2n(a.date)-d2n(b.date)});
+  if(!L.length)return;
+  L.forEach(function(p,i){p.k='Kỳ '+(i<9?'0':'')+(i+1)});L.reverse();
+  var f=L[0],old=L.slice(1,4);
+  var k=function(p){return '<span class="bcv-k">'+p.k+'<i></i>'+esc(p.date)+'</span>'};
+  var h='<a class="bcv-f" href="'+esc(f.slug)+'" data-page><span class="im"><img src="'+esc(f.img)+'" width="'+f.w+'" height="'+f.h+'" alt="" loading="lazy"><span class="bd">Kỳ mới nhất</span></span><span class="tx">'+k(f)+'<h3>'+nb(f.title)+'</h3><p>'+nb(f.ex)+'</p><span class="bcv-go">Đọc báo cáo'+ARW+'</span></span></a><div class="bcv-side">';
+  old.forEach(function(p){h+='<a class="bcv-it" href="'+esc(p.slug)+'" data-page><img src="'+esc(p.img)+'" alt="" loading="lazy"><span>'+k(p)+'<b>'+esc(p.title)+'</b></span></a>'});
+  if(old.length<2)h+='<div class="bcv-how"><h4>Mỗi kỳ có gì</h4><ul><li>Việc chăm sóc vườn trong tháng</li><li>Thiết bị lắp đặt, kết nối dữ liệu</li><li>Công nghệ: Dashboard, Sổ Rẫy</li><li>Tổng kết và bước tiếp theo</li></ul></div>';
+  if(old.length<3)h+='<div class="bcv-next"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V20"/><path d="M24 24c-8 0-13-5-13-14 8 0 13 5 13 14zM24 20c0-7 4-11 12-11 0 7-4 11-12 11z"/></g></svg><span class="bcv-k">Kỳ tiếp theo</span><b>Đang ghi lại tại vườn</b><p>Lên Bảng tin đầu tháng sau</p></div>';
+  g.innerHTML=h+'</div>';sec.hidden=false;
+  if(window.ScrollTrigger)ScrollTrigger.refresh();
+}).catch(function(){});
+})();
+</script>
 </body>
 </html>

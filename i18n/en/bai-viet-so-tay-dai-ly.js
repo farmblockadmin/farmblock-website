@@ -17,7 +17,7 @@ FBI18N.add({
 "Sổ tay đại lý · Farmblock":"Dealer Handbook · FarmBlock",
 "Sổ tay đại lý Farmblock: quy định truyền thông và ứng xử chuyên nghiệp dành cho các đơn vị bán hàng/tư vấn.":"FarmBlock Dealer Handbook: communication rules and professional conduct for sales and advisory partners.",
 "Sổ tay đại lý Farmblock":"FarmBlock Dealer Handbook",
-"Bìa Sổ tay đại lý Farmblock: Cùng Farmblock kiến tạo nền nông nghiệp minh bạch và bền vững":"Cover of the FarmBlock Dealer Handbook: Build a transparent, sustainable agriculture with FarmBlock",
+"Bìa Sổ tay Đại lý/Đối tác Farmblock: Cùng Farmblock kiến tạo nền nông nghiệp minh bạch và bền vững":"Cover of the FarmBlock Dealer Handbook: Build a transparent, sustainable agriculture with FarmBlock",
 "Lời ngỏ: Tầm nhìn và kỳ vọng":"Foreword: Vision and expectations",
 "Điều 1: Mục tiêu và phạm vi áp dụng":"Article 1: Purpose and scope",
 "Điều 2: Quy định chung về nội dung truyền thông và tư vấn":"Article 2: General rules for communication and advisory content",

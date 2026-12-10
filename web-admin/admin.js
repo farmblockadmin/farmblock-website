@@ -963,6 +963,7 @@
 
   function sortPosts(a) { return a.sort(function (x, y) { return dmy2iso(y.date).localeCompare(dmy2iso(x.date)); }); }
   VIEWS['bai-viet'] = function (v, args) {
+    if (args[0] && /^bao-cao-/.test(args[0])) { location.replace('#/trang/' + args[0]); return; }
     if (args[0]) return composer(v, args[0] === 'moi' ? null : args[0]);
     v.innerHTML = '<div class="pg"><div class="pg-h"><div><h1>Bài viết Bảng tin</h1><p>Đăng bài mới, sửa bài, đổi ảnh bìa và chuyên mục. Bài mới tự hiện trên trang Bảng tin và sitemap.</p></div><div class="acts"><a class="pub" href="#/bai-viet/moi">' + ic('edit') + 'Viết bài mới</a></div></div>' + needToken() + '<div class="panel"><div class="hist" id="pList"><p class="hint">Đang tải…</p></div></div></div>';
     loadPosts().then(function (r) {
@@ -984,6 +985,44 @@
     }).then(function () { status('Đã gỡ'); toast('Đã gỡ bài khỏi Bảng tin.'); route(); }).catch(function (e) { status('Lỗi', 'err'); toast(e.message, 1); });
   }
 
+
+  /* ảnh bìa bằng AI: mô tả cảnh, vẽ 4 ảnh để chọn, nén rồi lưu vào thư viện */
+  var AI_IMG = 'https://image.pollinations.ai/prompt/';
+  function aiCover(desc, cb) {
+    if (!S.token) return toast('Cần cài khoá GitHub ở Cài đặt để lưu ảnh.', 1);
+    var M = modal('<div class="modal-h"><h2>Tạo ảnh bìa bằng AI</h2><button class="btn sm" data-close>Đóng</button></div>' +
+      '<div class="fld"><label>Mô tả cảnh muốn có<small>càng cụ thể càng đẹp: ai, ở đâu, lúc nào, ánh sáng</small></label><textarea class="ta" id="aiD" rows="3" placeholder="Vd: Đoàn khuyến nông đứng giữa hàng cà phê non ở Gia Lai, buổi sáng, nắng nhẹ">' + esc(desc || '') + '</textarea>' +
+      '<p class="mau"><span class="mau-k">Mẫu</span><span class="mau-t">Hàng cà phê non trên đất đỏ bazan Tây Nguyên, ống tưới nhỏ giọt dưới gốc, nắng sớm, chụp ngang tầm mắt</span></p></div>' +
+      '<div class="ai-row"><button class="pub" id="aiGo">' + ic('image') + 'Vẽ ảnh</button><span class="hint" id="aiSt">Mỗi ảnh vẽ mất khoảng 10–30 giây.</span></div><div class="ai-grid" id="aiG"></div>');
+    var grid = $('#aiG', M.box), btn = $('#aiGo', M.box), st = $('#aiSt', M.box), wait = 0, tm;
+    /* bản miễn phí: mỗi 45 giây vẽ được 1 ảnh, nên vẽ từng ảnh một, ảnh cũ vẫn giữ để so */
+    var cool = function () { clearInterval(tm); wait = 46; btn.disabled = true; tm = setInterval(function () { wait--; btn.innerHTML = ic('image') + 'Vẽ ảnh khác (' + wait + 's)'; if (wait <= 0) { clearInterval(tm); btn.disabled = false; btn.innerHTML = ic('image') + 'Vẽ ảnh khác'; } }, 1000); };
+    var go = function () {
+      var d = $('#aiD', M.box).value.trim(); if (!d) return toast('Viết vài chữ mô tả cảnh trước nhé.', 1);
+      if (wait > 0) return;
+      var pr = d + '. Realistic documentary photo, Vietnam Central Highlands coffee farm, natural light, no text, no watermark, no logo';
+      var u = AI_IMG + encodeURIComponent(pr) + '?width=1024&height=640&nologo=true&model=flux&seed=' + (Date.now() % 100000);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ai-it ld'; b.innerHTML = '<span>Đang vẽ… khoảng 10–30 giây</span>'; grid.insertBefore(b, grid.firstChild);
+      st.textContent = 'Đang vẽ…'; cool();
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () {
+        /* cắt khung 16:9 phía trên, bỏ dải dưới cùng có dấu của dịch vụ vẽ */
+        var w = im.naturalWidth, h = Math.round(w * 9 / 16), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h, 0, 0, w, h);
+        try { b.dataset.u = c.toDataURL('image/png'); } catch (e) { return im.onerror(); }
+        var pv = new Image(); pv.src = b.dataset.u; b.classList.remove('ld'); b.innerHTML = ''; b.appendChild(pv);
+        st.textContent = 'Bấm ảnh để dùng làm bìa. Chưa ưng thì sửa mô tả rồi vẽ ảnh khác (chờ 45 giây giữa 2 lần vẽ).';
+      };
+      im.onerror = function () { b.classList.remove('ld'); b.innerHTML = '<span>Chưa vẽ được, chờ hết đếm giờ rồi vẽ lại</span>'; st.textContent = 'Dịch vụ vẽ đang bận, thử lại sau ít phút.'; };
+      im.src = u;
+      b.addEventListener('click', function () {
+        if (!b.dataset.u) return; toast('Đang lưu ảnh bìa…');
+        convert(b.dataset.u).then(function (o) { return saveImage(o, 'bia-ai-' + slug(d).slice(0, 40) + '-' + today()).then(function (p) { return [p, o.w, o.h]; }); })
+          .then(function (r) { clearInterval(tm); M.close(); cb(r[0], r[1], r[2]); toast('Đã dùng ảnh AI làm bìa.'); }).catch(function (e) { toast(e.message, 1); });
+      });
+    };
+    $('#aiGo', M.box).addEventListener('click', go);
+    if (desc) go();
+  }
 
   /* bài mẫu: chữ gợi ý trong từng ô và hiện ở xem trước khi ô còn trống */
   var MAU = {
@@ -1024,19 +1063,20 @@
     function form(list) {
       var cats = {}; (S.cats || []).forEach(function (c) { cats[c] = 1; }); list.forEach(function (x) { if (x.cat) cats[x.cat] = 1; }); if (P.cat) cats[P.cat] = 1;
       var F = $('#cpF');
-      F.innerHTML = '<div class="seo">' +
-        '<div class="fld"><label>Tiêu đề bài<small><span id="cTl">0</span> ký tự</small></label><textarea class="ta title-in" id="cT" rows="2" placeholder="Vd: ' + esc(MAU.title) + '">' + esc(P.title) + '</textarea></div>' +
-        '<div class="fld"><label>Đường dẫn</label><div class="slug"><span>farmblock.vn/</span><input id="cS" value="' + esc(isNew ? '' : file) + '"' + (isNew ? '' : ' readonly') + ' placeholder="tự tạo theo tiêu đề"></div></div>' +
-        '<div class="fld"><label>Tiêu đề phụ</label><input class="in" id="cSub" value="' + esc(P.sub) + '" placeholder="Vd: ' + esc(MAU.sub) + '"></div>' +
-        '<div class="fld"><label>Chuyên mục<small>bấm để chọn, hoặc thêm mục mới</small></label><div class="chips cat-ch" id="cC"></div></div>' +
-        '<div class="fld"><label>Ngày đăng</label><input class="in" id="cD" type="date" value="' + esc(P.date) + '" style="max-width:220px"></div>' +
-        '<div class="fld"><label>Ảnh bìa<small>16:9, tự nén; ảnh chia sẻ link tự tạo 1200 × 630</small></label><div class="cover" id="cCov">' + (P.cover ? '<img src="' + esc(imgSrc(P.cover)) + '" alt="">' : '<span>' + ic('image') + 'Chọn ảnh bìa</span>') + '</div><input class="in" id="cA" value="' + esc(P.coverAlt) + '" placeholder="Mô tả ảnh bìa, vd: ' + esc(MAU.coverAlt) + '"></div>' +
-        '<div class="fld"><label>Tóm tắt<small>hiện ở Bảng tin, Google, khi chia sẻ link</small></label><textarea class="ta" id="cE" rows="3" placeholder="Vd: ' + esc(MAU.ex) + '">' + esc(P.ex) + '</textarea></div>' +
+      var mau = function (k, t, use) { return '<p class="mau"><span class="mau-k">Mẫu</span><span class="mau-t">' + esc(t) + '</span>' + (use ? '<button type="button" class="mau-u" data-mau="' + k + '">Dùng mẫu</button>' : '') + '</p>'; };
+      F.innerHTML = '<p class="mau-top">Dưới mỗi ô có <b>chữ mẫu</b> để dễ hình dung. Bấm “Dùng mẫu” để chép vào ô rồi sửa lại.</p><div class="seo">' +
+        '<div class="fld"><label>Tiêu đề bài<small><span id="cTl">0</span> ký tự</small></label><textarea class="ta title-in" id="cT" rows="2" placeholder="Vd: ' + esc(MAU.title) + '">' + esc(P.title) + '</textarea>' + mau('title', MAU.title, 1) + '</div>' +
+        '<div class="fld"><label>Đường dẫn</label><div class="slug"><span>farmblock.vn/</span><input id="cS" value="' + esc(isNew ? '' : file) + '"' + (isNew ? '' : ' readonly') + ' placeholder="tự tạo theo tiêu đề"></div>' + mau('', 'bai-viet-vuon-ia-ko-don-doan-khuyen-nong.html (tự tạo theo tiêu đề, không dấu)') + '</div>' +
+        '<div class="fld"><label>Tiêu đề phụ</label><input class="in" id="cSub" value="' + esc(P.sub) + '" placeholder="Vd: ' + esc(MAU.sub) + '">' + mau('sub', MAU.sub, 1) + '</div>' +
+        '<div class="fld"><label>Chuyên mục<small>bấm để chọn, hoặc thêm mục mới</small></label><div class="chips cat-ch" id="cC"></div>' + mau('', 'Tin tức: sự kiện, đoàn khách · Tư liệu: tài liệu, hướng dẫn · Báo cáo vườn: báo cáo hằng tháng') + '</div>' +
+        '<div class="fld"><label>Ngày đăng</label><input class="in" id="cD" type="date" value="' + esc(P.date) + '" style="max-width:220px">' + mau('', 'Ngày sự kiện diễn ra, vd 05/12/2026. Bài xếp theo ngày này trên Bảng tin.') + '</div>' +
+        '<div class="fld"><label>Ảnh bìa<small>16:9, tự nén; ảnh chia sẻ link tự tạo 1200 × 630</small></label><div class="cover" id="cCov">' + (P.cover ? '<img src="' + esc(imgSrc(P.cover)) + '" alt="">' : '<span>' + ic('image') + 'Chọn ảnh bìa</span>') + '</div><input class="in" id="cA" value="' + esc(P.coverAlt) + '" placeholder="Mô tả ảnh bìa, vd: ' + esc(MAU.coverAlt) + '">' + mau('coverAlt', MAU.coverAlt, 1) + '<div class="ai-row"><button type="button" class="btn sm ai-b" id="cAi">' + ic('image') + 'Tạo ảnh bìa bằng AI</button><span class="hint">Mô tả cảnh ở ô trên, AI vẽ ảnh 16:9 để chọn</span></div></div>' +
+        '<div class="fld"><label>Tóm tắt<small>hiện ở Bảng tin, Google, khi chia sẻ link</small></label><textarea class="ta" id="cE" rows="3" placeholder="Vd: ' + esc(MAU.ex) + '">' + esc(P.ex) + '</textarea>' + mau('ex', MAU.ex, 1) + '</div>' +
         '<div class="fld"><label>Nội dung</label><div class="wr"><div class="tb" id="cTb">' +
           '<button type="button" data-c="h2" title="Tiêu đề mục (hiện trong mục lục)">H2</button><button type="button" data-c="h3" title="Tiêu đề nhỏ">H3</button><button type="button" data-c="p" title="Đoạn thường">¶</button><span class="sep"></span>' +
           '<button type="button" data-c="bold" title="Đậm"><b>B</b></button><button type="button" data-c="italic" title="Nghiêng"><i>I</i></button><button type="button" data-c="link" title="Liên kết">Link</button><span class="sep"></span>' +
           '<button type="button" data-c="ul" title="Danh sách chấm">• List</button><button type="button" data-c="ol" title="Danh sách số">1. List</button><button type="button" data-c="quote" title="Trích dẫn">“ ”</button><button type="button" data-c="img" title="Chèn ảnh">' + ic('image') + '</button><button type="button" data-c="clear" title="Bỏ định dạng">Tx</button>' +
-        '</div><div class="rte" id="cB" contenteditable="true" spellcheck="false" data-ph="Viết nội dung bài ở đây. Bên phải là bài mẫu để dễ hình dung:&#10;• Mở bài 2–3 câu: ai, khi nào, làm gì&#10;• Mỗi mục lớn một tiêu đề H2 (mục lục tự tạo theo H2)&#10;• Ý liệt kê dùng List, câu nói của khách dùng trích dẫn&#10;• Kết bài: việc tiếp theo hoặc lời mời">' + P.body + '</div></div></div>' +
+        '</div><div class="rte" id="cB" contenteditable="true" spellcheck="false" data-ph="Viết nội dung bài ở đây. Bên phải là bài mẫu để dễ hình dung:&#10;• Mở bài 2–3 câu: ai, khi nào, làm gì&#10;• Mỗi mục lớn một tiêu đề H2 (mục lục tự tạo theo H2)&#10;• Ý liệt kê dùng List, câu nói của khách dùng trích dẫn&#10;• Kết bài: việc tiếp theo hoặc lời mời">' + P.body + '</div></div><details class="mau-b" open><summary><span class="mau-k">Mẫu</span>Bài mẫu: cách chia mục, liệt kê, trích dẫn</summary><div class="rt">' + MAU.body + '</div><button type="button" class="mau-u" data-mau="body">Dùng bài mẫu để sửa</button></details></div>' +
         '</div>';
       var upd = function () { dirty = true; $('#cpSt').textContent = 'Chưa đăng'; $('#cTl').textContent = $('#cT').value.length; showSoon(); };
       $('#cTl').textContent = P.title.length;
@@ -1052,6 +1092,13 @@
         }); });
       };
       catPaint();
+      $$('[data-mau]', F).forEach(function (b) { b.addEventListener('click', function () {
+        var k = b.dataset.mau, map = { title: '#cT', sub: '#cSub', coverAlt: '#cA', ex: '#cE' };
+        if (k === 'body') { if ($('#cB').textContent.trim() && !confirm('Thay nội dung đang viết bằng bài mẫu?')) return; $('#cB').innerHTML = MAU.body; upd(); return; }
+        var el = $(map[k]); if (el.value.trim() && !confirm('Thay chữ đang có bằng chữ mẫu?')) return;
+        el.value = MAU[k]; el.dispatchEvent(new Event('input')); el.focus();
+      }); });
+      $('#cAi').addEventListener('click', function () { aiCover($('#cA').value.trim() || P.title, function (p, w, h) { P.cover = p; P.w = w; P.h = h; coverNew = true; $('#cCov').innerHTML = '<img src="' + esc(imgSrc(p)) + '" alt="">'; upd(); }); });
       $('#cD').addEventListener('input', function () { P.date = this.value; upd(); });
       $('#cA').addEventListener('input', function () { P.coverAlt = this.value; upd(); });
       $('#cE').addEventListener('input', function () { P.ex = this.value; upd(); });

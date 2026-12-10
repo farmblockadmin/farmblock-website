@@ -356,3 +356,24 @@ h1,h2,h3,h4,b,strong,th{font-weight:500}
 .cat-ch .btn[aria-pressed="true"]{background:var(--g800);color:var(--lime);box-shadow:none}
 .cat-ch .btn.add{box-shadow:inset 0 0 0 1.5px #C6D8B8;background:transparent;color:var(--g500)}
 .in::placeholder,.ta::placeholder{color:#9AAE9E}
+/* chữ mẫu dưới từng ô khi viết bài */
+.mau-top{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#EEF6E6;color:#2F5A22;font-size:.88rem;line-height:1.5}
+.mau-top b{font-weight:600}
+.mau{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;margin:0;padding:8px 12px;border-radius:10px;background:#F4F8EF;border:1px dashed #C6D8B8;color:#45603A;font-size:.85rem;line-height:1.5}
+.mau-k{flex:none;padding:1px 8px;border-radius:99px;background:#DCEBCD;color:#2F5A22;font-size:.72rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.mau-t{flex:1 1 200px}
+.mau-u{flex:none;margin-left:auto;border:0;background:none;color:var(--g500,#3E7A2A);font:inherit;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.mau-b{margin-top:10px;border:1px dashed #C6D8B8;border-radius:12px;background:#F4F8EF;padding:10px 14px}
+.mau-b summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-size:.88rem;color:#2F5A22;font-weight:500}
+.mau-b .rt{margin:10px 0;font-size:.88rem;color:#45603A;max-height:340px;overflow:auto}
+.mau-b .rt h2{font-size:1.02rem;font-weight:600;margin:.9em 0 .3em;color:#2F5A22}
+.mau-b .rt p,.mau-b .rt li{margin:.3em 0;line-height:1.55}
+.mau-b .rt blockquote{margin:.5em 0;padding-left:12px;border-left:3px solid #9CC27F;font-style:italic}
+.ai-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ai-b{background:#1F3B17;color:#fff;border-color:#1F3B17}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.ai-it{aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:2px solid transparent;background:#EEF3EA;cursor:pointer;padding:0;display:grid;place-items:center;color:var(--muted);font:inherit;font-size:.85rem}
+.ai-it:hover{border-color:var(--g500,#3E7A2A)}
+.ai-it img{width:100%;height:100%;object-fit:cover}
+.ai-it.ld span{animation:aiP 1.2s ease-in-out infinite}
+@keyframes aiP{50%{opacity:.4}}

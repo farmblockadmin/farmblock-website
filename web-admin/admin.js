@@ -185,7 +185,7 @@
   /* ---------- danh sách trang ---------- */
   var PAGES = [
     { g: 'Trang chính', list: [['index.html', 'Trang chủ'], ['ve-chung-toi.html', 'Về chúng tôi'], ['mo-hinh.html', 'Mô hình'], ['cong-nghe.html', 'Công nghệ'], ['bang-gia.html', 'Bảng giá'], ['bang-tin.html', 'Bảng tin'], ['hoc-vien.html', 'Học viện'], ['chinh-sach-bao-mat.html', 'Chính sách quyền riêng tư'], ['404.html', 'Trang lỗi 404']] },
-    { g: 'Bài viết Bảng tin', list: [['bai-viet-vuon-ia-ko.html', 'Vườn Ia Ko'], ['bai-viet-so-tay-dai-ly.html', 'Sổ tay Đại lý/Đối tác'], ['bai-viet-tap-huan-khuyen-nong-ia-ko.html', 'Tập huấn khuyến nông Ia Ko'], ['bai-viet-recap-tap-huan-gia-lai-04-05-11.html', 'Recap tập huấn Gia Lai'], ['bai-viet-gtv-dua-tin-vuon-ia-ko.html', 'Truyền hình Gia Lai đưa tin']] }
+    { g: 'Bài viết Bảng tin', list: [['bai-viet-vuon-ia-ko.html', 'Vườn Ia Ko'], ['bai-viet-so-tay-dai-ly.html', 'Sổ tay Đại lý / Đối tác'], ['bai-viet-tap-huan-khuyen-nong-ia-ko.html', 'Tập huấn khuyến nông Ia Ko'], ['bai-viet-recap-tap-huan-gia-lai-04-05-11.html', 'Recap tập huấn Gia Lai'], ['bai-viet-gtv-dua-tin-vuon-ia-ko.html', 'Truyền hình Gia Lai đưa tin']] }
   ];
   function pageName(f) { var ps = (S.posts || []).filter(function (p) { return p.slug === f; })[0]; if (ps) return ps.title; for (var i = 0; i < PAGES.length; i++) for (var j = 0; j < PAGES[i].list.length; j++) if (PAGES[i].list[j][0] === f) return PAGES[i].list[j][1]; return f; }
   function pageUrl(f) { return ROOT + (f === 'index.html' ? '' : f); }

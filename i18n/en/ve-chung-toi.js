@@ -89,7 +89,7 @@ FBI18N.add({
 "Xem lộ trình nhân rộng mô hình":"See the roadmap for scaling the model",
 "Xem mô hình vận hành":"See the operating model",
 "Xem tất cả":"See all",
-"Bìa Sổ tay Đại lý/Đối tác Farmblock":"Cover of the FarmBlock Dealer Handbook",
+"Bìa Sổ tay Đại lý / Đối tác Farmblock":"Cover of the FarmBlock Dealer Handbook",
 "Sổ tay đại lý Farmblock":"FarmBlock Dealer Handbook",
 "Cùng Farmblock kiến tạo nền nông nghiệp minh bạch và bền vững.":"Build a transparent, sustainable agriculture with FarmBlock.",
 "Đọc bài viết":"Read the article",

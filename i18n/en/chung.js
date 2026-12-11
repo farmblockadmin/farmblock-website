@@ -107,6 +107,6 @@ FBI18N.add({
 "Farmblock chia sẻ về IoT và AI với cán bộ khuyến nông, đón đoàn tham quan vườn Ia Ko":"FarmBlock talks IoT and AI with extension officers and welcomes visitors to the Ia Ko garden",
 "Chiều 04/11 tại Pleiku và sáng 05/11/2026 tại vườn Ia Ko, Gia Lai":"The afternoon of 4 November in Pleiku and the morning of 5 November 2026 at the Ia Ko garden, Gia Lai",
 "Vùng trồng đầu tiên Farmblock đưa bộ công nghệ vào vận hành đầy đủ":"The first growing area where FarmBlock put its full technology suite into operation",
-"SỔ TAY ĐẠI LÝ FARMBLOCK":"FARMBLOCK DEALER HANDBOOK",
+"Sổ tay Đại lý / Đối tác":"Dealer / Partner Handbook","Sổ tay Đại lý / Đối tác FarmBlock":"FarmBlock Dealer / Partner Handbook",
 "QUY ĐỊNH TRUYỀN THÔNG & ỨNG XỬ CHUYÊN NGHIỆP":"COMMUNICATION RULES & PROFESSIONAL CONDUCT"
 });

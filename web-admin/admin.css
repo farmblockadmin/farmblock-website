@@ -377,3 +377,12 @@ h1,h2,h3,h4,b,strong,th{font-weight:500}
 .ai-it img{width:100%;height:100%;object-fit:cover}
 .ai-it.ld span{animation:aiP 1.2s ease-in-out infinite}
 @keyframes aiP{50%{opacity:.4}}
+/* tự tạo banner */
+.modal-box.bn{width:min(1320px,100%)}
+.bn-g{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:22px;align-items:start}
+.bn-f{display:grid;gap:14px}
+.bn-v{display:grid;gap:14px;position:sticky;top:0}
+.bn-v canvas{width:100%;height:auto;aspect-ratio:1672/941;border-radius:14px;background:#EEF3EA;box-shadow:0 10px 30px -16px rgba(12,31,16,.4)}
+.bn-v .pub{justify-self:end}
+@media (max-width:900px){.bn-g{grid-template-columns:1fr}.bn-v{position:static;order:-1}}
+#bnP .btn[aria-pressed="true"]{background:var(--g800);color:var(--lime);box-shadow:none}

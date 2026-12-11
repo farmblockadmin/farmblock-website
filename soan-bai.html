@@ -93,6 +93,10 @@ a{color:var(--g500)}
 .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .drop .chg{position:absolute;right:12px;bottom:12px;display:none;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(12,31,16,.82);color:#fff;font-weight:600;font-size:.9rem;backdrop-filter:blur(6px)}
 .drop.has .chg{display:inline-flex}.drop.has .ph{display:none}
+.bn-auto{display:grid;gap:10px;margin-top:14px;padding:16px;border-radius:16px;background:#F4F8EF;border:1px dashed #C6D8B8}
+.bn-h{display:grid;gap:2px}.bn-h b{font-weight:600}.bn-h span{font-size:.9rem;color:var(--muted)}
+.bn-acts{display:flex;flex-wrap:wrap;gap:10px}.bn-acts .btn{min-height:44px;padding:0 18px;font-weight:600}
+.bn-acts .btn[disabled]{opacity:.5;pointer-events:none}
 
 /* chủ đề */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -270,6 +274,12 @@ a{color:var(--g500)}
           <img id="coverImg" alt="" hidden>
           <span class="chg"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Đổi ảnh</span>
         </label>
+        <div class="bn-auto">
+          <div class="bn-h"><b>Tự tạo banner</b><span>Banner kiểu FarmBlock tự lấy tiêu đề và mô tả ngắn của bài. Viết tiêu đề trước rồi bấm.</span></div>
+          <input class="in" id="bnScene" placeholder="Cảnh cho AI vẽ (không bắt buộc), vd: rễ cây cà phê trong đất ẩm, nắng sớm">
+          <div class="bn-acts"><button type="button" class="btn" id="bnAi">Tự tạo banner, AI vẽ ảnh</button><button type="button" class="btn ghost" id="bnFlat">Banner nền xanh</button></div>
+          <p class="hint" id="bnSt" hidden></p>
+        </div>
       </section>
 
       <section class="card">
@@ -388,6 +398,7 @@ Tiêu đề mục: dùng nút H2 (hoặc gõ ## ở đầu dòng). Hệ thống 
 
 <script src="hoc-vien/hv.js"></script>
 <script src="hoc-vien/hv-art.js"></script>
+<script src="web-admin/banner.js?v=20261211a"></script>
 <script>
 (function(){'use strict';
 var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
@@ -435,6 +446,21 @@ function toWebp(img,w,h,crop){var c=document.createElement('canvas'),iw=img.natu
   return new Promise(function(ok){c.toBlob(function(b){ok(b)},'image/webp',.82)})}
 function setCover(f){if(!f||!/^image\//.test(f.type))return;var u=URL.createObjectURL(f);loadImg(u).then(function(i){return toWebp(i,1672,941,true)}).then(function(b){coverBlob=b;if(coverURL)URL.revokeObjectURL(coverURL);coverURL=URL.createObjectURL(b);URL.revokeObjectURL(u);fill();changed();toast('Đã nén ảnh bìa: '+Math.round(b.size/1024)+' KB')})}
 $('#coverIn').addEventListener('change',function(){setCover(this.files[0]);this.value=''});
+/* tự tạo banner bìa (web-admin/banner.js): AI vẽ ảnh bên phải, chữ do banner tự viết; bản miễn phí 45 giây vẽ được 1 ảnh */
+var bnWait=0,bnTm;
+function bnMake(ai){var st=$('#bnSt'),t=(S.title||'').trim();if(!t){toast('Viết tiêu đề bài trước nhé');$('#title').focus();return}
+  if(!window.FBBanner){toast('Chưa tải xong công cụ banner');return}
+  if(ai&&bnWait>0){st.hidden=false;st.textContent='Chờ '+bnWait+' giây nữa mới vẽ ảnh khác được.';return}
+  var bs=[$('#bnAi'),$('#bnFlat')];bs.forEach(function(b){b.disabled=true});st.hidden=false;st.textContent=ai?'AI đang vẽ ảnh, khoảng 10–30 giây…':'Đang dựng banner…';
+  if(ai){bnWait=46;clearInterval(bnTm);bnTm=setInterval(function(){if(--bnWait<=0)clearInterval(bnTm)},1000)}
+  var ph=ai?FBBanner.aiPhoto($('#bnScene').value.trim()||t):Promise.resolve(null);
+  ph.catch(function(){st.textContent='Dịch vụ vẽ đang bận, em dựng banner nền xanh trước.';return null})
+    .then(function(p){return FBBanner.make({title:t,sub:(S.excerpt||'').trim(),tag:(S.tags&&S.tags[0])||'Học viện',photo:p})})
+    .then(function(c){return new Promise(function(r){c.toBlob(r,'image/png')})})
+    .then(function(b){setCover(b);st.textContent='Đã tạo banner. Chưa ưng thì sửa tiêu đề, mô tả hoặc cảnh rồi bấm lại'+(ai?' (45 giây một lần vẽ ảnh).':'.')})
+    .catch(function(e){st.textContent='Chưa tạo được: '+e.message})
+    .then(function(){bs.forEach(function(b){b.disabled=false})})}
+$('#bnAi').addEventListener('click',function(){bnMake(true)});$('#bnFlat').addEventListener('click',function(){bnMake(false)});
 var dp=$('#drop');['dragenter','dragover'].forEach(function(t){dp.addEventListener(t,function(e){e.preventDefault();dp.classList.add('over')})});
 ['dragleave','drop'].forEach(function(t){dp.addEventListener(t,function(e){e.preventDefault();dp.classList.remove('over')})});
 dp.addEventListener('drop',function(e){setCover(e.dataTransfer.files[0])});

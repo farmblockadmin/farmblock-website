@@ -136,7 +136,7 @@
     { g: '', items: [['tong-quan', 'Tổng quan', 'home']] },
     { g: 'Nội dung', items: [['trang', 'Trang', 'page'], ['bai-viet', 'Bài viết Bảng tin', 'news'], ['hoc-vien', 'Học viện', 'book'], ['anh', 'Thư viện ảnh', 'image']] },
     { g: 'Giao diện', items: [['menu', 'Menu, chân trang', 'menu'], ['song-ngu', 'Song ngữ', 'globe'], ['seo', 'SEO, chia sẻ link', 'search']] },
-    { g: 'Kinh doanh', items: [['lien-he', 'Khách liên hệ', 'form', 1], ['thong-ke', 'Thống kê', 'chart']] },
+    { g: 'Kinh doanh', items: [['thong-ke', 'Thống kê', 'chart']] },
     { g: 'Hệ thống', items: [['lich-su', 'Lịch sử thay đổi', 'clock'], ['cai-dat', 'Cài đặt', 'gear'], ['huong-dan', 'Hướng dẫn', 'help']] }
   ];
   function buildSide() {
@@ -1024,6 +1024,54 @@
     if (desc) go();
   }
 
+  /* tự dựng banner bìa kiểu FarmBlock (web-admin/banner.js): chữ vẽ bằng Archivo, ảnh bên phải lấy từ AI, thư viện hoặc để khối xanh */
+  function bannerMaker(o, cb) {
+    if (!S.token) return toast('Cần cài khoá GitHub ở Cài đặt để lưu ảnh.', 1);
+    if (!window.FBBanner) return toast('Chưa tải xong công cụ banner, thử lại sau vài giây.', 1);
+    var M = modal('<div class="modal-h"><h2>Tự tạo banner ảnh bìa</h2><button class="btn sm" data-close>Đóng</button></div>' +
+      '<div class="bn-g"><div class="bn-f">' +
+      '<div class="fld"><label>Chữ lớn trên banner<small>nên ngắn, 3–8 chữ</small></label><textarea class="ta" id="bnT" rows="2">' + esc(o.title) + '</textarea></div>' +
+      '<div class="fld"><label>Câu mô tả dưới</label><textarea class="ta" id="bnS" rows="3">' + esc(o.sub || '') + '</textarea></div>' +
+      '<div class="fld"><label>Nhãn nhỏ</label><input class="in" id="bnG" value="' + esc(o.tag || '') + '"></div>' +
+      '<div class="fld"><label>Ảnh bên phải</label><div class="chips" id="bnP"><button type="button" class="btn sm" data-p="ai" aria-pressed="true">AI vẽ theo mô tả</button><button type="button" class="btn sm" data-p="lib">Chọn trong thư viện</button>' + (o.cover ? '<button type="button" class="btn sm" data-p="cover">Ảnh đang chọn</button>' : '') + '<button type="button" class="btn sm" data-p="none">Khối xanh, không ảnh</button></div></div>' +
+      '<div class="fld" id="bnAiF"><label>Mô tả cảnh cho AI vẽ<small>không cần chữ, chữ do banner tự viết</small></label><textarea class="ta" id="bnD" rows="2" placeholder="Vd: cây cà phê non trên đất đỏ bazan, ống tưới nhỏ giọt, nắng sớm">' + esc(o.scene || '') + '</textarea></div>' +
+      '<div class="ai-row"><button class="btn" id="bnRe">' + ic('image') + 'Vẽ lại</button><span class="hint" id="bnSt"></span></div>' +
+      '</div><div class="bn-v"><canvas id="bnC"></canvas><button class="pub" id="bnOk">' + ic('check') + 'Dùng banner này</button></div></div>', 'bn');
+    var mode = 'ai', photo = null, aiWait = 0, tm, cv = $('#bnC', M.box), st = $('#bnSt', M.box), seq = 0, last = null;
+    var draw = function () {
+      var my = ++seq;
+      FBBanner.make({ title: $('#bnT', M.box).value.trim() || 'Tiêu đề bài', sub: $('#bnS', M.box).value.trim(), tag: $('#bnG', M.box).value.trim(), photo: mode === 'none' ? null : photo }).then(function (c) {
+        if (my !== seq) return; last = c; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
+      }).catch(function (e) { st.textContent = e.message; });
+    };
+    var aiGo = function () {
+      if (aiWait > 0) { st.textContent = 'Chờ ' + aiWait + ' giây nữa mới vẽ ảnh khác được (bản miễn phí).'; return; }
+      var d = $('#bnD', M.box).value.trim() || $('#bnT', M.box).value.trim();
+      st.textContent = 'AI đang vẽ ảnh, khoảng 10–30 giây…'; photo = null; draw();
+      aiWait = 46; clearInterval(tm); tm = setInterval(function () { if (--aiWait <= 0) clearInterval(tm); }, 1000);
+      FBBanner.aiPhoto(d).then(function (c) { if (mode !== 'ai') return; photo = c; st.textContent = 'Xong. Sửa chữ thì banner đổi theo; muốn ảnh khác bấm Vẽ lại (45 giây một lần).'; draw(); })
+        .catch(function () { st.textContent = 'Dịch vụ vẽ đang bận. Thử lại sau ít phút, hoặc chọn ảnh trong thư viện.'; });
+    };
+    var setMode = function (m) {
+      mode = m; $$('#bnP button', M.box).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === m); });
+      $('#bnAiF', M.box).style.display = m === 'ai' ? '' : 'none'; $('#bnRe', M.box).style.display = m === 'ai' ? '' : 'none'; st.textContent = '';
+      if (m === 'ai') aiGo();
+      else if (m === 'none') { photo = null; draw(); }
+      else if (m === 'cover') { photo = null; draw(); var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { photo = i; draw(); }; i.src = o.cover; }
+      else if (m === 'lib') { var keep = { title: $('#bnT', M.box).value, sub: $('#bnS', M.box).value, tag: $('#bnG', M.box).value, scene: $('#bnD', M.box).value }; clearInterval(tm);
+        picker(function (p) { keep.cover = S.fresh[p] || ROOT + p; bannerMaker(keep, cb); }); }
+    };
+    $$('#bnP button', M.box).forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.p); }); });
+    var dT; ['#bnT', '#bnS', '#bnG'].forEach(function (q) { $(q, M.box).addEventListener('input', function () { clearTimeout(dT); dT = setTimeout(draw, 250); }); });
+    $('#bnRe', M.box).addEventListener('click', aiGo);
+    $('#bnOk', M.box).addEventListener('click', function () {
+      if (!last) return; var btn = this; btn.disabled = true; toast('Đang lưu banner…');
+      convert(last.toDataURL('image/png')).then(function (r) { return saveImage(r, 'banner-' + slug($('#bnT', M.box).value || 'bai').slice(0, 40) + '-' + today()).then(function (p) { return [p, r.w, r.h]; }); })
+        .then(function (r) { clearInterval(tm); M.close(); cb(r[0], r[1], r[2]); toast('Đã dùng banner làm ảnh bìa.'); }).catch(function (e) { btn.disabled = false; toast(e.message, 1); });
+    });
+    setMode(o.cover ? 'cover' : 'ai');
+  }
+
   /* bài mẫu: chữ gợi ý trong từng ô và hiện ở xem trước khi ô còn trống */
   var MAU = {
     title: 'Vườn Ia Ko đón đoàn khuyến nông tỉnh Gia Lai',
@@ -1070,7 +1118,7 @@
         '<div class="fld"><label>Tiêu đề phụ</label><input class="in" id="cSub" value="' + esc(P.sub) + '" placeholder="Vd: ' + esc(MAU.sub) + '">' + mau('sub', MAU.sub, 1) + '</div>' +
         '<div class="fld"><label>Chuyên mục<small>bấm để chọn, hoặc thêm mục mới</small></label><div class="chips cat-ch" id="cC"></div>' + mau('', 'Tin tức: sự kiện, đoàn khách · Tư liệu: tài liệu, hướng dẫn · Báo cáo vườn: báo cáo hằng tháng') + '</div>' +
         '<div class="fld"><label>Ngày đăng</label><input class="in" id="cD" type="date" value="' + esc(P.date) + '" style="max-width:220px">' + mau('', 'Ngày sự kiện diễn ra, vd 05/12/2026. Bài xếp theo ngày này trên Bảng tin.') + '</div>' +
-        '<div class="fld"><label>Ảnh bìa<small>16:9, tự nén; ảnh chia sẻ link tự tạo 1200 × 630</small></label><div class="cover" id="cCov">' + (P.cover ? '<img src="' + esc(imgSrc(P.cover)) + '" alt="">' : '<span>' + ic('image') + 'Chọn ảnh bìa</span>') + '</div><input class="in" id="cA" value="' + esc(P.coverAlt) + '" placeholder="Mô tả ảnh bìa, vd: ' + esc(MAU.coverAlt) + '">' + mau('coverAlt', MAU.coverAlt, 1) + '<div class="ai-row"><button type="button" class="btn sm ai-b" id="cAi">' + ic('image') + 'Tạo ảnh bìa bằng AI</button><span class="hint">Mô tả cảnh ở ô trên, AI vẽ ảnh 16:9 để chọn</span></div></div>' +
+        '<div class="fld"><label>Ảnh bìa<small>16:9, tự nén; ảnh chia sẻ link tự tạo 1200 × 630</small></label><div class="cover" id="cCov">' + (P.cover ? '<img src="' + esc(imgSrc(P.cover)) + '" alt="">' : '<span>' + ic('image') + 'Chọn ảnh bìa</span>') + '</div><input class="in" id="cA" value="' + esc(P.coverAlt) + '" placeholder="Mô tả ảnh bìa, vd: ' + esc(MAU.coverAlt) + '">' + mau('coverAlt', MAU.coverAlt, 1) + '<div class="ai-row"><button type="button" class="btn sm ai-b" id="cBn">' + ic('image') + 'Tự tạo banner</button><button type="button" class="btn sm" id="cAi">' + ic('image') + 'Ảnh AI không chữ</button><span class="hint">Banner tự lấy tiêu đề, tóm tắt, chuyên mục</span></div></div>' +
         '<div class="fld"><label>Tóm tắt<small>hiện ở Bảng tin, Google, khi chia sẻ link</small></label><textarea class="ta" id="cE" rows="3" placeholder="Vd: ' + esc(MAU.ex) + '">' + esc(P.ex) + '</textarea>' + mau('ex', MAU.ex, 1) + '</div>' +
         '<div class="fld"><label>Nội dung</label><div class="wr"><div class="tb" id="cTb">' +
           '<button type="button" data-c="h2" title="Tiêu đề mục (hiện trong mục lục)">H2</button><button type="button" data-c="h3" title="Tiêu đề nhỏ">H3</button><button type="button" data-c="p" title="Đoạn thường">¶</button><span class="sep"></span>' +
@@ -1098,6 +1146,7 @@
         var el = $(map[k]); if (el.value.trim() && !confirm('Thay chữ đang có bằng chữ mẫu?')) return;
         el.value = MAU[k]; el.dispatchEvent(new Event('input')); el.focus();
       }); });
+      $('#cBn').addEventListener('click', function () { bannerMaker({ title: P.title || MAU.title, sub: P.sub || P.ex || MAU.sub, tag: P.cat, scene: $('#cA').value.trim(), cover: P.cover ? imgSrc(P.cover) : '' }, function (p, w, h) { P.cover = p; P.w = w; P.h = h; coverNew = true; if (!$('#cA').value.trim()) { $('#cA').value = P.coverAlt = 'Banner: ' + P.title; } $('#cCov').innerHTML = '<img src="' + esc(imgSrc(p)) + '" alt="">'; upd(); }); });
       $('#cAi').addEventListener('click', function () { aiCover($('#cA').value.trim() || P.title, function (p, w, h) { P.cover = p; P.w = w; P.h = h; coverNew = true; $('#cCov').innerHTML = '<img src="' + esc(imgSrc(p)) + '" alt="">'; upd(); }); });
       $('#cD').addEventListener('input', function () { P.date = this.value; upd(); });
       $('#cA').addEventListener('input', function () { P.coverAlt = this.value; upd(); });

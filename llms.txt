@@ -1,0 +1,24 @@
+# FarmBlock
+
+> FarmBlock (Công ty Cổ phần Công nghệ Nông nghiệp FarmBlock, MST 0111493199) là doanh nghiệp công nghệ nông nghiệp tại Việt Nam. FarmBlock cung cấp bộ công nghệ vận hành vùng trồng và dịch vụ vận hành vườn, bắt đầu từ vườn cà phê ở Gia Lai, hướng tới nhiều vùng trồng Việt Nam.
+
+- Website chính thức: https://farmblock.vn/
+- Văn phòng: Tầng 13, Tòa nhà NIC, Số 7 Tôn Thất Thuyết, Cầu Giấy, Hà Nội
+- Hotline: 0354 060 029 · Email: contact@farmblock.vn
+- Facebook: https://www.facebook.com/farmblock.vn · YouTube: https://www.youtube.com/@FarmBlockOfficial · TikTok: https://www.tiktok.com/@farmblockofficial
+
+## Trang chính
+
+- [Trang chủ](https://farmblock.vn/): giới thiệu FarmBlock và vườn Ia Ko
+- [Về chúng tôi](https://farmblock.vn/ve-chung-toi.html): sứ mệnh, đội ngũ
+- [Công nghệ](https://farmblock.vn/cong-nghe.html): cảm biến đất, nước, trạm thời tiết, camera, LoRa, trạm IoT, FarmBlock Cloud, Dashboard, Sổ Rẫy
+- [Mô hình](https://farmblock.vn/mo-hinh.html): mô hình vận hành vùng trồng
+- [Bảng giá dịch vụ](https://farmblock.vn/bang-gia.html): ba gói Giám sát, Đồng hành, Trọn gói
+- [Bảng tin](https://farmblock.vn/bang-tin.html): tin tức, tập huấn, báo chí
+- [Học viện](https://farmblock.vn/hoc-vien.html): kiến thức về đất, cây trồng, canh tác
+
+## Sản phẩm
+
+- Sổ Rẫy: ứng dụng ghi nhật ký canh tác cho nông dân
+- FarmBlock Dashboard: bảng điều khiển cho chuyên gia theo dõi dữ liệu, ảnh và nhật ký vườn
+- Thiết bị tại vườn: cảm biến, trạm thời tiết, camera, mạng LoRa

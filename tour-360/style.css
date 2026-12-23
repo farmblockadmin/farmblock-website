@@ -45,9 +45,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .top{position:absolute;z-index:3;top:calc(var(--navh) + 22px + env(safe-area-inset-top));left:calc(var(--m) + 22px + env(safe-area-inset-left));max-width:min(40ch,calc(100vw - 2*var(--m) - 280px));pointer-events:none}
 .eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--lime-2);font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .dotl{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(181,227,131,.22),0 0 10px rgba(181,227,131,.8)}
+.top::before{content:"";position:absolute;z-index:-1;inset:-44px -90px -44px -60px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(6,18,10,.8),rgba(6,18,10,.66) 55%,rgba(6,18,10,.3) 80%,transparent);filter:blur(6px);pointer-events:none} /* nền tối mềm sau chữ, đọc được cả trên ảnh sáng (Tháng 11) */
 .top h1{margin-top:6px;font-size:clamp(24px,2.3vw,32px);font-weight:600;letter-spacing:-.02em;line-height:1.1;font-stretch:108%;text-shadow:0 2px 16px rgba(0,0,0,.45)}
-.meta{margin-top:6px;font-size:14px;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.55)}
-.subl{margin-top:2px;font-size:14px;color:rgba(255,255,255,.78);text-shadow:0 1px 10px rgba(0,0,0,.55);text-wrap:pretty}
+.meta{margin-top:6px;font-size:14px;color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums;text-shadow:0 0 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.6),0 1px 14px rgba(0,0,0,.5)}
+.subl{margin-top:2px;font-size:14px;color:rgba(255,255,255,.86);text-shadow:0 0 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.6),0 1px 14px rgba(0,0,0,.5);text-wrap:pretty}
 .illus{display:inline-block;margin-top:10px;font-size:13px;font-weight:500;background:var(--paper);color:var(--g800);padding:5px 12px;border-radius:999px}
 
 /* ---------- bản đồ nhỏ ---------- */
@@ -218,9 +219,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
   .scenes{flex:1;gap:4px}
   .sc{width:auto;flex:1 1 0;min-width:0;padding:3px;border-radius:12px}
   .sc .th{border-radius:9px}
-  .sc .tx{padding:4px 2px 1px}
-  .sc .tx b{font-size:12px}
-  .sc .tx small{font-size:11px}
+  .sc .tx{padding:4px 1px 1px}
+  .sc .tx b{font-size:11.5px;letter-spacing:-.01em}
+  .sc .tx small{font-size:10px;letter-spacing:-.02em}
   .sc .lgx{display:none}.sc .shx{display:inline}
   .sc .tag3{font-size:9px;padding:1px 5px;left:4px;top:4px;white-space:nowrap}
   .pg-long{display:none}

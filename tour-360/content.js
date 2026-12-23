@@ -10,6 +10,9 @@ window.FB360 = {
       meta: 'Bay 195 m, ngay trên hồ', sub: 'Vườn vừa trồng xong, nhìn thẳng xuống hồ trữ nước và Nhà điều hành.' },
     { id: '0713', src: 'pano/0713', thumb: 'pano/thumb-0713.webp', label: 'Tháng 9', short: 'Tháng 9', date: '09/2026', lat: -66.6, lon: 26.6, h: 328.5, yaw: 180.65, nghieng: [1.86, 4.64], fov: 98, bang: [-384, 201], devices: true,
       meta: 'Bay cao khoảng 330 m', sub: 'Cà phê đã phủ xanh các khu, thấy trọn vườn cùng hồ trữ nước và Nhà điều hành.' },
+    // Ảnh 360 DJI_0146 (Zyk ghi nhãn Tháng 11). Không còn GPS/XMP: vị trí, độ cao, hướng, độ nghiêng dò bằng cách khớp ảnh nhìn từ trên xuống với cảnh Tháng 9.
+    { id: 't11', src: 'pano/t11', thumb: 'pano/thumb-t11.webp', label: 'Tháng 11', short: 'Tháng 11', date: '11/2026', lat: -21.7, lon: -11.2, h: 309, yaw: 48.23, nghieng: [1.55, 2.31], fov: 98, bang: [-250, 100], devices: true,
+      meta: 'Bay cao khoảng 310 m', sub: 'Cuối mùa mưa, cà phê con đã bén rễ đều các khu, thấy trọn vườn cùng hồ trữ nước và Nhà điều hành.' },
     // Ảnh bay thấp 126 m cũ (cùng đợt cà phê xanh): ẩn khỏi thanh chọn tháng, chỉ Tự xem dùng cho góc nhìn điện ảnh. nut: nút tháng sáng lên khi đang ở cảnh này
     { id: '0713c', an: true, nut: '0713', src: 'pano/0713c', thumb: 'pano/thumb-0713.webp', label: 'Tháng 9', short: 'Tháng 9', date: '09/2026', lat: -138.8, lon: 13, h: 126.2, yaw: 14.6, fov: 98, devices: true,
       meta: 'Bay thấp 126 m', sub: 'Nhìn rõ từng hàng cà phê con và các điểm thiết bị đang chạy.' },

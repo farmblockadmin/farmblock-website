@@ -44,10 +44,10 @@ function taoEsri(ma, bd, xong) {
   const lay = khoAnh(DV + '/tile/', 320, xong), hoi = new Map(), S = { ds: [], nguon: 'Esri, Vantor, Earthstar Geographics, and the GIS User Community' }; let luot = 0;
   fetch(`${DV}?f=json&token=${ma}`).then(r => r.json()).then(j => { if (j.copyrightText) S.nguon = j.copyrightText.replace(/^Source:\s*/, ''); }).catch(() => { });
   const ngay = (lo, la, z) => { const k = `${z > 14 ? 1 : 0} ${lo.toFixed(3)} ${la.toFixed(3)}`; if (!hoi.has(k)) { const d = .002, u = `${TT}/identify?f=json&geometry=${lo.toFixed(5)},${la.toFixed(5)}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=0&mapExtent=${[lo - d, la - d, lo + d, la + d].map(v => v.toFixed(5))}&imageDisplay=800,800,96&returnGeometry=false`; hoi.set(k, fetch(u).then(r => r.json()).then(j => { const q = (j.results || []).map(v => v.attributes), a = q.find(v => +v.MinMapLevel <= z && z <= +v.MaxMapLevel) || q[0]; return a?.['DATE (YYYYMMDD)'] || ''; }).catch(() => { hoi.delete(k); return ''; })); } return hoi.get(k); };
-  const capNhat = async () => { const n = ++luot, z = bd.getZoom(); if (z < 13) { S.ds = []; return xong(1); } const b = bd.getBounds(), o = (x, y) => [b.getWest() + (b.getEast() - b.getWest()) * x, b.getSouth() + (b.getNorth() - b.getSouth()) * y]; const d = await Promise.all([[.5, .5], [.36, .3], [.64, .3], [.36, .7], [.64, .7]].map(p => ngay(...o(...p), Math.min(18, Math.round(z))))); if (n !== luot) return; S.ds = d.every(Boolean) ? [...new Set(d)].sort() : []; xong(1); };
+  const capNhat = async () => { const n = ++luot, z = bd.getZoom(); if (z < 12.5) { S.ds = []; return xong(1); } const b = bd.getBounds(), o = (x, y) => [b.getWest() + (b.getEast() - b.getWest()) * x, b.getSouth() + (b.getNorth() - b.getSouth()) * y]; const d = await Promise.all([[.5, .5], [.36, .3], [.64, .3], [.36, .7], [.64, .7]].map(p => ngay(...o(...p), Math.min(18, Math.round(z))))); if (n !== luot) return; S.ds = d.every(Boolean) ? [...new Set(d)].sort() : []; xong(1); };
   let hen = 0; bd.on('moveend', () => { clearTimeout(hen); hen = setTimeout(capNhat, 220); });
-  // ảnh nào thì về đúng bên đó: sau mốc phải chụp từ 2025 (cũ hơn thì chưa thấy chỗ mới mất cây), trước mốc phải chụp trong 2019 đến 2020
-  S.hop = y => S.ds.length > 0 && bd.getZoom() >= 13 && S.ds.every(d => y > 2020 ? d >= '20250101' : d >= '20190101' && d < '20210101');
+  // ảnh nào thì về đúng bên đó: trước mốc phải chụp trong 2019 đến 2020; sau mốc phải chụp từ 2021, còn khi so hai bên thì từ 2025 vì ảnh cũ hơn chưa thấy chỗ mới mất cây
+  S.hop = (y, chat) => S.ds.length > 0 && bd.getZoom() >= 13 && S.ds.every(d => y > 2020 ? d >= (chat ? '20250101' : '20210101') : d >= '20190101' && d < '20210101');
   // vẽ mức thô trước rồi mức nét đè lên, để lúc đang tải hay nơi thiếu mức nét không bị thủng
   S.ve = (g, k) => {
     const zn = kep(Math.round(bd.getZoom() + (k.m > 1.5 ? .5 : 0)), 12, 18);
@@ -60,24 +60,24 @@ function taoEsri(ma, bd, xong) {
 }
 
 export function taoBanDo(el, V, X, F, XA, { goc = 'data/', ma = '', khiDoi = () => { } } = {}) {
-  const bd = L.map(el, { zoomControl: false, attributionControl: false, zoomSnap: .1, zoomDelta: 1, wheelPxPerZoomLevel: 90, minZoom: 5, maxZoom: 18.5, maxBounds: [[V.ve.rong[1] - 3, V.ve.rong[0] - 5], [V.ve.rong[3] + 3, V.ve.rong[2] + 5]], maxBoundsViscosity: .6, renderer: L.svg({ padding: .3 }) });
-  for (const [n, z] of [['nen', 200], ['phu', 260], ['mo', 300], ['ranh', 320], ['khu', 340], ['nhan', 390]]) bd.createPane(n).style.zIndex = z; for (const n of ['nen', 'phu', 'mo', 'ranh', 'khu', 'nhan']) bd.getPane(n).style.pointerEvents = 'none';
-  // nam: năm đang xem; xa: xã đang chọn trong danh sách; so: đang chia đôi 2020 và hiện tại, tach là chỗ chia theo bề ngang; mau: có tô lớp rừng; cap: đang ở Tây Nguyên, Gia Lai, vườn hay khu đất
-  const T = { nam: 2020, so: false, tach: .5, mau: true, cap: 'tay-nguyen', xa: null }, SUONG = '228,236,227', q = V.m10, K = q.k, co = new Set(q.co), VE = V.ve;
+  const bd = L.map(el, { zoomControl: false, attributionControl: false, zoomSnap: .1, zoomDelta: 1, wheelPxPerZoomLevel: 90, minZoom: 5, maxZoom: 19.4, maxBounds: [[V.ve.rong[1] - 3, V.ve.rong[0] - 5], [V.ve.rong[3] + 3, V.ve.rong[2] + 5]], maxBoundsViscosity: .6, renderer: L.svg({ padding: .3 }) });
+  for (const [n, z] of [['nen', 200], ['phu', 260], ['mo', 300], ['duong', 310], ['ranh', 320], ['khu', 340], ['nhan', 390], ['goc', 620]]) bd.createPane(n).style.zIndex = z; for (const n of ['nen', 'phu', 'mo', 'duong', 'ranh', 'khu', 'nhan']) bd.getPane(n).style.pointerEvents = 'none';
+  // nam: năm đang xem; xa: xã đang chọn; so: đang chia đôi 2020 và hiện tại, tach là chỗ chia theo bề ngang; mau: có tô lớp rừng; cap: màn đang xem (nha, ve, dat, vung, tinh); tinh: tên tỉnh khi cap là tinh
+  const T = { nam: 2025, so: false, tach: .5, mau: true, cap: 'nha', tinh: '', xa: null }, SUONG = '228,236,227', q = V.m10, K = q.k, co = new Set(q.co), VE = V.ve;
 
   // ----- ảnh vệ tinh -----
   const lay = khoAnh(goc, 24, () => nen.lai()), manh10 = khoManh(goc, co, 26, () => nen.lai()), es = ma ? taoEsri(ma, bd, n => { nen.lai(); n && khiDoi(); }) : null, hop = (r, c, n = 1) => [q.c + c * K * q.a, q.f + (r + n) * K * q.e, q.c + (c + n) * K * q.a, q.f + r * K * q.e], cat = ([a, b, c, d], k) => c > k.o[0] && a < k.o[2] && d > k.o[1] && b < k.o[3];
   const co4 = new Set(q.co.map(s => s.split('-').map(v => v >> 2).join('-')));
-  // ảnh nền của một năm: đến 2020 là ảnh quanh mốc, sau đó là ảnh đầu 2026; riêng trong vườn có ảnh từng năm
-  const anhVuon = y => y === 2020 ? F.anh.find(a => a.y === 2020) : F.anh.filter(a => a.y <= y).pop(), nenCua = y => ({ y, t: y > 2020 ? 26 : 20, f: T.cap === 'vuon' ? anhVuon(y).f : y > 2020 ? F.f : null });
+  // ảnh nền của một năm: đến 2020 là ảnh quanh mốc, sau đó là ảnh đầu 2026; vườn mẫu có thêm ảnh flycam
+  const nenCua = y => ({ y, t: y > 2020 ? 26 : 20, f: y > 2020 ? F.f : null });
   let rongMo = null; const layRong = () => { // ảnh vùng rộng mờ dần ở mép, tan vào nền trang
     if (rongMo) return rongMo; const i = lay('rong.webp'); if (!i) return null; const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'destination-in';
     for (const [x, y, n] of [[w, 0, .22], [0, h, .16]]) { const m = g.createLinearGradient(0, 0, x, y); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(n, '#000'); m.addColorStop(1 - n, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, w, h); } return rongMo = c; };
-  const coEsri = y => !!es && es.hop(y) && (T.cap !== 'vuon' || y === 2020); const veAnh = (g, k, { y, t, f }) => {
+  const coEsri = y => !!es && (T.cap === 've' ? bd.getZoom() >= 13 : es.hop(y, T.so)); const veAnh = (g, k, { y, t, f }) => {
     let i = layRong(); if (i) dan(g, k, i, VE.rong); if (k.met < 700 && (i = lay(`v${t}.webp`))) dan(g, k, i, VE.tong);
     if (k.met < 95) for (const s of co4) { const [r, c] = s.split('-').map(Number), h = hop(r * 4, c * 4, 4); if (cat(h, k) && (i = lay(`v${t}-t-${s}.webp`))) dan(g, k, i, h); }
     if (k.met < 25) for (const s of co) { const [r, c] = s.split('-').map(Number), h = hop(r, c); if (cat(h, k) && (i = manh10(t, r, c))) dan(g, k, i, h); }
-    const e = coEsri(y); if (e && T.cap !== 'vuon') es.ve(g, k); if (f && k.met < 25 && cat(F.b, k) && (i = lay(f))) dan(g, k, i, F.b); if (e && T.cap === 'vuon') es.ve(g, k);
+    if (coEsri(y)) es.ve(g, k); if (f && k.met < 25 && cat(F.b, k) && (i = lay(f))) dan(g, k, i, F.b);
   };
   // chia màn hình theo ảnh đang xem: cả khung một mốc, hoặc trái 2020 phải 2026
   const phan = (o, k) => { if (!T.so) return [[0, k.w, T.nam]]; const x = kep(Math.round((bd.containerPointToLayerPoint([bd.getSize().x * T.tach, 0]).x - o._bounds.min.x) * k.m), 0, k.w); return [[0, x, 2020], [x, k.w, 2026]].filter(p => p[1] > p[0]); };
@@ -92,9 +92,9 @@ export function taoBanDo(el, V, X, F, XA, { goc = 'data/', ma = '', khiDoi = () 
   const vai = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, mo32 = ([r, g, b], a) => (a << 24 | b << 16 | g << 8 | r) >>> 0, docAnh = (n, o) => { const i = new Image(); i.src = goc + n; return i.decode().then(() => { const g = vai(o.w, o.h).getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, o.w, o.h).data; }); };
   docAnh('phu.webp', O).then(d => { toXa = {}; for (const [t, e, h] of [['rung', 1, .56], ['mat', 0, 2.6]]) { const z = vai(O.w, O.h), u = z.getContext('2d'), m = u.createImageData(O.w, O.h), D = new Uint32Array(m.data.buffer), L = Uint32Array.from({ length: 256 }, (_, v) => v ? mo32(mau[t], Math.min(235, v * h)) : 0); for (let p = 0; p < D.length; p++) D[p] = L[d[p * 4 + e]]; u.putImageData(m, 0, 0); toXa[t] = z; } phu.lai(); });
   docAnh('nam.webp', ON).then(d => { const N = ON.w * ON.h, y = new Uint8Array(N), f = new Uint8Array(N), s = new Uint8Array(N); for (let p = 0; p < N; p++) { y[p] = (d[p * 4] + 5) / 10; f[p] = (d[p * 4 + 1] + 8) / 17; s[p] = (d[p * 4 + 2] + 2) / 5; } xaNam = { y, f, s, z: vai(ON.w, ON.h), n: 0 }; phu.lai(); });
-  const veNam = n => { // tô lại lớp tổng quan khi đổi năm
-    if (!xaNam) return null; if (xaNam.n === n) return xaNam.z; const { y, f, s, z } = xaNam, g = z.getContext('2d'), m = g.createImageData(ON.w, ON.h), D = new Uint32Array(m.data.buffer), v = n - 2000, A = (c, h) => Uint32Array.from({ length: 16 }, (_, i) => i ? mo32(c, Math.min(235, i * h)) : 0), cam = A(mau.cam, 34), xanh = A(mau.rung, 9), dO = A(mau.mat, 84);
-    for (let p = 0; p < D.length; p++) { const q = s[p]; if (q && v < 25 && (q >> 3) + 20 <= v) D[p] = dO[q & 7]; else if (y[p] === v) D[p] = cam[f[p]]; else if (v < 20 && y[p] > v && y[p] <= 20) D[p] = xanh[f[p]]; } g.putImageData(m, 0, 0); xaNam.n = n; return z;
+  const coCam = () => T.cap !== 'nha' && T.cap !== 've', veNam = n => { // tô lại lớp tổng quan khi đổi năm
+    const kh = n + (coCam() ? .5 : 0); if (!xaNam) return null; if (xaNam.n === kh) return xaNam.z; const { y, f, s, z } = xaNam, g = z.getContext('2d'), m = g.createImageData(ON.w, ON.h), D = new Uint32Array(m.data.buffer), v = n - 2000, A = (c, h) => Uint32Array.from({ length: 16 }, (_, i) => i ? mo32(c, Math.min(235, i * h)) : 0), cam = A(mau.cam, 34), xanh = A(mau.rung, 9), dO = A(mau.mat, 84);
+    for (let p = 0; p < D.length; p++) { const q = s[p]; if (q && v < 25 && (q >> 3) + 20 <= v) D[p] = dO[q & 7]; else if (y[p] === v && coCam()) D[p] = cam[f[p]]; else if (v < 20 && y[p] > v && y[p] <= 20) D[p] = xanh[f[p]]; } g.putImageData(m, 0, 0); xaNam.n = kh; return z;
   };
   // tô một mảnh 10 m, chỉ khi bản đồ đã đứng yên, mỗi lượt một mảnh, để lúc bay hay kéo không bị khựng
   let dangDi = false, dangTo = false; const doi = new Set(); bd.on('movestart', () => { dangDi = true; }).on('moveend', () => { dangDi = false; phu.lai(); });
@@ -123,11 +123,8 @@ export function taoBanDo(el, V, X, F, XA, { goc = 'data/', ma = '', khiDoi = () 
     const [r, c] = s.split('-').map(Number), h = hop(r, c), j0 = kep(Math.floor((k.o[0] - h[0]) / q.a), 0, K), j1 = kep(Math.ceil((k.o[2] - h[0]) / q.a), 0, K), i0 = kep(Math.floor((k.o[3] - h[3]) / q.e), 0, K), i1 = kep(Math.ceil((k.o[1] - h[3]) / q.e), 0, K), px = j => k.x(h[0] + j * q.a), py = i => k.y(h[3] + i * q.e), a = v.a;
     for (const [z, m, w] of [[1, 'rgba(190,255,205,.85)', 1.1], [3, 'rgba(255,190,90,1)', 1.5], [2, 'rgba(255,96,78,1)', 1.7]]) { const P = new Path2D(); for (let i = i0; i < i1; i++) { const y = py(i), y1 = py(i + 1); for (let j = j0; j < j1; j++) { const p = i * K + j; if (a[p] !== z) continue; if (j && a[p - 1] !== z) { const x = px(j); P.moveTo(x, y); P.lineTo(x, y1); } if (j < K - 1 && a[p + 1] !== z) { const x = px(j + 1); P.moveTo(x, y); P.lineTo(x, y1); } if (i && a[p - K] !== z) { P.moveTo(px(j), y); P.lineTo(px(j + 1), y); } if (i < K - 1 && a[p + K] !== z) { P.moveTo(px(j), y1); P.lineTo(px(j + 1), y1); } } } g.strokeStyle = m; g.lineWidth = w * k.m; g.lineCap = 'square'; g.stroke(P); }
   };
-  // rừng trong vườn từng năm từ 1990 (TMF), ô 10 m; số lẻ .5 là cây khác, không phải rừng
-  const cv = { w: Math.ceil(F.w / 10), h: Math.ceil(F.h / 10) }; { const { w, h } = cv, a = cv.a = new Float32Array(w * h); for (const [x, y, k] of F.cham) a[kep((F.h - y) / 10 | 0, 0, h - 1) * w + kep(x / 10 | 0, 0, w - 1)] = k; const b = a.slice(); for (let i = 1; i < h - 1; i++) for (let j = 1; j < w - 1; j++) { const p = i * w + j; if (b[p]) continue; const n = [p - 1, p + 1, p - w, p + w, p - w - 1, p - w + 1, p + w - 1, p + w + 1].map(o => b[o]).filter(Boolean).sort(); if (n.length > 4) a[p] = n[n.length >> 1]; } cv.z = vai(w, h); }
-  const veCham = y => { if (cv.n === y) return cv.z; const g = cv.z.getContext('2d'), m = g.createImageData(cv.w, cv.h), D = new Uint32Array(m.data.buffer); cv.a.forEach((k, p) => { if (!k) return; const n = Math.floor(k); D[p] = n > y ? mo32(k % 1 ? mau.khac : mau.rung, 120) : n === y ? mo32(mau.cam, 190) : 0; }); g.putImageData(m, 0, 0); cv.n = y; return cv.z; };
   const phu = new Khung((g, k) => {
-    if (!T.mau) return; if (T.cap === 'vuon' && k.met * k.m < 14) { g.imageSmoothingEnabled = false; for (const p of phan(phu, k)) trong(g, k, p, () => dan(g, k, veCham(Math.min(p[2], 2025)), F.b)); return; }
+    if (!T.mau || T.cap === 've' && bd.getZoom() > 10) return; // lúc vẽ ranh cần thấy rõ ảnh, không tô rừng
     let ds = k.met * k.m < 30 ? q.co.filter(s => cat(hop(...s.split('-').map(Number)), k)) : []; const gan = ds.length > 0 && ds.length <= 8; if (!gan) ds = []; /* màn hình rất rộng thì giữ lớp tổng quan lâu hơn cho nhẹ */ const v = ds.map(s => [s, to(s)]), thieu = !gan || v.some(z => !z[1]), n = namTo();
     if (thieu && toXa) { g.imageSmoothingEnabled = true; const a = gan ? .6 : 1; for (const p of phan(phu, k)) trong(g, k, p, () => { g.globalAlpha = a; dan(g, k, toXa.rung, hopLuoi(O)); if (T.so) { if (p[2] > 2020) dan(g, k, toXa.mat, hopLuoi(O)); } else { const z = veNam(n); if (z) dan(g, k, z, hopLuoi(ON)); if (n >= 2025) dan(g, k, toXa.mat, hopLuoi(O)); } g.globalAlpha = 1; }); if (!gan) return; }
     for (const [s, z] of v) { if (!z) continue; const h = hop(...s.split('-').map(Number)); g.imageSmoothingEnabled = k.met > 9; if (thieu) { const x = Math.round(k.x(h[0])), y = Math.round(k.y(h[3])); g.clearRect(x, y, Math.round(k.x(h[2])) - x, Math.round(k.y(h[1])) - y); } /* phóng gần và đang so sánh: ảnh 2020 chỉ viền phần mất, để thấy cây còn đứng */ const mo = kep((k.met * k.m - 2) / 10, 0, 1); for (const p of phan(phu, k)) trong(g, k, p, () => { for (const [l, a] of [['rung', .34], ['mat', T.so ? p[2] === 2020 ? 0 : .34 : .56]]) { g.globalAlpha = a + (1 - a) * mo; dan(g, k, z[l], h); } }); if (k.met * k.m < 7) vien(g, k, s, z); }
@@ -135,27 +132,52 @@ export function taoBanDo(el, V, X, F, XA, { goc = 'data/', ma = '', khiDoi = () 
 
   // ----- ranh tỉnh, tên nơi -----
   const dao = r => r.map(([x, y]) => [y, x]), duongV = (k, ds, khung) => { const P = new Path2D(); for (const r of ds) { r.forEach(([x, y], i) => P[i ? 'lineTo' : 'moveTo'](k.x(x), k.y(y))); P.closePath(); } if (khung) P.rect(-9, -9, k.w + 18, k.h + 18); return P; };
-  // màn sương sáng cùng màu nền trang: phủ ngoài 4 tỉnh, ngoài Gia Lai khi xem Gia Lai, và quanh ảnh vườn khi xem vườn
-  let tam = 0, tamV = 0, lucTam = 0; const mepV = vai(256, 256); { const g = mepV.getContext('2d'), m = g.createImageData(256, 256), t = (v, w) => { v = kep(v / w, 0, 1); return v * v * (3 - 2 * v); }; for (let i = 0, p = 0; i < 256; i++) for (let j = 0; j < 256; j++, p += 4) { const u = (j + .5) / 256, v = (i + .5) / 256; m.data.set([228, 236, 227, 255 * (1 - t(u, .15) * t(1 - u, .15) * t(v, .17) * t(1 - v, .17))], p); } g.putImageData(m, 0, 0); }
+  // màn sương sáng cùng màu nền trang: phủ ngoài 4 tỉnh, và ngoài tỉnh đang xem
+  let tam = 0, lucTam = 0, tinhMo = '';
   const mo = new Khung((g, k) => {
-    const lu = performance.now(), dt = Math.min(60, lu - lucTam), di = (v, d) => Math.abs(d - v) < .02 ? d : v + (d - v) * Math.min(1, dt / 160); lucTam = lu; const dT = T.cap === 'gia-lai' ? 1 : 0, dV = T.cap === 'vuon' ? kep((bd.getZoom() - 12.5) / 1.6, 0, 1) : 0; tam = di(tam, dT); tamV = di(tamV, dV); if (tam !== dT || tamV !== dV) requestAnimationFrame(() => mo.lai());
-    if (tamV < 1) { g.fillStyle = `rgba(${SUONG},.8)`; g.fill(duongV(k, V.vung, true), 'evenodd'); if (tam) { g.save(); g.clip(duongV(k, V.vung)); g.fillStyle = `rgba(${SUONG},${.66 * tam})`; g.fill(duongV(k, V.ranh['Gia Lai'], true), 'evenodd'); g.restore(); } }
-    if (tamV) { const [a, b, c, d] = F.b, x = Math.round(k.x(a)), X1 = Math.round(k.x(c)), y = Math.round(k.y(d)), Y1 = Math.round(k.y(b)), P = new Path2D(); P.rect(-9, -9, k.w + 18, k.h + 18); P.rect(x, y, X1 - x, Y1 - y); g.globalAlpha = tamV; g.fillStyle = `rgb(${SUONG})`; g.fill(P, 'evenodd'); g.drawImage(mepV, x, y, X1 - x, Y1 - y); g.globalAlpha = 1; }
+    const lu = performance.now(), dt = Math.min(60, lu - lucTam), dT = T.cap === 'tinh' ? 1 : 0; lucTam = lu; if (dT) tinhMo = T.tinh; tam = Math.abs(dT - tam) < .02 ? dT : tam + (dT - tam) * Math.min(1, dt / 160); if (tam !== dT) requestAnimationFrame(() => mo.lai());
+    g.fillStyle = `rgba(${SUONG},${T.cap === 've' ? .9 : .8})`; g.fill(duongV(k, V.vung, true), 'evenodd'); if (tam && tinhMo) { g.save(); g.clip(duongV(k, V.vung)); g.fillStyle = `rgba(${SUONG},${.66 * tam})`; g.fill(duongV(k, V.ranh[tinhMo], true), 'evenodd'); g.restore(); }
   }, { pane: 'mo' }).addTo(bd);
+
+  // ----- đường và tên thôn, làng: chỉ hiện lúc tìm đất và vẽ ranh, để biết mình đang ở đâu -----
+  const MD = { 1: 9.6, 2: 11.6, 3: 13.4 }, D = {}, coDuong = () => T.cap === 've' || T.cap === 'nha'; let ND = null;
+  const taiDuong = h => { if (D[h]) return; D[h] = []; fetch(goc + `duong-${h}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(j => { const o = []; for (const [s, c, ds] of j) for (const d of ds) { const v = new Float64Array(d.length), b = [1e3, 1e3, -1e3, -1e3]; let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { v[i] = (x += d[i]) / 1e5; v[i + 1] = (y += d[i + 1]) / 1e5; b[0] = Math.min(b[0], v[i]); b[1] = Math.min(b[1], v[i + 1]); b[2] = Math.max(b[2], v[i]); b[3] = Math.max(b[3], v[i + 1]); } o.push({ s, c, v, b }); } D[h] = o; duong.lai(); }).catch(() => { delete D[h]; }); };
+  const duong = new Khung((g, k) => {
+    const z = bd.getZoom(); if (!coDuong() || z < MD[1]) return; const P = {}, so = [];
+    for (const h of [3, 2, 1]) { if (z < MD[h]) continue; taiDuong(h); if (!D[h]) continue; for (const l of D[h]) { if (!cat(l.b, k)) continue; const p = P[l.c] ||= new Path2D(), v = l.v; let xa = 0, px, py; for (let i = 0; i < v.length; i += 2) { const x = k.x(v[i]), y = k.y(v[i + 1]); if (i) { p.lineTo(x, y); if (l.s) { xa += Math.hypot(x - px, y - py); if (xa > 150 * k.m && x > 40 * k.m && y > 30 * k.m && x < k.w - 40 * k.m && y < k.h - 30 * k.m) { so.push([l.s, l.c, x, y]); xa = -260 * k.m; } } } else p.moveTo(x, y); px = x; py = y; } } }
+    g.lineJoin = g.lineCap = 'round'; const f = kep((z - 9) / 6, 0, 1), W = { 0: 1.8 + 2.4 * f, 1: 1.3 + 2 * f, 2: 1 + 1.5 * f, 3: 1.1 };
+    for (const c of [3, 2, 1, 0]) if (P[c]) { g.strokeStyle = 'rgba(12,26,18,.45)'; g.lineWidth = (W[c] + 1.6) * k.m; g.stroke(P[c]); g.strokeStyle = c === 0 ? '#FFE9A8' : c === 3 ? 'rgba(255,255,255,.62)' : 'rgba(255,255,255,.88)'; g.lineWidth = W[c] * k.m; g.stroke(P[c]); }
+    // số hiệu đường, tên thôn làng: cái nào đè lên cái đã ghi thì bỏ
+    const o = [], trung = (x, y, w, h) => o.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h), dem = {}; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (z >= 11.5) { g.font = `500 ${11.5 * k.m}px Archivo, sans-serif`; for (const [s, c, x, y] of so.sort((a, b) => a[1] - b[1])) { const w = g.measureText(s).width / 2 + 5 * k.m, h = 8.5 * k.m; if ((dem[s] || 0) > 2 || trung(x, y, w + 30 * k.m, h + 20 * k.m)) continue; dem[s] = (dem[s] || 0) + 1; o.push([x, y, w, h]); g.fillStyle = c === 0 ? '#FFE9A8' : '#fff'; g.beginPath(); g.roundRect(x - w, y - h, 2 * w, 2 * h, 4 * k.m); g.fill(); g.fillStyle = '#10281A'; g.fillText(s, x, y + .5 * k.m); } }
+    if (ND && z >= 11.8) { g.font = `400 ${13 * k.m}px Archivo, sans-serif`; for (let i = 0; i < ND.n.length; i++) { const c = +ND.k[i]; if (z < (c < 2 ? 11.8 : c < 4 ? 12.8 : 13.6)) continue; const lo = ND.p[2 * i] / 1e4, la = ND.p[2 * i + 1] / 1e4; if (lo < k.o[0] || lo > k.o[2] || la < k.o[1] || la > k.o[3]) continue; const x = k.x(lo), y = k.y(la), w = g.measureText(ND.n[i]).width / 2 + 4 * k.m, h = 9 * k.m; if (trung(x, y, w, h)) continue; o.push([x, y, w, h]); g.lineWidth = 3 * k.m; g.strokeStyle = 'rgba(20,16,10,.62)'; g.strokeText(ND.n[i], x, y); g.fillStyle = '#fff'; g.fillText(ND.n[i], x, y); } }
+  }, { pane: 'duong' }).addTo(bd);
   // ranh và tên xã, chỉ hiện khi đủ gần; tên nào đè lên tên đã vẽ thì bỏ
   const tenXa = XA.xa.map(q => q.n.replace(/^(Xã|Phường|Đặc khu) /, '')), veXa = (g, k) => {
-    const z = bd.getZoom(); if (z < 10) return; const ds = []; X.HX.forEach((h, i) => { if (cat(h.b, k) && (T.cap !== 'gia-lai' || !XA.xa[i].t)) ds.push(i); }); const P = new Path2D(); for (const i of ds) for (const v of X.HX[i].r) for (let j = 0; j < v.length; j += 2) P[j ? 'lineTo' : 'moveTo'](k.x(v[j]), k.y(v[j + 1]));
+    const z = bd.getZoom(); if (z < 10) return; const ds = []; X.HX.forEach((h, i) => { if (cat(h.b, k) && (T.cap !== 'tinh' || XA.tinh[XA.xa[i].t] === T.tinh)) ds.push(i); }); const P = new Path2D(); for (const i of ds) for (const v of X.HX[i].r) for (let j = 0; j < v.length; j += 2) P[j ? 'lineTo' : 'moveTo'](k.x(v[j]), k.y(v[j + 1]));
     g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = .9 * k.m; g.stroke(P);
-    if (T.xa != null) { const Q = new Path2D(); for (const v of X.HX[T.xa].r) for (let j = 0; j < v.length; j += 2) Q[j ? 'lineTo' : 'moveTo'](k.x(v[j]), k.y(v[j + 1])); g.strokeStyle = '#fff'; g.lineWidth = 2.4 * k.m; g.stroke(Q); } if (z > 13.6) return; g.font = `500 ${13.5 * k.m}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const o = [];
+    if (T.xa != null) { const Q = new Path2D(); for (const v of X.HX[T.xa].r) for (let j = 0; j < v.length; j += 2) Q[j ? 'lineTo' : 'moveTo'](k.x(v[j]), k.y(v[j + 1])); g.strokeStyle = '#fff'; g.lineWidth = 2.4 * k.m; g.stroke(Q); } if (z > 13.6 || coDuong() && z > 12.6) return; g.font = `500 ${13.5 * k.m}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const o = [];
     for (const i of ds) { const [lo, la] = XA.xa[i].p, x = k.x(lo), y = k.y(la), w = g.measureText(tenXa[i]).width / 2 + 5 * k.m, h = 10 * k.m; if (o.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < 2 * h)) continue; o.push([x, y, w]); g.strokeStyle = 'rgba(20,16,10,.6)'; g.lineWidth = 3.2 * k.m; g.strokeText(tenXa[i], x, y); g.fillStyle = '#fff'; g.fillText(tenXa[i], x, y); }
   };
   // ranh tỉnh vẽ trên canvas để nét luôn mảnh, kể cả lúc đang bay
-  const rt = Object.values(V.ranh).flat(), ranh = new Khung((g, k) => { if (T.cap === 'vuon') return; g.lineJoin = 'round'; veXa(g, k); const net = (ds, l) => { const P = duongV(k, ds); for (const [m, w] of l) { g.strokeStyle = m; g.lineWidth = w * k.m; g.stroke(P); } }; net(rt, [['rgba(12,26,18,.35)', 2.6], ['rgba(255,255,255,.85)', 1.2]]); if (T.cap === 'gia-lai') net(V.ranh['Gia Lai'], [['rgba(12,26,18,.4)', 5], ['#fff', 2.6]]); }, { pane: 'ranh' }).addTo(bd);
+  const rt = Object.values(V.ranh).flat(), ranh = new Khung((g, k) => { g.lineJoin = 'round'; veXa(g, k); const net = (ds, l) => { const P = duongV(k, ds); for (const [m, w] of l) { g.strokeStyle = m; g.lineWidth = w * k.m; g.stroke(P); } }; net(rt, [['rgba(12,26,18,.35)', 2.6], ['rgba(255,255,255,.85)', 1.2]]); if (T.cap === 'tinh') net(V.ranh[T.tinh], [['rgba(12,26,18,.4)', 5], ['#fff', 2.6]]); }, { pane: 'ranh' }).addTo(bd);
+  const mCach = ([a, b], [c, d]) => { const y = (b + d) / 2 * PI / 180; return Math.hypot((c - a) * 111320 * Math.cos(y), (d - b) * 110574); }, chuM = m => m >= 1000 ? (m / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' km' : Math.round(m) + ' m';
+  function veDang(g, k) {
+    const q = dv.ds.map(p => [k.x(p[0]), k.y(p[1])]), n = q.length, mau = dv.sai ? '#FF6A55' : '#fff'; if (!n) return;
+    const net = (P, gach) => { for (const [m, w] of [['rgba(12,26,18,.75)', 5], [mau, 2.4]]) { g.setLineDash(gach ? [7 * k.m, 7 * k.m] : []); g.strokeStyle = m; g.lineWidth = w * k.m; g.stroke(P); } g.setLineDash([]); };
+    if (n > 2) { const P = new Path2D(); q.forEach(([x, y], i) => P[i ? 'lineTo' : 'moveTo'](x, y)); P.closePath(); g.fillStyle = dv.sai ? 'rgba(255,106,85,.22)' : 'rgba(181,227,131,.26)'; g.fill(P); }
+    const P = new Path2D(); q.forEach(([x, y], i) => P[i ? 'lineTo' : 'moveTo'](x, y)); if (dv.kin) P.closePath(); net(P); const c = dv.chuot && !dv.kin && [k.x(dv.chuot[0]), k.y(dv.chuot[1])];
+    if (!dv.kin && (c || n > 2)) { const Q = new Path2D(); Q.moveTo(...q[n - 1]); if (c) Q.lineTo(...c); if (n > 1) Q.lineTo(...q[0]); net(Q, 1); }
+    // chiều dài từng cạnh, ghi dọc theo cạnh khi đủ chỗ
+    if (n > 40) return; g.font = `500 ${12.5 * k.m}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const canh = q.map((_, i) => [i, (i + 1) % n]).slice(0, dv.kin || n > 2 ? n : n - 1).map(([a, b]) => [q[a], q[b], mCach(dv.ds[a], dv.ds[b])]); if (c) canh.push([q[n - 1], c, mCach(dv.ds[n - 1], dv.chuot)]);
+    for (const [a, b, m] of canh) { const s = chuM(m), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < g.measureText(s).width + 34 * k.m) continue; let r = Math.atan2(b[1] - a[1], b[0] - a[0]); if (r > PI / 2 || r <= -PI / 2) r += PI; g.save(); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); g.rotate(r); g.strokeStyle = 'rgba(12,26,18,.8)'; g.lineWidth = 3.4 * k.m; g.strokeText(s, 0, -17 * k.m); g.fillStyle = '#fff'; g.fillText(s, 0, -17 * k.m); g.restore(); }
+  }
   // khu đất: vong là các vòng [kinh độ, vĩ độ]; toi là độ sương phủ phần ngoài khu
-  let khu = null; const lopKhu = new Khung((g, k) => {
-    if (!khu) return; g.lineJoin = 'round'; if (khu.toi) { g.fillStyle = `rgba(${SUONG},${khu.toi})`; g.fill(duongV(k, khu.ds.filter(d => !d.mo).flatMap(d => d.vong), true), 'evenodd'); }
+  // dang ve: { ds: các góc, kin: đã khép vòng, chuot: vị trí con trỏ, sai: ranh cắt chéo }
+  let khu = null, dv = null; const lopKhu = new Khung((g, k) => {
+    g.lineJoin = g.lineCap = 'round'; if (dv) return veDang(g, k); if (!khu) return; if (khu.toi) { g.fillStyle = `rgba(${SUONG},${khu.toi})`; g.fill(duongV(k, khu.ds.filter(d => !d.mo).flatMap(d => d.vong), true), 'evenodd'); }
     for (const d of khu.ds) { const P = duongV(k, d.vong); for (const [m, w] of [['#0C1A12', d.mo ? 3 : 6], [d.mau, d.mo ? 1.5 : 3]]) { g.globalAlpha = d.mo ? .6 : 1; g.strokeStyle = m; g.lineWidth = w * k.m; g.stroke(P); } } g.globalAlpha = 1;
-  }, { pane: 'khu' }).addTo(bd), datKhu = k => { khu = k; lopKhu.lai(); };
+  }, { pane: 'khu' }).addTo(bd), datKhu = k => { khu = k; lopKhu.lai(); }, datVe = v => { dv = v; lopKhu.lai(); };
   // nhãn: đặt một phần tử vào một toạ độ, lệch theo tỷ lệ bề rộng, bề cao của nó
   const nhan = (e, lo, la, nx = -.5, ny = -.5) => { e.style.transform = `translate(${nx * 100}%,${ny * 100}%)`; L.DomEvent.disableClickPropagation(e); return L.marker([la, lo], { pane: 'nhan', interactive: false, keyboard: false, icon: L.divIcon({ className: 'cho-ten', html: e, iconSize: [0, 0] }) }); };
 
@@ -163,6 +185,6 @@ export function taoBanDo(el, V, X, F, XA, { goc = 'data/', ma = '', khiDoi = () 
   const vung = L.latLngBounds(V.vung[0].map(([x, y]) => [y, x]));
   // đổi năm: ảnh nền chuyển dần khi sang ảnh khác
   const datNam = y => { const a = nenCua(T.nam), b = nenCua(y), khac = a.t !== b.t || a.f !== b.f; T.nam = y; if (khac) { if (b.f) lay(b.f); doiAnh = { cu: a, luc: performance.now() }; } nen.lai(); phu.lai(); };
-  const datCap = c => { T.cap = c; doiAnh = null; for (const l of [nen, phu, mo, ranh]) l.lai(); };
-  return { bd, L, T, nhan, dao, datKhu, datNam, datCap, lai() { nen.lai(); phu.lai(); }, vung, anhVuon, doc: lay, esri: y => coEsri(y) ? es.ds : null, nguonEsri: () => es?.nguon, tinh: n => L.latLngBounds(V.ranh[n][0].map(([x, y]) => [y, x])) };
+  const datCap = (c, tinh = '') => { T.cap = c; T.tinh = tinh; doiAnh = null; for (const l of [nen, phu, mo, duong, ranh]) l.lai(); };
+  return { bd, L, T, nhan, dao, datKhu, datVe, datNam, datCap, datNoi(n) { ND = n; duong.lai(); }, lai() { nen.lai(); phu.lai(); ranh.lai(); }, coDuong: () => coDuong() && bd.getZoom() >= MD[1], vung, doc: lay, esri: y => coEsri(y) ? es.ds : null, nguonEsri: () => es?.nguon, tinh: n => L.latLngBounds(V.ranh[n][0].map(([x, y]) => [y, x])) };
 }

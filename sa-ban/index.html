@@ -118,7 +118,7 @@ body{background:var(--suong);color:var(--muc);font:400 16px/1.5 Archivo,system-u
     Object.defineProperty(HTMLImageElement.prototype, 'src', {...goc, set(v) { if (P.ten[v]) dat(this, v); else { this._p = null; goc.set.call(this, v); } }});
     const quet = n => { if (n.nodeType !== 1) return; for (const i of [n, ...n.querySelectorAll('img[data-kho]')]) if (i.dataset?.kho) { dat(i, i.dataset.kho); i.removeAttribute('data-kho'); } };
     new MutationObserver(ds => ds.forEach(d => d.addedNodes.forEach(quet))).observe(document.body, {childList: true, subtree: true});
-    if (/(^|\.)farmblock\.vn$/.test(location.hostname)) window.MA_ESRI = await import('../kiem-tra-dat/esri.js').then(m => m.MA, () => '');
+    if (/(^|\.)farmblock\.vn$/.test(location.hostname)) window.MA_ESRI = await import('../dau-rung/esri.js').then(m => m.MA, () => '');
     const css = document.createElement('style'); css.textContent = P.css; document.head.append(css); $('#kieu-khoa').remove();
     for (const [a, v] of Object.entries(P.than)) document.body.setAttribute(a, v);
     document.body.innerHTML = P.html;

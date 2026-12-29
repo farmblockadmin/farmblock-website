@@ -1,0 +1,2 @@
+// Mã API ArcGIS Location Platform: chỉ đọc ảnh nền, khoá theo farmblock.vn, hết hạn 22/12/2027. build.py thay mã vào khi dựng bản cho farmblock.vn, bản khác để trống.
+export const MA = 'AAPTa-GII0H0JyFjPkfBcDqV-xA..-6f8CbwB0UWx6c0tQKJnNuWdV3l8CCZd1ixzmlkeJ_UYW3owRRXtGqTuzggu27Qa-cMViLDRurGrmtlUj741myzS9TUslun2KaGRgBOgOxcIDChEuy6Xx9xSNO8vVF0bw0-qH_CsyzAy9AOO2GuarKL5MntvBVKRV_jLHyAlcaRAw8U-FQidVDWlMedDnObCjKAl6mXSyQIhtXwiidcNdPg_t6MW_z5f_bWbeKWg3o_lunjbUsc.AT1_GcfpJybC';

@@ -12,11 +12,11 @@
 <meta property="og:title" content="Sa bàn đất mới, FarmBlock">
 <meta property="og:description" content="Bản đồ và hồ sơ các mảnh đất mới của FarmBlock. Cần mật khẩu để xem.">
 <meta property="og:url" content="https://farmblock.vn/sa-ban/">
-<meta property="og:image" content="https://farmblock.vn/sa-ban/og.jpg?v=20261225">
+<meta property="og:image" content="https://farmblock.vn/sa-ban/og.jpg?v=20261229">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://farmblock.vn/sa-ban/og.jpg?v=20261225">
+<meta name="twitter:image" content="https://farmblock.vn/sa-ban/og.jpg?v=20261229">
 <meta name="theme-color" content="#E4ECE3">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../img/favicon-48.png" type="image/png" sizes="48x48">
@@ -112,7 +112,7 @@ body{background:var(--suong);color:var(--muc);font:400 16px/1.5 Archivo,system-u
   const moTrang = async (k, u) => {
     const raw = await giai(k, u), P = JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     // Dữ liệu và ảnh giải mã ngay trong máy, trang đọc như file thường
-    const kho = new Map(), lay = p => { if (!kho.has(p)) kho.set(p, bin(P.ten[p]).then(u => giai(k, u)).then(b => URL.createObjectURL(new Blob([b], {type: {jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp'}[p.split('.').pop()]}))).catch(e => { kho.delete(p); throw e; })); return kho.get(p); };
+    const kho = new Map(), lay = p => { if (!kho.has(p)) kho.set(p, bin(P.ten[p]).then(u => giai(k, u)).then(b => URL.createObjectURL(new Blob([b], {type: {jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml'}[p.split('.').pop()]}))).catch(e => { kho.delete(p); throw e; })); return kho.get(p); };
     window.TAI = async p => structuredClone(P.json[p]);
     const goc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), dat = (i, p) => { i._p = p; lay(p).then(u => i._p === p && goc.set.call(i, u), () => i._p === p && i.dispatchEvent(new Event('error'))); };
     Object.defineProperty(HTMLImageElement.prototype, 'src', {...goc, set(v) { if (P.ten[v]) dat(this, v); else { this._p = null; goc.set.call(this, v); } }});

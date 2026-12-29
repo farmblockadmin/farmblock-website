@@ -55,7 +55,7 @@ function loi() {
   else if (y === 2020) { h = `${ten === '4 tỉnh' ? 'Bốn tỉnh' : ten} có ${so(tron(k.rung))} ha rừng vào cuối năm 2020`; p = 'Theo bản đồ GFC2020 của Ủy ban châu Âu. Ngày 31/12/2020 là mốc tham chiếu của EUDR.'; }
   else { const m = cong(k.matrung.slice(0, y - 2020)); h = `${so(tron(m))} ha rừng ở ${ten} mất tán cây ${y === 2021 ? 'trong năm 2021' : `từ 2021 đến ${y}`}`; p = `Bằng ${so(m / k.rung * 100, 1)}% diện tích rừng năm 2020, gồm cả rừng trồng đến kỳ khai thác.`; }
   $('#h1').textContent = dinh(h); $('#phu').textContent = dinh(p); $('#phu').hidden = !p; document.body.classList.toggle('dang', S.cap === 'dat' && !K?.xong); nut(); $('#nam').textContent = y;
-  const m = k.mat[y - 2001]; $('#namphu').textContent = S.cap === 'dat' && K?.xong && !ngoaiVung() ? m > .005 ? `Mất ${haS(m * 1e4)} tán cây` : 'Không mất tán cây' : y === 2020 ? 'Mốc của EUDR' : `Mất ${so(tron(m))} ha tán cây`;
+  const m = k.mat[y - 2001]; $('#namphu').textContent = dinh(S.cap === 'dat' && K?.xong && !ngoaiVung() ? m > .005 ? `Mất ${haS(m * 1e4)} tán cây` : 'Không mất tán cây' : y === 2020 ? 'Mốc của EUDR' : `Mất ${so(tron(m))} ha tán cây`);
 }
 const ngoaiVung = () => K.ngoai || K.ds[K.i ?? 0].r?.c === 'ngoai';
 // các nút dưới lời, chỉ dựng lại khi thật sự đổi

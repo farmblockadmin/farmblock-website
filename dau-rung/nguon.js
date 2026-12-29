@@ -22,7 +22,7 @@ const GP = esri => [
   ['Ảnh Sentinel-2', 'Contains modified Copernicus Sentinel data 2020-2021, 2025-2026', 'https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice'],
   ['ESA WorldCover S2 2020', 'CC BY 4.0. ESA WorldCover project, contains modified Copernicus Sentinel data (2020)', 'https://esa-worldcover.org'],
   ...(esri ? [['Esri World Imagery', 'Powered by Esri. Nguồn: Esri, Vantor, Earthstar Geographics, and the GIS User Community', 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9']] : []),
-  ['Ranh giới hành chính, đường, tên thôn làng', 'ODbL 1.0. © OpenStreetMap contributors, Overture Maps Foundation', 'https://docs.overturemaps.org/attribution/'],
+  ['Ranh hành chính, đường, tên thôn', 'ODbL 1.0. © OpenStreetMap contributors, Overture Maps Foundation', 'https://docs.overturemaps.org/attribution/'],
   ['Ranh tỉnh, huyện trước 1/7/2025', 'CC BY 3.0 IGO. geoBoundaries, OCHA', 'https://www.geoboundaries.org'],
   ['Leaflet 1.9.4', 'BSD 2-Clause', 'https://leafletjs.com']
 ];

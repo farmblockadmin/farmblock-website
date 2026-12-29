@@ -34,11 +34,11 @@ const noi = ({ esri }) => `
 
 <h3>1. Dữ liệu</h3>
 ${bang(['Nội dung', 'Bộ dữ liệu', 'Độ phân giải'], [
-  ['Hiện trạng rừng, 2020', `GFC2020 V4, Trung tâm Nghiên cứu chung (JRC)${d('gfc', 'gfcb')}`, '10 m'],
+  ['Hiện trạng rừng, 2020', `GFC2020 V4, JRC (Ủy ban châu Âu)${d('gfc', 'gfcb')}`, '10 m'],
   ['Rừng ẩm nhiệt đới, 1990-2025', `Tropical Moist Forest v1_2025, JRC${d('tmf')}`, '30 m'],
   ['Phân loại rừng và cây lâu năm, 2020', `ForTy, Google${d('forty')}`, '10 m'],
   ['Mất tán cây hằng năm, 2001-2025', `Global Forest Change v1.13, Đại học Maryland${d('han')}`, '30 m'],
-  ['Ảnh nền', `Sentinel-2 quanh thời điểm 12/2020 và đầu năm 2026${esri ? '; Esri World Imagery khi phóng gần' : ''}`, esri ? '10 m; dưới 1 m' : '10 m']
+  ['Ảnh nền', `Sentinel-2, cuối 2020 và đầu 2026${esri ? '; Esri World Imagery khi phóng gần' : ''}`, esri ? '10 m; dưới 1 m' : '10 m']
 ])}
 
 <h3>2. Phương pháp</h3>

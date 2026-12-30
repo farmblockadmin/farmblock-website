@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s), so = (n, d = 0) => Number(n).toLocaleS
 const tron = n => n >= 1e5 ? Math.round(n / 1e3) * 1e3 : n >= 1e3 ? Math.round(n / 100) * 100 : Math.round(n), kep = (v, a, b) => Math.min(b, Math.max(a, v)), cong = a => a.reduce((x, y) => x + y, 0);
 const giam = matchMedia('(prefers-reduced-motion:reduce)').matches, hep = () => innerWidth <= 900, cham = matchMedia('(pointer:coarse)').matches;
 const E = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k === 'text' ? e.textContent = a[k] : k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : e.setAttribute(k, a[k]); e.append(...c); return e; };
-const dinh = t => t.replace(/Gia Lai|Ia Ko|Đắk Lắk|Lâm Đồng|Quảng Ngãi|4 tỉnh|mất rừng|tán cây|toạ độ|khu đất|góc đất|bản đồ|(\d) (ha|m²|góc|xã|khu)(?![\p{L}])/gu, m => m.replace(' ', '\u00a0')); // những cụm không tách dòng
+const dinh = t => t.replace(/hỗ trợ|giai đoạn|Gia Lai|Ia Ko|Đắk Lắk|Lâm Đồng|Quảng Ngãi|4 tỉnh|mất rừng|tán cây|toạ độ|khu đất|góc đất|bản đồ|(\d) (ha|m²|góc|xã|khu)(?![\p{L}])/gu, m => m.replace(' ', '\u00a0')); // những cụm không tách dòng
 const MAU = { rung: '#2C6B3F', dat: '#DB8A2C', do: '#CF3A1E' }, MR = { cao: '#FF3B2F', vua: '#FFB020', thap: '#B5E383', ngoai: '#8FA595' };
 
 // ---------- dữ liệu và bản đồ ----------
@@ -21,7 +21,7 @@ const [V, F, XA] = await Promise.all([buoc(json('vung.json')), buoc(json('mau.js
 // ảnh Esri chỉ chạy khi trang nằm trên farmblock.vn, đúng nơi mã được cấp
 const maEsri = /(^|\.)farmblock\.vn$/.test(location.hostname) ? MA : '';
 const X = taoXet(V, f => anh(f).then(diemAnh), XA), B = taoBanDo($('#ban-do'), V, X, F, XA, { ma: maEsri, khiDoi: () => ghiNgay() }), { bd, L, T, dao } = B;
-const BON = 'Gia Lai, Đắk Lắk, Lâm Đồng và Quảng Ngãi', slug = t => boDau(t).replace(/ /g, '-');
+const coDat = (lo, la) => X.xa(lo, la) >= 0, BON = 'Gia Lai, Đắk Lắk, Lâm Đồng và Quảng Ngãi', CHUA = `Công cụ hiện dùng được ở ${BON}. Các tỉnh khác sẽ được bổ sung ở giai đoạn sau.`, slug = t => boDau(t).replace(/ /g, '-');
 let khoNoi = null; const layNoi = () => khoNoi ||= json('noi.json').then(n => { B.datNoi(n); return n; }, e => { khoNoi = null; throw e; });
 
 // ---------- trạng thái ----------
@@ -71,13 +71,13 @@ function nut() {
     const k = BT('Kiểm tra khu đất', kiemVe, 'chinh'), l = BT(v.chon >= 0 ? 'Xoá góc đang chọn' : 'Hoàn tác', VR.bo); k.disabled = !du; l.disabled = !VR.coLui(); hong(); if (v.ds.length) n.append(k, l, BT('Vẽ lại', VR.lai)); if (cham && !v.kin) n.append(BT('Thêm góc tại chỗ tôi đứng', themTaiCho)); n.append(BT('Thoát', () => doi('nha'), 'chu thoat'));
   } else if (c === 'tinh') n.append(BT('Xem cả 4 tỉnh', () => doi('vung')));
   else if (c === 'dat') {
-    if (K?.hoi) return n.append(...K.hoi.map(q => E('button', { class: 'noi', onclick: () => chonNoi(q) }, q.t, E('small', { text: 'Kinh tuyến trục ' + q.u.t.split(' ').pop() }))), BT('Không phải những nơi này', () => veLoi(Object.assign(new Error('Khu đất có thể nằm ngoài vùng dữ liệu. Hiện công cụ có dữ liệu của ' + BON + '.'), { dan: true })), 'chu'));
+    if (K?.hoi) return n.append(...K.hoi.map(q => E('button', { class: 'noi', onclick: () => chonNoi(q) }, q.t, E('small', { text: 'Kinh tuyến trục ' + q.u.t.split(' ').pop() }))), BT('Không phải những nơi này', () => veLoi(Object.assign(new Error('Khu đất có thể nằm ngoài vùng đang hỗ trợ. Hiện công cụ có dữ liệu của ' + BON + '.'), { dan: true })), 'chu'));
     if (!K?.xong) return; if (K.ds.length > 1 && K.i != null) n.append(BT(`Xem lại cả ${K.ds.length} khu`, () => chonKhu(null), 'chinh'));
     if (K.tu === 'mau') return n.append(BT('Kiểm tra đất của bạn', () => doi('nha'), 'chinh')); const s = suaDuoc(); if (s) n.append(BT(s.length ? 'Sửa ranh' : 'Vẽ ranh khu đất này', () => doi('ve', { ds: s, kin: !!s.length, ...(!s.length && { den: () => toiDiem(K0, 16.5) }) }))); const K0 = giua(K.ds[0]); n.append(BT('Kiểm tra đất khác', () => doi('nha')));
   }
 }
 // khu một vòng, không quá nhiều góc thì cho sửa tiếp trên bản đồ; chỉ có một điểm thì mời vẽ ranh
-const suaDuoc = () => { if (K.ds.length > 1) return null; const k = K.ds[0]; return k.diem ? [] : k.da.length === 1 && k.da[0].length === 1 && k.da[0][0].length < 200 ? k.da[0][0].slice(0, -1) : null; };
+const suaDuoc = () => { if (K.ds.length > 1 || K.ngoai) return null; const k = K.ds[0]; return k.diem ? [] : k.da.length === 1 && k.da[0].length === 1 && k.da[0][0].length < 200 ? k.da[0][0].slice(0, -1) : null; };
 
 // ---------- biểu đồ năm ----------
 const NS = 'http://www.w3.org/2000/svg', el = (t, a, x) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; $('#bd').append(e); return e; };
@@ -139,7 +139,7 @@ let luotTra = 0;
 async function tra(lo, la) {
   const [kx, ky] = metDo(la), dx = 110 / kx, dy = 110 / ky, luot = ++luotTra, hien = (c, t, p, ge) => { if (luot !== luotTra) return; const e = E('div', { class: 'kq ' + c }, E('b', { text: t }), E('p', { text: p }), E('small', { text: `${la.toFixed(5)}, ${lo.toFixed(5)}` })); if (ge) e.append(GE(lo, la)); L.popup({ maxWidth: 270, minWidth: 220, autoPanPaddingTopLeft: [16, 90], autoPanPaddingBottomRight: [16, 16], className: 'tra-diem' }).setLatLng([la, lo]).setContent(e).openOn(bd); };
   try { await X.tai([lo - dx, la - dy, lo + dx, la + dy]); } catch (e) { return hien('vua', 'Chưa tra được', e.message); }
-  const [y, t, h] = X.nen(lo, la), R = X.rung(lo, la) & 1 || t === 1 || t === 2; if (!h) return hien('ngoai', 'Ngoài vùng dữ liệu', `Hiện có dữ liệu của ${BON}.`);
+  const [y, t, h] = X.nen(lo, la), R = X.rung(lo, la) & 1 || t === 1 || t === 2; if (!h) return hien('ngoai', 'Ngoài vùng đang hỗ trợ', `Hiện có dữ liệu của ${BON}.`);
   const x = X.ten(X.xa(lo, la)), noi = x ? noiTen(x) : ''; R && y > 20 ? hien('cao', `Rừng năm 2020, mất tán cây năm ${2000 + y}`, noi, 1) : R ? hien('rung', 'Rừng năm 2020', noi, 1) : hien('thap', y ? `Không phải rừng năm 2020, mất tán cây năm ${2000 + y}` : 'Không phải rừng năm 2020', noi, 1);
 }
 
@@ -163,7 +163,7 @@ let coSan = ''; const doCo = () => { const r = $('#san'), c = r.clientWidth + 'x
 function giaoDien() { document.body.dataset.cap = S.cap; xepNut(); delete $('#nut').dataset.k; $('#tim').hidden = coTg(); GPS.hidden = S.cap === 've' && !cham; if (S.cap === 've') $('#tim .o').after(GPS); $('#o-tim').placeholder = S.cap === 've' && hep() ? 'Tìm xã, thôn, làng' : 'Tìm xã, thôn, làng hoặc toạ độ'; const c = S.cap === 'vung' || S.cap === 'tinh' ? 'vung' : 'nha'; for (const b of document.querySelectorAll('#cap button')) b.dataset.c === c ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); B.datCap(S.cap, S.tinh); ben(); $('#ben').scrollTop = 0; doCo(); scrollTo(0, 0); }
 // o: { tinh, ds, kin: bản vẽ mở lại, den: hàm đưa bản đồ tới chỗ cần xem, loi, im: không ghi vào lịch sử trình duyệt }
 function doi(c, o = {}) {
-  dung(); luotKt++; K = null; S.loi = o.loi || ''; T.xa = null; xaHet = false; if (T.so) soSanh(false); bd.closePopup(); buocKt(-1); veDiem(); if (c !== 've') TIM.xoa(); S.cap = c; S.tinh = c === 'tinh' ? o.tinh : '';
+  dung(); luotKt++; K = null; S.loi = o.loi || ''; baoVe = ''; saiTim(''); T.xa = null; xaHet = false; if (T.so) soSanh(false); bd.closePopup(); buocKt(-1); veDiem(); if (c !== 've') TIM.xoa(); S.cap = c; S.tinh = c === 'tinh' ? o.tinh : '';
   if (c === 've') { VR.batDau(o.ds, o.kin); layNoi().catch(() => { }); } else VR.tat(); veKhu(); giaoDien(); if (!o.im) ghiHash({ nha: '', ve: 've', vung: 'so-lieu', tinh: 'so-lieu/' + slug(S.tinh) }[c]);
   datNam(2025, 1); nhan(); o.den ? o.den() : toi(goc(), o.ms ?? 1.2);
 }
@@ -175,36 +175,37 @@ $('#mo-nguon').onclick = () => { const n = $('#nd-nguon'); if (!n.firstChild) n.
 for (const [n, d] of [['#dong', '#nguon'], ['#dong-dan', '#dan']]) { $(n).onclick = () => $(d).close(); $(d).onclick = e => { if (e.target === $(d)) $(d).close(); }; }
 
 // ---------- tìm nơi có đất, vị trí hiện tại ----------
-const saiTim = t => { $('#tim-loi').textContent = t; $('#tim-loi').hidden = !t; };
+const saiTim = t => { $('#tim-loi').textContent = dinh(t); $('#tim-loi').hidden = !t; };
 const toaDo = s => { // chữ là một điểm: vĩ độ, kinh độ; X, Y trên sổ; hoặc đường dẫn Google Maps
   if (/goo\.gl/i.test(s)) { saiTim('Đường dẫn rút gọn không chứa toạ độ. Trong Google Maps, nhấn giữ vào khu đất rồi sao chép dãy số hiện ra.'); return null; } if ((s.match(/\d/g) || []).length < 6) return null;
-  try { const d = docChu(s), h = doanHe(d.khu, d.he), k = h.khu[0]; if (!k.diem) return null; const [lo, la] = veWGS(k.diem, chonHe(h)), x = X.ten(X.xa(lo, la)); return { ten: `${so(la, 5)}; ${so(lo, 5)}`, phu: noiTen(x), p: [lo, la], moc: 1 }; } catch { return null; }
+  try { const d = docChu(s), h = doanHe(d.khu, d.he), k = h.khu[0]; if (!k.diem) return null; const [lo, la] = veWGS(k.diem, chonHe(h)), x = X.ten(X.xa(lo, la)); return { ten: `${so(la, 5)}; ${so(lo, 5)}`, phu: x ? noiTen(x) : 'Ngoài vùng đang hỗ trợ', p: [lo, la], moc: 1, ngoai: !x }; } catch { return null; }
 };
 const TIM = taoTim(document, { XA, kho: layNoi, toaDo, sai: saiTim, chon(m) {
+  if (m.ngoai) return saiTim('Toạ độ này nằm ngoài vùng đang hỗ trợ. ' + CHUA);
   const den = () => { if (m.tinh) return toi(B.tinh(m.tinh)); if (m.p) { if (m.moc) veDiem(...m.p); return toiDiem(m.p, m.moc ? 16.6 : m.diem ? 15.4 : 14.2); } const [a, b, c, d] = X.HX[m.xa].b; toi([[b, a], [d, c]]); };
   S.cap === 've' ? (veDiem(), den()) : doi('ve', { den }); T.xa = m.xa ?? null; B.lai();
 } });
 const viTri = () => new Promise((ok, hong) => { const e = t => hong(new Error(t)); if (!navigator.geolocation) return e('Trình duyệt này không hỗ trợ định vị.'); navigator.geolocation.getCurrentPosition(p => ok([p.coords.longitude, p.coords.latitude, p.coords.accuracy]), q => e(q.code === 1 ? 'Trình duyệt chưa được phép dùng vị trí. Hãy cho phép trong cài đặt rồi bấm lại.' : 'Chưa lấy được vị trí. Hãy ra chỗ thoáng rồi bấm lại.'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }); });
 const cho1 = async (b, f) => { const t = b.lastElementChild || b, cu = t.textContent; if (b.disabled) return; b.disabled = true; t.textContent = 'Đang định vị'; try { await f(); } finally { b.disabled = false; t.textContent = cu; } };
-GPS.onclick = () => cho1(GPS, async () => { saiTim(''); try { const [lo, la, r] = await viTri(); if (X.xa(lo, la) < 0) return saiTim('Vị trí hiện tại nằm ngoài 4 tỉnh có dữ liệu. Hãy tìm theo tên xã.'); if (S.cap !== 've') doi('ve', { den: () => toiDiem([lo, la], 16.6) }); else toiDiem([lo, la], 16.6); veDiem(lo, la, r); } catch (e) { saiTim(e.message); } });
+GPS.onclick = () => cho1(GPS, async () => { saiTim(''); try { const [lo, la, r] = await viTri(); if (!coDat(lo, la)) return saiTim('Vị trí hiện tại nằm ngoài vùng đang hỗ trợ. ' + CHUA); if (S.cap !== 've') doi('ve', { den: () => toiDiem([lo, la], 16.6) }); else toiDiem([lo, la], 16.6); veDiem(lo, la, r); } catch (e) { saiTim(e.message); } });
 
 // ---------- tự vẽ ranh ----------
 const kho = { doc() { try { return JSON.parse(localStorage.getItem('dau-rung-nhap')); } catch { return null; } }, ghi(v) { try { v ? localStorage.setItem('dau-rung-nhap', JSON.stringify(v)) : localStorage.removeItem('dau-rung-nhap'); } catch { } } };
-const nhap = () => { const q = kho.doc(); return q?.ds?.length > 1 && q.ds.every(p => p.length === 2 && p.every(Number.isFinite)) ? q : null; };
+const nhap = () => { const q = kho.doc(); return q?.ds?.length > 1 && q.ds.every(p => p.length === 2 && p.every(Number.isFinite)) && q.ds.some(p => coDat(...p)) ? q : null; };
 let baoVe = ''; const VR = taoVe({ bd, L, B, khiDoi: s => { kho.ghi(s.ds.length ? { ds: s.ds, kin: s.kin } : null); S.loi = baoVe = ''; loi(); } }), GAN = 14.5;
 function loiVe() {
   const s = VR.S, n = s.ds.length; if (s.sai) return ['Ranh đang cắt chéo', 'Kéo các chấm tròn về đúng góc đất, theo thứ tự đi vòng quanh khu đất.']; if (n > 2) return [haS(s.S), baoVe || (s.chon >= 0 ? `Đang chọn góc thứ ${s.chon + 1}.` : `${n} góc, chu vi ${so(s.cv)} m. ${s.kin ? 'Kéo chấm tròn để chỉnh góc.' : 'Bấm tiếp góc khác, hoặc kéo chấm tròn để chỉnh.'}`)];
-  if (n) return [`Bấm tiếp góc thứ ${n + 1}`, baoVe || (n > 1 ? `Cạnh vừa vẽ dài ${so(s.cv)} m.` : 'Đi lần lượt vòng quanh khu đất.')]; return bd.getZoom() < GAN ? ['Tìm tới khu đất của bạn', 'Tìm theo tên, hoặc bấm lên bản đồ để phóng gần.'] : ['Bấm vào góc đất đầu tiên', 'Đi lần lượt vòng quanh khu đất.'];
+  if (n) return [`Bấm tiếp góc thứ ${n + 1}`, baoVe || (n > 1 ? `Cạnh vừa vẽ dài ${so(s.cv)} m.` : 'Đi lần lượt vòng quanh khu đất.')]; return bd.getZoom() < GAN ? ['Tìm tới khu đất của bạn', baoVe || 'Tìm theo tên, hoặc bấm lên bản đồ để phóng gần.'] : ['Bấm vào góc đất đầu tiên', baoVe || 'Đi lần lượt vòng quanh khu đất.'];
 }
 const kiemVe = () => { const s = VR.S; if (!s || s.ds.length < 3 || s.sai) return; kiem({ khu: [{ ten: 'Khu đất của bạn', da: [[[...s.ds, s.ds[0]]]], diem: null }], he: HE.wgs, ghi: [] }, null, 've'); };
-const themTaiCho = e => cho1(e.currentTarget, async () => { try { const [lo, la, r] = await viTri(); if (S.cap !== 've') return; veDiem(lo, la, r); if (r > 30) { baoVe = `Định vị đang sai số khoảng ${so(r)} m. Hãy ra chỗ thoáng rồi bấm lại.`; return loi(); } VR.them([lo, la]); if (bd.getZoom() < 16) toiDiem([lo, la], 17); else bd.panInside([la, lo], { padding: [80, 160] }); baoVe = `Đã thêm góc, sai số khoảng ${so(Math.max(1, r))} m.`; loi(); } catch (q) { baoVe = q.message; loi(); } });
+const themTaiCho = e => cho1(e.currentTarget, async () => { try { const [lo, la, r] = await viTri(); if (S.cap !== 've') return; if (!coDat(lo, la)) { baoVe = 'Vị trí hiện tại nằm ngoài vùng đang hỗ trợ. ' + CHUA; return loi(); } veDiem(lo, la, r); if (r > 30) { baoVe = `Định vị đang sai số khoảng ${so(r)} m. Hãy ra chỗ thoáng rồi bấm lại.`; return loi(); } VR.them([lo, la]); if (bd.getZoom() < 16) toiDiem([lo, la], 17); else bd.panInside([la, lo], { padding: [80, 160] }); baoVe = `Đã thêm góc, sai số khoảng ${so(Math.max(1, r))} m.`; loi(); } catch (q) { baoVe = q.message; loi(); } });
 addEventListener('keydown', e => { if (S.cap !== 've' || e.target.closest('input,textarea,dialog')) return; if (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (VR.coLui()) VR.bo(); } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') kiemVe(); else if (e.key === 'Escape') VR.S.ds.length ? VR.S.chon >= 0 && VR.bam([0, 0]) : doi('nha'); });
 
 // ---------- kiểm tra khu đất ----------
 const haS = s => s >= 1e5 ? so(s / 1e4, 1) + ' ha' : s >= 1e4 ? so(s / 1e4, 2) + ' ha' : so(s) + ' m²', nghi = ms => new Promise(r => setTimeout(r, giam ? 0 : ms));
 const TINH_CU = { 108.5: ['Gia Lai', 'Đắk Lắk', 'Đắk Nông', 'Phú Yên', 'Bình Thuận'], 107.5: ['Kon Tum'], 107.75: ['Lâm Đồng', 'Đắk Nông'], 108.25: ['Gia Lai', 'Bình Định'], 108: ['Kon Tum', 'Quảng Ngãi'] }; // theo tỉnh trước 1/7/2025, vì sổ đỏ cũ dùng kinh tuyến trục của tỉnh cũ
 const giua = k => { if (k.diem) return k.diem; const r = k.da[0][0], n = r.length - 1; let x = 0, y = 0; for (let i = 0; i < n; i++) { x += r[i][0]; y += r[i][1]; } return [x / n, y / n]; };
-const roi = (khu, h) => X.ten(X.xa(...veWGS(giua(khu[0]), h))), noiTen = t => t ? `${t.h}, ${t.t}` : 'Ngoài vùng dữ liệu', noiCau = t => noiTen(t).replace(/^[XPĐ]/, c => c.toLowerCase()); // noiCau: khi tên nằm giữa câu
+const roi = (khu, h) => X.ten(X.xa(...veWGS(giua(khu[0]), h))), noiTen = t => t ? `${t.h}, ${t.t}` : 'Ngoài vùng đang hỗ trợ', noiCau = t => noiTen(t).replace(/^[XPĐ]/, c => c.toLowerCase()); // noiCau: khi tên nằm giữa câu
 // file không ghi hệ toạ độ: thử lần lượt, lấy hệ đưa khu đất về đúng tỉnh dùng kinh tuyến trục đó
 const chonHe = h => h.ung.find(u => u.cm && u.s === .9999 && TINH_CU[u.cm]?.includes(roi(h.khu, u)?.cu)) || h.ung.find(u => roi(h.khu, u)) || h.ung[0];
 const vongTron = ([lo, la], r = 50) => { const [kx, ky] = metDo(la); return Array.from({ length: 33 }, (_, i) => { const a = (i % 32) / 32 * 2 * Math.PI; return [lo + Math.cos(a) * r / kx, la + Math.sin(a) * r / ky]; }); };
@@ -259,16 +260,16 @@ function veKhu() {
   else if (K.ngoai || chon[0].r?.c === 'ngoai') { const [x, y] = giua(chon[0]); nhanK(y, x, chon[0].ten, MR.ngoai); }
 }
 // lời kết luận
-const CUA = n => n.length > 2 ? `${n[0]}-${n[n.length - 1]}` : n.join(' và '), PV = `Hiện công cụ có dữ liệu của ${BON}. Các tỉnh khác sẽ được bổ sung ở giai đoạn sau.`;
+const CUA = n => n.length > 2 ? `${n[0]}-${n[n.length - 1]}` : n.join(' và ');
 function loiDat() {
   if (K?.hoi) return ['Khu đất ở nơi nào?', 'Toạ độ X, Y chưa kèm kinh tuyến trục nên có thể rơi vào các nơi dưới đây.'];
   if (!K?.xong) return ['Đang kiểm tra khu đất', '']; const n = K.ds.length;
   if (n > 1 && K.i == null) {
-    const d = c => K.ds.filter(k => k.r.c === c).length, [a, b, t, g] = ['cao', 'vua', 'thap', 'ngoai'].map(d), con = [a && `${a} khu rủi ro cao`, b && `${b} khu cần xác minh`, t && `${t} khu rủi ro thấp`, g && `${g} khu ngoài vùng dữ liệu`].filter(Boolean).join(', ');
-    return [g === n ? `Cả ${n} khu nằm ngoài vùng dữ liệu` : a ? `${a === n ? 'Cả ' + n : a + ' trong ' + n} khu có rủi ro cao` : b ? `${b === n ? 'Cả ' + n : b + ' trong ' + n} khu cần xác minh` : `${t === n ? 'Cả ' + n + ' khu đều' : t + ' khu'} rủi ro thấp`, g === n ? PV : (con.includes(',') ? `Gồm ${con}. ` : '') + 'Chọn từng khu để xem chi tiết.'];
+    const d = c => K.ds.filter(k => k.r.c === c).length, [a, b, t, g] = ['cao', 'vua', 'thap', 'ngoai'].map(d), con = [a && `${a} khu rủi ro cao`, b && `${b} khu cần xác minh`, t && `${t} khu rủi ro thấp`, g && `${g} khu ngoài vùng đang hỗ trợ`].filter(Boolean).join(', ');
+    return [g === n ? `Cả ${n} khu nằm ngoài vùng đang hỗ trợ` : a ? `${a === n ? 'Cả ' + n : a + ' trong ' + n} khu có rủi ro cao` : b ? `${b === n ? 'Cả ' + n : b + ' trong ' + n} khu cần xác minh` : `${t === n ? 'Cả ' + n + ' khu đều' : t + ' khu'} rủi ro thấp`, g === n ? CHUA : (con.includes(',') ? `Gồm ${con}. ` : '') + 'Chọn từng khu để xem chi tiết.'];
   }
-  const k = K.ds[K.i ?? 0], r = k.r; if (r.c === 'ngoai') return [k.diem ? 'Điểm này nằm ngoài vùng dữ liệu' : 'Khu đất nằm ngoài vùng dữ liệu', PV];
-  const phan = r.trong < .98 ? ` ${so((1 - r.trong) * 100)}% diện tích nằm ngoài vùng dữ liệu, chưa được xét.` : '', sau = haS(r.sau * 1e4), rg = haS(r.rungHa * 1e4);
+  const k = K.ds[K.i ?? 0], r = k.r; if (r.c === 'ngoai') return [k.diem ? 'Điểm này nằm ngoài vùng đang hỗ trợ' : 'Khu đất nằm ngoài vùng đang hỗ trợ', CHUA];
+  const phan = r.trong < .98 ? ` ${so((1 - r.trong) * 100)}% diện tích nằm ngoài vùng đang hỗ trợ, chưa được xét.` : '', sau = haS(r.sau * 1e4), rg = haS(r.rungHa * 1e4);
   if (r.c === 'cao') return [`Rủi ro cao: ${sau} rừng mất tán cây sau 2020`, `Ghi nhận trong ${r.nam.length > 1 ? 'các năm' : 'năm'} ${CUA(r.nam)}. EUDR không chấp nhận nông sản trồng trên đất mất rừng sau ngày 31/12/2020. Cần xác minh tại thực địa trước khi kết luận.${phan}`];
   if (r.c === 'vua') return r.sau > 0 ? [`Cần xác minh: ${sau} rừng mất tán cây sau 2020`, `Diện tích này dưới ngưỡng rủi ro cao và có thể do sai số của ảnh vệ tinh. Nên kiểm tra tại thực địa.${phan}`]
     : r.rungHa >= NGUONG.haRung || r.rung >= NGUONG.tyLe * 100 ? [`Cần xác minh: ${rg} là rừng năm 2020`, `Chưa ghi nhận mất tán cây sau 2020. Nếu đúng là rừng thì cần giữ nguyên, vì EUDR không chấp nhận nông sản trồng trên đất chuyển đổi từ rừng sau mốc này.${phan}`] : ['Cần xác minh: các bộ dữ liệu chưa thống nhất', `ForTy ghi nhận ${so(r.forty)}% khu đất là rừng năm 2020, GFC2020 và TMF thì không. Nên đối chiếu với ảnh cũ hoặc giấy tờ đất.${phan}`];
@@ -279,7 +280,7 @@ function benDat(them) {
   const heChon = () => { if (K.ung.length < 2 || K.he.geo) return E('dd', { text: K.he.t }); const s = E('select', { 'aria-label': 'Hệ toạ độ', onchange: e => kiem(null, K.ung[+e.target.value]) }); K.ung.forEach((u, i) => { const o = E('option', { value: i, text: `${u.t.replace('VN-2000, kinh tuyến trục', 'VN-2000,')}, ${noiTen(roi(K.goc, u))}` }); o.selected = u.k === K.he.k; s.append(o); }); return E('dd', {}, s); };
   const ghi = () => { if (K.doan) them(luu('File không ghi hệ toạ độ. Nếu vị trí bị lệch, hãy chọn hệ khác ở trên.')); K.ghi.forEach(t => them(luu(t))); };
   if (nhieu && K.i == null) {
-    them(E('h2', { text: `${K.ds.length} khu đất, ${haS(cong(K.ds.map(z => z.S)))}` })); const u = E('div', { class: 'dskhu' }), hang = { cao: 0, vua: 1, thap: 2, ngoai: 3 }, chu = { cao: 'Rủi ro cao', vua: 'Cần xác minh', thap: 'Rủi ro thấp', ngoai: 'Ngoài vùng dữ liệu' };
+    them(E('h2', { text: `${K.ds.length} khu đất, ${haS(cong(K.ds.map(z => z.S)))}` })); const u = E('div', { class: 'dskhu' }), hang = { cao: 0, vua: 1, thap: 2, ngoai: 3 }, chu = { cao: 'Rủi ro cao', vua: 'Cần xác minh', thap: 'Rủi ro thấp', ngoai: 'Ngoài vùng đang hỗ trợ' };
     K.ds.map((z, i) => [z, i]).sort((a, b) => hang[a[0].r.c] - hang[b[0].r.c] || a[1] - b[1]).forEach(([z, i]) => { const c = E('i'); c.style.background = MR[z.r.c]; u.append(E('button', { onclick: () => chonKhu(i) }, c, E('span', { text: z.ten }), E('small', { text: `${chu[z.r.c]}, ${haS(z.S)}` }))); }); them(u);
     if (!K.he.geo) them(E('dl', { class: 'so' }, E('dt', { text: 'Hệ toạ độ' }), heChon())); ghi(); them(khoiLuu(K.ds.map(z => ({ ...z, noi: z.r.hu[0] ? noiTen(z.r.hu[0]) : '' })), 'cac-khu')); return;
   }
@@ -320,11 +321,13 @@ $('#mau').onclick = () => { T.mau = !T.mau; $('#mau').setAttribute('aria-pressed
 // ---------- kéo, phóng, bấm ----------
 const trong = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 bd.on('click', e => {
-  const l = [e.latlng.lng, e.latlng.lat], z = bd.getZoom(), gan = () => toiDiem(l, Math.min(16.5, Math.max(z + 2.4, z > 11 ? 15 : 12)), 1); if (K && (!K.xong || K.hoi)) return;
+  const l = [e.latlng.lng, e.latlng.lat], z = bd.getZoom(), gan = () => toiDiem(l, Math.min(16.5, Math.max(z + 2.4, z > 11 ? 15 : 12)), 1); if (K && (!K.xong || K.hoi) || !coDat(...l)) return; saiTim(''); // ngoài 4 tỉnh thì bấm không có tác dụng
   if (S.cap === 'nha') return doi('ve', { den: gan }); if (S.cap === 've') return z < GAN && !VR.S.ds.length ? gan() : VR.bam(l); // còn xa thì phóng gần trước, tới gần mới đặt góc
   if (S.cap === 'dat') { const i = K.ds.findIndex(k => k.da.some(d => trong(l, d[0]))); if (i >= 0 && i !== K.i && K.ds.length > 1) return chonKhu(i); }
   if (S.cap === 'vung') { const n = Object.keys(V.ranh).find(n => V.ranh[n].some(q => trong(l, q))); if (n && z < Math.min(9, mucVua(B.tinh(n)) - .3)) return doi('tinh', { tinh: n }); } tra(...l);
 });
+{ const d = bd.doubleClickZoom, f = d._onDoubleClick; d.disable(); d._onDoubleClick = function (e) { if (coDat(e.latlng.lng, e.latlng.lat)) f.call(this, e); }; d.enable(); }
+if (!cham) bd.on('mousemove', e => $('#ban-do').classList.toggle('ngoai', !coDat(e.latlng.lng, e.latlng.lat)));
 $('#zin').onclick = () => bd.zoomIn(1); $('#zout').onclick = () => bd.zoomOut(1); $('#zhome').onclick = () => { T.xa = null; if (S.cap === 'tinh') ben(); nhan(); toi(K?.hoi ? bien(K.hoi.map(q => q.p)).pad(.7) : goc(), .9); };
 L.control.scale({ imperial: false, position: 'bottomright', maxWidth: 90 }).addTo(bd);
 

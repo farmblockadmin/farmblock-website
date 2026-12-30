@@ -64,7 +64,7 @@ h1{font-size:clamp(32px,3.05vw,52px);line-height:1.08;text-wrap:balance}
 [data-cap=ve] #tim{order:-1;margin:0 0 20px}[data-cap=ve] #tim .o{height:48px;border-color:#AFC0B1;border-radius:11px;padding-left:13px}[data-cap=ve] #kq-tim{top:54px}[data-cap=ve] #o-tim{font-size:16px;padding:0 10px}
 [data-cap=ve] h1{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}[data-cap=ve] #phu{font-size:16px;margin-top:8px;min-height:48px}
 [data-cap=ve] #nut{margin-top:16px;gap:8px}[data-cap=ve] #nut .chinh{flex:1 0 100%}[data-cap=ve] #nut .vien{flex:1 1 auto;height:46px;padding:0 14px;font-size:15px}[data-cap=ve] .thoat{min-height:36px;margin-left:6px}[data-cap=ve] .thoat:first-child{margin-left:0}[data-cap=ve] #loi:has(.thoat:first-child) #phu{min-height:0}
-[data-cap=ve] #ban-do{cursor:crosshair}
+[data-cap=ve] #ban-do{cursor:crosshair}[data-cap=ve] #ban-do.ngoai{cursor:grab}
 .goc{display:grid;place-items:center;cursor:grab}.goc:active{cursor:grabbing}.goc::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--muc);box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 1px 5px rgba(6,18,11,.5)}
 .goc:hover::before,.goc.mo-dau::before{width:20px;height:20px}.goc.mo-dau::before{background:var(--ma)}.goc.chon::before{width:22px;height:22px;background:#FFB020}
 .giua::before{width:11px;height:11px;border-width:2px;background:rgba(255,255,255,.75);border-color:rgba(16,40,26,.85);box-shadow:none}.giua:hover::before{width:15px;height:15px;background:#fff}

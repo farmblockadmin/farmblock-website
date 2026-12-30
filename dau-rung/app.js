@@ -60,12 +60,13 @@ function loi() {
 const ngoaiVung = () => K.ngoai || K.ds[K.i ?? 0].r?.c === 'ngoai';
 // các nút dưới lời, chỉ dựng lại khi thật sự đổi
 const GPS = $('#gps'), BT = (t, f, cl = 'vien') => E('button', { class: cl, type: 'button', text: t, onclick: f });
+const nutMau = () => { const b = BT('', vuonMau, 'mau-thu'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 8.5 8-4 7 5.5-3 9-9.5.5z"/><path d="m9.2 12.4 2.3 2.3 4.2-4.4"/></svg><span>Xem thử với vườn mẫu</span>'; return b; };
 function nut() {
   const n = $('#nut'), c = S.cap, v = VR.S, du = v && v.ds.length > 2 && !v.sai, key = [c, S.tinh, S.loi, K?.xong, K?.i, K?.ds?.length, K?.ngoai, K?.hoi?.length, v && [du, VR.coLui(), v.chon >= 0, v.ds.length > 0], c === 'nha' && !!nhap()].join(); if (n.dataset.k === key) return; n.dataset.k = key; n.replaceChildren();
   const hong = () => S.loi && n.append(E('p', { class: 'hong', role: 'alert', text: S.loi }));
   if (c === 'nha') {
     const q = nhap(); n.append(BT('Vẽ ranh đất', () => doi('ve'), 'chinh'), GPS); hong();
-    n.append(E('div', { class: 'phu-nut' }, ...(q ? [BT('Tiếp tục bản vẽ dở', () => doi('ve', q), 'chu')] : []), BT('Nhập toạ độ trên sổ', moDan, 'chu'), BT('Tải file ranh', () => $('#tep').click(), 'chu'), BT('Xem thử với vườn mẫu', vuonMau, 'chu')));
+    n.append(E('div', { class: 'phu-nut' }, ...(q ? [BT('Tiếp tục bản vẽ dở', () => doi('ve', q), 'chu')] : []), BT('Nhập toạ độ trên sổ', moDan, 'chu'), BT('Tải file ranh', () => $('#tep').click(), 'chu'), nutMau()));
   } else if (c === 've') {
     const k = BT('Kiểm tra khu đất', kiemVe, 'chinh'), l = BT(v.chon >= 0 ? 'Xoá góc đang chọn' : 'Hoàn tác', VR.bo); k.disabled = !du; l.disabled = !VR.coLui(); hong(); if (v.ds.length) n.append(k, l, BT('Vẽ lại', VR.lai)); if (cham && !v.kin) n.append(BT('Thêm góc tại chỗ tôi đứng', themTaiCho)); n.append(BT('Thoát', () => doi('nha'), 'chu thoat'));
   } else if (c === 'tinh') n.append(BT('Xem cả 4 tỉnh', () => doi('vung')));

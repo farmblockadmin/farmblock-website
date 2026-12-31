@@ -101,153 +101,88 @@ hero.addEventListener('pointermove', e => {
 hero.addEventListener('pointerdown', e => { if (!it) { const [x, y] = viTri(e); danSong(x, y, 1.25); } });
 
 /* ---------- Nút tên chuyên gia ---------- */
-const hop = $('#hop');
 $$('[data-thay]').forEach(b => {
   const dap = () => { if (it || !hero.contains(b)) return; const r = b.getBoundingClientRect(), m = media.getBoundingClientRect(); danSong((r.left + r.width / 2 - m.left) / m.width, (r.top - m.top) / m.height, 1.5); };
   b.addEventListener('pointerenter', dap); b.addEventListener('focus', dap);
-  b.addEventListener('click', () => { hop.showModal(); });
 });
-$('#dong').addEventListener('click', () => hop.close());
-hop.addEventListener('click', e => { if (e.target === hop) hop.close(); });
-
-const coCanvas = (c, x, net = 1.5) => { const d = Math.min(devicePixelRatio || 1, net), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } x.setTransform(d, 0, 0, d, 0, 0); return [w, h]; };
-
 /* ---------- Hai vòng sóng lan từ hai cái tên, chỗ giao nhau hiện ra mảnh đất thật ---------- */
-const gap = $('#gap'), sc = $('#giao'), toi = $('#toi'), neo = ['#neo1', '#neox', '#neo2'].map(x => $(x)), phu = $$('.phu'), chot = $('#chot');
-let veSong = () => {}, gMem = it ? 1 : 0, gDich = 0;
-const FG = `precision highp float;uniform sampler2D T;uniform vec2 V,I,A,B;uniform float ra,rb,t,ket;
+const gap = $('#chuyen-gia'), sc = $('#giao');
+let veSong = null;
+const FG = `precision highp float;uniform sampler2D T;uniform vec2 V,I,A,B;uniform float ra,rb,t,ket,lai;
   float s1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
    #define h(q) fract(sin(dot(q,vec2(41.3,289.1)))*4375.5)
    return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-  vec2 song(vec2 p,vec2 c,float r){float d=distance(p,c),e=d-r;float w=sin(e*.075)*exp(-abs(e)*.011)*step(1.,r)*smoothstep(40.,0.,e);return normalize(p-c+.001)*w*9.;}
+  vec2 song(vec2 p,vec2 c,float r){float d=distance(p,c),e=d-r;float w=sin(e*.075)*exp(-abs(e)*.011)*(1.+lai*.6)*step(1.,r)*smoothstep(40.,0.,e);return normalize(p-c+.001)*w*9.;}
   void main(){vec2 p=vec2(gl_FragCoord.x,V.y-gl_FragCoord.y);float u=V.x/1440.;u=max(u,.62*V.y/900.);vec2 q=p/u,a=A/u,b=B/u;float Ra=ra/u,Rb=rb/u;
    vec2 dd=(song(q,a,Ra)+song(q,b,Rb))*(1.-ket*.85);float vo=(s1(q*.012+t*.12)-.5)*16.*(1.-ket);
    float da=distance(q,a)-Ra+vo,db=distance(q,b)-Rb-vo;float ma=smoothstep(1.5,-1.5,da),mb=smoothstep(1.5,-1.5,db);
-   vec2 pp=p+dd*u;float r=max(V.x/I.x,V.y/I.y)*(1.06-.06*ket);vec2 uv=((pp-V*.5)/r+I*vec2(.5,.5))/I;vec3 m=texture2D(T,clamp(uv,.001,.999)).rgb;float l=dot(m,vec3(.3,.59,.11));
+   vec2 pp=p+dd*u;float r=max(V.x/I.x,V.y/I.y)*(1.06-.06*max(ket,lai));vec2 uv=((pp-V*.5)/r+I*vec2(.5,.5))/I;vec3 m=texture2D(T,clamp(uv,.001,.999)).rgb;float l=dot(m,vec3(.3,.59,.11));
    vec3 nen=mix(vec3(.030,.082,.044),vec3(.11,.22,.13),l*.95);
    vec2 gr=abs(fract(q/34.)-.5)*34.;float cham=smoothstep(4.6*(.35+l*1.5),3.4*(.35+l*1.5),length(gr));vec3 fb=mix(vec3(.05,.16,.08),vec3(.36,.62,.30),l*1.05);fb=mix(fb,vec3(.80,.97,.58),cham*.8);
    vec2 e1=mat2(.8,.6,-.6,.8)*q;float cao=s1(q*.0046+3.)+.6*s1(e1*.0061+9.)+.22*s1(q.yx*.013);float k=abs(fract(cao*9.)-.5);float dm=smoothstep(.07,.03,k);vec3 cg=mix(vec3(.19,.085,.035),vec3(.80,.47,.24),l*1.15);cg=mix(cg,vec3(1.,.90,.66),dm*.62);
    vec3 that=pow(m,vec3(.95));
+   nen=mix(nen,that,lai);fb=mix(fb,mix(that,fb,.42),lai);cg=mix(cg,mix(that,cg,.38),lai);   // từ lượt sóng thứ hai, đất đã hiện nên chỉ phủ nhẹ
    vec3 o=mix(nen,fb,ma);o=mix(o,cg,mb*(1.-ma));o=mix(o,that,ma*mb);
    float va=exp(-abs(da)*.5)+.35*exp(-abs(da)*.05),vb=exp(-abs(db)*.5)+.35*exp(-abs(db)*.05);
    for(int i=1;i<4;i++){float n=float(i);va+=.32/n*exp(-abs(da-26.*n*(1.+.1*n))*.55);vb+=.32/n*exp(-abs(db-26.*n*(1.+.1*n))*.55);}
    o+=(vec3(.71,.95,.45)*va*step(1.,Ra)+vec3(1.,.86,.50)*vb*step(1.,Rb))*.55*(1.-ket);gl_FragColor=vec4(o,1.);}`;
 const dungSong = () => {
   const anh = new Image(), gl = sc.getContext('webgl', {alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance'}), tep = doc ? 'm/toan-dt.webp' : 'm/toan.webp';
-  const phang = () => { gap.firstElementChild.style.background = `url(${tep}) center/cover`; sc.style.display = 'none'; };
+  const phang = () => { gap.style.background = `url(${tep}) center/cover`; sc.style.display = 'none'; };
   if (!gl) return phang();
   const sh = (k, x) => { const o = gl.createShader(k); gl.shaderSource(o, x); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FG)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return phang(); }
   gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = {}; for (const n of ['V', 'I', 'A', 'B', 'ra', 'rb', 't', 'ket']) u[n] = gl.getUniformLocation(pr, n);
+  const u = {}; for (const n of ['V', 'I', 'A', 'B', 'ra', 'rb', 't', 'ket', 'lai']) u[n] = gl.getUniformLocation(pr, n);
   let net = nho ? 1.6 : 1.4, cu = 0, dem = 0, cham = 0, khoa = '';
   anh.onload = () => {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, anh);
     for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
-    veSong = (t, W, H, A, B, ra, rb, ket) => {
+    veSong = (t, W, H, A, B, ra, rb, ket, lai) => {
       const dt = t - cu; cu = t; if (dt < .2 && dt > 0) { cham += dt; if (++dem === 40) { if (cham / dem > .021 && net > .7) net *= .8; cham = dem = 0; } }      // máy yếu thì hạ độ nét
       const k = ket >= 1 ? [W, H, net].join() : ''; if (k && k === khoa) return; khoa = k;                                                                       // đất đã hiện trọn thì thôi vẽ lại
       const d = Math.min(devicePixelRatio || 1, net), w = Math.round(W * d), h = Math.round(H * d); if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
       gl.viewport(0, 0, w, h); gl.uniform2f(u.V, w, h); gl.uniform2f(u.I, anh.naturalWidth, anh.naturalHeight); gl.uniform2f(u.A, A[0] * d, A[1] * d); gl.uniform2f(u.B, B[0] * d, B[1] * d);
-      gl.uniform1f(u.ra, ra * d); gl.uniform1f(u.rb, rb * d); gl.uniform1f(u.t, t); gl.uniform1f(u.ket, ket); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(u.ra, ra * d); gl.uniform1f(u.rb, rb * d); gl.uniform1f(u.t, t); gl.uniform1f(u.ket, ket); gl.uniform1f(u.lai, lai); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   };
-  sc.addEventListener('webglcontextlost', () => { veSong = () => {}; phang(); });
+  sc.addEventListener('webglcontextlost', () => { veSong = null; phang(); });
   anh.src = tep;
 };
-let pg = 0, pm = 0, thayGap = false, neoW = [0, 0], tCu = 0;
+let thayGap = false, tGap = -1, luot = 0, W = 0, H = 0, A = [0, 0], B = [0, 0];
+const doGap = () => {        // tâm sóng: logo FarmBlock và ngực chuyên gia
+  W = gap.clientWidth; H = gap.clientHeight; const g = gap.getBoundingClientRect(), tam = (e, k) => { const r = e.getBoundingClientRect(); return [r.left - g.left + r.width / 2, r.top - g.top + r.height * k]; };
+  A = tam($('#nguon1'), .5); B = tam($('#nguon2 img'), .3); };
+doGap(); addEventListener('resize', doGap); document.fonts && document.fonts.ready.then(doGap);
+const LAN = 6.2, NGHI = 4.4;  // sóng lan hết màn, rồi nghỉ, rồi lan lượt mới
 function veGap(t) {
-  const dt = Math.min(.1, t - tCu); tCu = t; const e_ = 1 - Math.exp(-dt * 11);
-  pm = it || Math.abs(pg - pm) < .0004 ? pg : pm + (pg - pm) * e_; gMem += (gDich - gMem) * (it ? 1 : 1 - Math.exp(-dt * 5));
-  const W = gap.clientWidth, H = gap.firstElementChild.clientHeight, x = pm, g_ = nho ? 32 : 62, tong = neoW[0] + neoW[1] + g_, s = Math.min(1, (W - 24) / tong), yk = H * (H < 520 ? .36 : .42);
-  const A = doc ? [W / 2, H * .3] : [W * .25, H * .5], B = doc ? [W / 2, H * .71] : [W * .75, H * .5], gan = tron(.46, .74, x), tr = (a, b) => a + (b - a) * gan;
-  const dat_ = (e, x, y, k) => { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${k.toFixed(3)})`; };
-  const s1 = nho ? 1 + (s - 1) * gan : 1.12 - .12 * gan, x1 = W / 2 + (-tong / 2 + neoW[0] / 2) * s, x2 = W / 2 + (tong / 2 - neoW[1] / 2) * s, kx = tron(.68, .78, x);
-  dat_(neo[0], tr(A[0], x1), tr(A[1], yk), s1); dat_(neo[2], tr(B[0], x2), tr(B[1], yk), s1); dat_(neo[1], W / 2 + (-tong / 2 + neoW[0] + g_ / 2) * s, yk, .3 + .85 * kx); neo[1].style.opacity = kx;
-  const mo = 1 - tron(.5, .6, x); phu.forEach(e => { e.style.opacity = mo; });
-  const kc = tron(.8, .92, x); toi.style.opacity = chot.style.opacity = kc; chot.style.transform = `translate(-50%,${((1 - kc) * 30).toFixed(1)}px)`;
-  // bán kính: nở theo lúc cảnh hiện ra, chạm nhau quanh 1/3 đoạn cuộn, rồi phủ kín màn
-  const lon = Math.pow(tron(.32, .82, x), 1.5), dau = doc ? Math.min(W * .31, H * .17) : Math.min(H * .3, W * .2), cham_ = (doc ? H * .41 : W * .5) * .6, r = (dau + (cham_ - dau) * tron(0, .34, x)) * gMem, R = r + (Math.hypot(W, H) * 1.02 - r) * lon, th = it ? 0 : (1 - lon) * 5 * gMem;
-  veSong(it ? 3 : t, W, H, A, B, R + Math.sin(t * 1.2) * th, R + Math.sin(t * .9 + 2) * th, tron(.68, .84, x));
+  if (!veSong || !thayGap) return;
+  if (it) return veSong(3, W, H, A, B, 9999, 9999, 1, 1);
+  if (tGap < 0) { tGap = t; luot = 0; doGap(); }
+  if (t - tGap > LAN + NGHI) { tGap = t; luot++; doGap(); }
+  const x = kep((t - tGap) / LAN), R = Math.hypot(W, H) * 1.05 * (.34 * tron(0, .5, x) + .66 * Math.pow(tron(.3, 1, x), 1.4));
+  veSong(t, W, H, A, B, R, R, tron(.72, 1, x), luot ? 1 : 0);
 }
-const doNeo = () => { neoW = [neo[0].firstElementChild.offsetWidth, neo[2].firstElementChild.offsetWidth]; };
-doNeo(); addEventListener('resize', doNeo); document.fonts && document.fonts.ready.then(doNeo);
-
-/* ---------- Lời dẫn: sáng dần theo cuộn, ảnh nằm trong câu ---------- */
-const loi = $('#loi');
-loi.innerHTML = loi.textContent.split(/\s+/).map(w => { const m = w.match(/^\[(.+)\]$/); return m ? `<span class="a" role="presentation" style="background-image:url(m/${m[1]}-nho.webp)${m[1] === 'real-flower' ? ';background-size:320%;background-position:42% 44%' : ''}"></span>` : `<span class="t">${w.replace(/_/g, nho && !/cần|Phạm/.test(w) ? ' ' : "\u00a0")}</span>`; }).join(' ');
-const tu = [...loi.children], tuCu = [];
-
-/* ---------- Các luống đất dao động như sóng âm ---------- */
-const song = $('#song'), lc = $('#luong'), lx = lc.getContext('2d'), pha = $$('.pha'), vach = $$('.thanh b');
-const HANG = nho ? 30 : 46, DIEM = nho ? 130 : 190, THO = doc ? .46 : 1, KHAT = doc ? .5 : .85;
-let tro = [.5, 0], troMem = [.5, 0];
-lc.parentElement.addEventListener('pointermove', e => { tro = [e.clientX / innerWidth, 1]; });
-lc.parentElement.addEventListener('pointerleave', () => { tro[1] = 0; });
-const nhieu = (x, s) => Math.sin(x * 1.7 + s) * .5 + Math.sin(x * 3.1 - s * 1.3) * .3 + Math.sin(x * 6.7 + s * 2.1) * .2;
-function dang(x, z, t, p) {             // độ cao: khát (gấp, vụn), chua (nghẹn), khoẻ (dài, sâu)
-  const e = Math.exp(-Math.pow((x - .5) * 3.1, 2)), k1 = tron(.28, .4, p), k2 = tron(.6, .72, p);
-  const a = k1 === 1 || k2 === 1 ? 0 : Math.abs(nhieu(x * 34 * THO + z * 5, t * 2.6 + z * 11)) * (.35 + .65 * Math.abs(Math.sin(x * 90 * THO + z * 40 * THO + t * 3))) * KHAT;
-  const b = !k1 || k2 === 1 ? 0 : Math.max(0, nhieu(x * 15 + z * 3, t * .7 + z * 5)) * .42 * (.4 + .6 * Math.sin(z * 9 + t * .5) ** 2);
-  const c = !k2 ? 0 : (Math.sin(x * 15 - t * 1.15 + z * 7) * .5 + .5) * 1.5 + nhieu(x * 6, t * .5 + z * 3) * .22;
-  const h = (a * (1 - k1) + b * k1) * (1 - k2) + c * k2;
-  return h * e + (troMem[1] < .003 ? 0 : troMem[1] * Math.exp(-Math.pow((x - troMem[0]) * 9, 2)) * (.45 + .55 * Math.sin(t * 5 + z * 14)) * .8);
-}
-function veLuong(cx, W, H, t, p, hang, diem, dinh, day, bien, be = .62) {
-  cx.fillStyle = '#0C1F10'; cx.fillRect(0, 0, W, H);
-  const k2 = tron(.6, .72, p), k1 = tron(.28, .4, p);
-  const gr = cx.createLinearGradient(0, 0, W, 0);
-  const mau = k2 > .5 ? ['126,216,57', '245,228,161', '81,173,202'] : k1 > .5 ? ['97,153,108', '181,227,131', '97,153,108'] : ['190,120,70', '245,228,161', '190,120,70'];
-  gr.addColorStop(0, `rgba(${mau[0]},.0)`); gr.addColorStop(.22, `rgba(${mau[0]},.75)`); gr.addColorStop(.5, `rgba(${mau[1]},1)`); gr.addColorStop(.78, `rgba(${mau[2]},.75)`); gr.addColorStop(1, `rgba(${mau[2]},0)`);
-  for (let j = 0; j < hang; j++) {
-    const z = j / (hang - 1), zz = z * z * .75 + z * .25, y0 = dinh + (day - dinh) * zz, rong = W * (be + 1.1 * zz), cao = bien * (.3 + zz * .95);
-    const duong = new Path2D();
-    for (let i = 0; i <= diem; i++) { const x = i / diem, X = W / 2 + (x - .5) * rong, Y = y0 - dang(x, z, t, p) * cao; i ? duong.lineTo(X, Y) : duong.moveTo(X, Y); }
-    const nen = new Path2D(duong); nen.lineTo(W / 2 + rong / 2, y0 + 60 + cao); nen.lineTo(W / 2 - rong / 2, y0 + 60 + cao); nen.closePath();
-    cx.globalAlpha = 1; cx.fillStyle = 'rgba(12,31,16,.94)'; cx.fill(nen);
-    cx.strokeStyle = gr; cx.lineWidth = .8 + zz * 1.5; cx.globalAlpha = .28 + .72 * zz; cx.stroke(duong); cx.globalAlpha = 1;
-  }
-}
-let thaySong = false, p = 0;
-
-/* ---------- Ba chương ---------- */
-const ch = $$('.ch'), moCh = b => ch.forEach(x => { x.classList.toggle('mo', x === b); x.setAttribute('aria-expanded', x === b); });
-if (nho) ch.forEach(b => { b.classList.add('mo'); b.tabIndex = -1; b.removeAttribute('aria-expanded'); b.setAttribute('role', 'group'); });
-else ch.forEach(b => { b.addEventListener('click', () => moCh(b)); b.addEventListener('focus', () => moCh(b)); b.addEventListener('pointerenter', () => moCh(b)); });
 
 /* ---------- Cuộn và vòng vẽ ---------- */
-// hoạ tiết ô vuông của FarmBlock sau lưng chuyên gia, thỉnh thoảng lật một ô
-const MAU_O = ['bars', 'ring', 'hour', 'ring', 'lines', 'hour', 'ring', 'star', 'ring', 'bars', 'hour', 'lines'];
-$$('.ht').forEach((h, r) => { h.innerHTML = Array.from({length: 12 * 9}, (_, i) => `<svg><use href="#m-${MAU_O[(i % 12 * 5 + (i / 12 | 0) * 7 + (i / 12 | 0) % 3 + r) % 12]}"/></svg>`).join('');
-  if (!it) { let thay = false; new IntersectionObserver(([e]) => { thay = e.isIntersecting; }).observe(h); setInterval(() => { if (thay && !document.hidden) h.children[(Math.random() * 6 | 0) * 12 + (Math.random() * 7 | 0)].classList.toggle('lat'); }, 1100); } });
-
 const nav = $('#nav');
-let vt = {}, canCuon = true, pCu = -1, kCu = -1;
-const doVt = () => { const tr = e => e.getBoundingClientRect().top + scrollY; vt = {H: innerHeight, hero: hero.offsetHeight, loi: tr(loi), loiH: loi.offsetHeight, gap: tr(gap), gapH: gap.offsetHeight - gap.firstElementChild.offsetHeight, song: tr(song), songH: song.offsetHeight - song.firstElementChild.offsetHeight || 1}; canCuon = true; };
+let vt = {}, canCuon = true, pCu = -1;
+const doVt = () => { vt = {H: innerHeight, hero: hero.offsetHeight}; canCuon = true; };
 function cuon() {            // chạy một lần mỗi khung hình, không đo lại bố cục
-  canCuon = false; const y = scrollY, H = vt.H, h = kep(y / vt.hero);
+  canCuon = false; const y = scrollY, h = kep(y / vt.hero);
   if (h !== pCu) { media.style.transform = `scale(${(1 - h * .1).toFixed(4)})`; if (!nho) media.style.borderRadius = (h * 44).toFixed(1) + 'px'; pCu = h; }
-  nav.classList.toggle('solid', y > H * .8);
-  const q = (H * .86 - vt.loi + y) / (vt.loiH + H * .34);
-  tu.forEach((w, i) => { const o = it ? 1 : kep(q * tu.length - i).toFixed(2); if (o !== tuCu[i]) { w.style.setProperty('--o', o); tuCu[i] = o; } });
-  pg = kep((y - vt.gap) / vt.gapH); gDich = it ? 1 : tron(.35, 1, (y - vt.gap + H) / H); const p1 = kep((y - vt.song) / vt.songH);
-  if (p1 !== p || kCu < 0) { p = p1; const k = p < .34 ? 0 : p < .66 ? 1 : 2; if (k !== kCu) { pha.forEach((x, i) => x.classList.toggle('on', i === k)); kCu = k; } vach.forEach((v, i) => v.style.setProperty('--v', kep(p * 3 - i).toFixed(3))); }
+  nav.classList.toggle('solid', y > vt.H * .8);
 }
 addEventListener('scroll', () => { canCuon = true; }, {passive: true}); addEventListener('resize', doVt); new ResizeObserver(doVt).observe(document.body); doVt(); cuon();
 
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.target === hero) { thayHero = e.isIntersecting; if (thayHero) phatHero(); else vid.pause(); }
-  else if (e.target === gap) thayGap = e.isIntersecting;
-  else if (e.target === song) thaySong = e.isIntersecting;
+  else if (e.target === gap) { thayGap = e.intersectionRatio > .5; if (!e.isIntersecting) tGap = -1; }
   else if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
-}), {threshold: 0});
-[hero, gap, song, ...$$('.vao')].forEach(x => io.observe(x));
-const bm = $('#bm'), io2 = new IntersectionObserver(([e]) => { if (it) return; if (e.isIntersecting) { if (!bm.src) bm.src = 'm/binh-minh.mp4'; bm.play().catch(() => {}); } else bm.pause(); }, {rootMargin: '300px'});
-io2.observe($('#ket'));
-// ảnh nền ở dưới chỉ tải khi sắp cuộn tới; hiệu ứng ngoài màn hình thì tạm dừng
-const io3 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('nap'); if (e.target === gap) dungSong(); io3.unobserve(e.target); } }), {rootMargin: '120% 0px'});
-sauTai(() => [gap, loi, $('#ket')].forEach(x => io3.observe(x)));
+}), {threshold: [0, .5]});
+[hero, gap, ...$$('.vao')].forEach(x => io.observe(x));
+sauTai(dungSong);
 const io4 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('ngung', !e.isIntersecting)));
 $$('.btn-thay,.grad').forEach(x => io4.observe(x));
 
@@ -255,11 +190,7 @@ function vong() {
   const t = gio();
   if (canCuon) cuon();
   veHero();
-  if (thayGap) veGap(t);
-  if (thaySong && !it) {
-    troMem[0] += (tro[0] - troMem[0]) * .08; troMem[1] += (tro[1] - troMem[1]) * .06;
-    const [w, h] = coCanvas(lc, lx); veLuong(lx, w, h, t, p, HANG, DIEM, h * (doc ? .455 : .56), h * 1.04, h * (doc ? .15 : .17), doc ? .95 : .62);
-  }
+  veGap(t);
   requestAnimationFrame(vong);
 }
 requestAnimationFrame(vong);

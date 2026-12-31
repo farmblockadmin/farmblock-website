@@ -24,7 +24,7 @@
 <link rel="preload" href="m/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="m/hero-dt.webp" as="image" fetchpriority="high" media="(max-width:860px) and (orientation:portrait)">
 <link rel="preload" href="m/hero.webp" as="image" fetchpriority="high" media="not all and (max-width:860px) and (orientation:portrait)">
-<script src="dat.js?v=d29898a2" defer></script>
+<script src="dat.js?v=faf0d992" defer></script>
 <style>
 @font-face{font-family:Archivo;src:url(m/archivo.woff2) format("woff2");font-weight:400 600;font-stretch:100% 108%;font-display:swap}
 :root{color-scheme:light;
@@ -33,7 +33,7 @@
   --lime:#B5E383;--lime-2:#D3F0AE;--cream:#F5E4A1;--sky:#51ADCA;--on-dark:#EEF6E6;--on-dark-2:#C9DDBF;
   --max:1200px;--r:22px;--r-lg:32px;--sec:clamp(88px,10vw,150px);--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font:1.125rem/1.6 Archivo,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,video,canvas{display:block}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -91,113 +91,26 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.5em) rotate(4deg);ani
 .hien{opacity:0;animation:hien 1s var(--ease) forwards}
 @keyframes hien{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
-/* cặp tên */
-.btn-fb{background:rgba(12,31,16,.78);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(238,246,230,.34)}
-.neo .btn-fb{background:var(--g800)}
-@media(hover:hover){.btn-fb:hover{background:var(--g800);transform:translateY(-2px) scale(1.04)}}.btn-fb:focus-visible{background:var(--g800);transform:translateY(-2px) scale(1.04);box-shadow:inset 0 0 0 1.5px var(--lime)}
-.btn-fb .mk{width:30px;height:30px}.btn-fb .wm{width:auto;height:15px}
-.neo .btn{min-height:64px;font-size:1.25rem;padding:0 1.45em}
-.nhan{display:grid;place-items:center;width:34px;height:34px;flex:none}
-.nhan svg{width:22px;height:22px;stroke:#fff;stroke-width:2.6;stroke-linecap:round;fill:none}
-
-/* hai vòng sóng gặp nhau trên một mảnh đất */
-.gap{position:relative;height:400vh;background:var(--g900);color:var(--on-dark)}
-.toi{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(8,22,11,.94),rgba(8,22,11,.64) 34%,rgba(8,22,11,.14) 62%,rgba(8,22,11,.42))}
-.neo{position:absolute;left:0;top:0}
-.phu{position:absolute;left:50%;top:calc(100% + 14px);width:max-content;transform:translateX(-50%);padding:7px 15px 8px;border-radius:99px;background:rgba(10,26,13,.8);color:#fff;font-size:1.0625rem;line-height:1.3;font-weight:500}
-.chot{position:absolute;left:50%;bottom:clamp(34px,6vh,64px);width:min(var(--max),calc(100% - 40px));transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none}
-.chot h2{font-size:clamp(2.2rem,5vw,4.5rem);font-weight:500}
-.chot p{margin:14px auto 0;max-width:34em;color:var(--on-dark-2);text-wrap:balance}
-
-/* lời dẫn */
-.loi{padding:var(--sec) 0}
-.loi p:not(.nap) .a{background-image:none!important}
-.loi p{font-size:clamp(1.7rem,4.1vw,3.6rem);font-weight:500;font-stretch:104%;letter-spacing:-.025em;line-height:1.32;max-width:21em}
-.loi .t{color:var(--ink);opacity:calc(.16 + .84*var(--o,0));transition:opacity .25s linear}
+/* màn hai: hai vòng sóng gặp nhau trên một mảnh đất, chuyên gia đứng ngay trong cảnh */
+.gap{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--g900);color:#fff;isolation:isolate}
+.gap canvas{position:absolute;inset:0;width:100%;height:100%}
+.toi{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,20,10,.86),rgba(6,20,10,.62) 34%,rgba(6,20,10,0) 62%),linear-gradient(0deg,rgba(6,20,10,.9),rgba(6,20,10,0) 46%)}
+.canh{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 40px}
+.trai{align-self:end;padding-bottom:clamp(44px,7.5vh,80px)}
+.trai h2{font-size:clamp(2.6rem,5.4vw,5rem);font-weight:500;line-height:1.08;letter-spacing:-.035em}
+.fb{margin-top:clamp(28px,4.4vh,48px)}
+.fb a{display:inline-flex;align-items:center;gap:12px;min-height:46px;text-decoration:none}
+.fb .mk{width:42px;height:42px}.fb .wm{height:20px}
+.fb p{margin-top:8px;font-size:1.25rem;line-height:1.45;color:var(--on-dark)}
+.tin{margin-top:clamp(22px,3.4vh,36px);padding-top:clamp(18px,2.6vh,26px);border-top:1px solid rgba(238,246,230,.22);max-width:30em;color:var(--on-dark-2)}
+.cg{position:relative;align-self:stretch}
+.cg img{position:absolute;left:50%;bottom:0;height:min(84%,780px);width:auto;transform:translateX(-50%);-webkit-mask:linear-gradient(#000 62%,transparent 86%);mask:linear-gradient(#000 62%,transparent 86%)}
+.cg figcaption{position:absolute;left:0;right:0;bottom:clamp(44px,7.5vh,80px);text-align:center;text-shadow:0 1px 18px rgba(6,20,10,.75)}
+.cg figcaption::before{content:"";position:absolute;z-index:-1;inset:-70px -6% -90px;background:radial-gradient(closest-side,rgba(6,20,10,.82),rgba(6,20,10,0))}
+.cg .nghe{color:var(--lime);font-weight:500;font-size:1.25rem}
+.cg .tn{font-size:clamp(2.2rem,3.9vw,3.6rem);font-weight:600;font-stretch:108%;letter-spacing:-.025em;line-height:1.15;white-space:nowrap;margin:4px 0 6px}
+.cg .vt{font-size:1.1875rem}
 p{text-wrap:pretty}
-.loi .a{display:inline-block;width:2.1em;height:.92em;border-radius:99px;vertical-align:-.12em;margin:0 .1em;background:center/cover;transform:scaleX(calc(.2 + .8*var(--o,0)));transform-origin:0 50%;opacity:var(--o,0);transition:transform .7s var(--ease),opacity .4s}
-
-/* luống sóng */
-.song{position:relative;height:420vh;background:var(--g900);color:var(--on-dark)}
-.dinh{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden}
-.dinh canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.pha{position:absolute;left:50%;top:clamp(100px,15vh,150px);width:min(var(--max),calc(100% - 40px));transform:translate(-50%,24px);opacity:0;transition:opacity .5s,transform .8s var(--ease);pointer-events:none;text-align:center}
-.pha.on{opacity:1;transform:translate(-50%,0)}
-.pha h2{font-size:clamp(2.3rem,5.6vw,5rem);font-weight:500}
-.pha p{margin:16px auto 0;max-width:31em;color:var(--on-dark-2);font-size:clamp(1.125rem,1.4vw,1.3rem);text-wrap:balance}
-.thanh{position:absolute;left:50%;bottom:26px;white-space:nowrap;padding:10px 20px;border-radius:99px;background:rgba(12,31,16,.88);transform:translateX(-50%);display:flex;gap:10px;align-items:center;color:var(--on-dark-2);font-size:1rem}
-.thanh b{display:block;width:clamp(48px,8vw,96px);height:3px;border-radius:9px;background:rgba(238,246,230,.2);overflow:hidden}
-.thanh b::after{content:"";display:block;height:100%;background:var(--lime);transform:scaleX(var(--v,0));transform-origin:0 50%}
-
-/* ai mang gì tới */
-.vai{padding:var(--sec) 0}
-.vai h2{text-align:center}
-.luoi{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:clamp(36px,5vw,64px)}
-.o{position:relative;border-radius:var(--r-lg);overflow:hidden;padding:clamp(24px,2.4vw,34px);min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--white)}
-.o h3{font-size:clamp(1.5rem,2vw,1.9rem);font-weight:600;letter-spacing:-.015em;line-height:1.2}
-.o p{margin-top:8px;color:var(--muted);max-width:26em}
-.o .ic{width:44px;height:44px;margin-bottom:auto;color:var(--ink)}
-.o img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-@media(hover:hover){.o:hover img{transform:scale(1.05)}}
-.o.anh{color:#fff}.o.anh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,14,.05) 30%,rgba(6,24,14,.82))}
-.o.anh>div{position:relative;z-index:1}.o.anh p{color:var(--on-dark)}
-.o.lime{background:var(--lime)}.o.lime p{color:var(--g600)}
-.o.toi{background:var(--g800);color:var(--on-dark)}.o.toi p{color:var(--on-dark-2)}.o.toi .ic{color:var(--on-dark)}
-.o1{grid-column:span 7;min-height:500px}.o2{grid-column:span 5}.o3,.o4,.o5{grid-column:span 4}
-.ht{position:absolute;inset:0;opacity:.72;overflow:hidden;display:grid;grid-template-columns:repeat(12,var(--o,82px));grid-auto-rows:var(--o,82px);-webkit-mask:linear-gradient(180deg,#000 30%,rgba(0,0,0,.35) 80%);mask:linear-gradient(180deg,#000 30%,rgba(0,0,0,.35) 80%)}
-.ht svg{width:100%;height:100%;transition:transform .8s var(--ease)}.ht svg.lat{transform:rotateY(180deg)}
-.thayo{align-items:flex-start;gap:20px;background:#17331C}
-.thayo img{inset:auto 10px auto auto;top:54px;width:auto;height:540px;object-fit:contain}
-.o.thayo.anh::after{background:linear-gradient(180deg,rgba(12,31,16,0) 46%,rgba(12,31,16,.84) 70%,#0C1F10 88%)}
-.thayo>.btn{z-index:1}
-.thayo>div,.thayo>.btn{position:relative}
-
-/* ba chương */
-.chuong{background:var(--g900);color:var(--on-dark);padding:var(--sec) 0}
-.ba{display:flex;gap:14px;margin-top:clamp(36px,5vw,64px);height:clamp(440px,62vh,600px)}
-.ch{position:relative;flex:1;border-radius:var(--r-lg);overflow:hidden;text-align:left;transition:flex-grow .9s var(--ease);background:#0a180d}
-.ch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) saturate(.5) brightness(.6);transform:scale(1.14);transition:filter .9s var(--ease),transform 1.2s var(--ease)}
-.ch::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,11,0) 35%,rgba(6,20,11,.86))}
-.ch span{position:absolute;z-index:1;left:clamp(20px,2.2vw,32px);right:20px;bottom:clamp(20px,2.2vw,32px);display:block}
-.ch b{display:block;font-weight:500;font-size:clamp(2rem,3.4vw,3.1rem);letter-spacing:-.03em;line-height:1.1}
-.ch em{display:block;font-style:normal;color:var(--on-dark-2);width:min(23em,62vw);max-height:0;opacity:0;transition:max-height .9s var(--ease),opacity .5s,margin .6s var(--ease)}
-.ch.mo{flex-grow:2.5}.ch.mo img{filter:none;transform:none}
-.ch.mo em{max-height:120px;opacity:1;margin-top:10px}
-
-/* màn kết */
-.ket{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;background:#1c1a17 center/cover;padding:120px 0 100px}
-.ket.nap{background-image:url(m/binh-minh.jpg)}
-.ket video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ket::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,31,16,.95),rgba(12,31,16,.1) 26%,rgba(8,20,11,.3) 60%,rgba(8,20,11,.9))}
-.ket .wrap{position:relative;z-index:1}
-.ket .to{font-size:clamp(3.4rem,13.5vw,13rem);font-weight:500;font-stretch:104%;letter-spacing:-.055em;line-height:1;text-shadow:0 6px 60px rgba(8,20,11,.4)}
-.ket p{font-size:clamp(1.15rem,1.7vw,1.5rem);margin-top:22px;color:var(--on-dark)}
-.ket .cung{font-size:clamp(1.6rem,3vw,2.75rem);font-weight:500;letter-spacing:-.025em;line-height:1.2;color:#fff;margin-top:clamp(18px,2.4vw,32px)}.ket .cung span{color:var(--lime);font-weight:400;margin:0 .12em}.ket .cung b{font-weight:inherit}.ket .cung+p{margin-top:14px}
-.ten small{font-size:1em}
-.chan{background:#08140b;color:var(--on-dark-2);padding:26px 0;font-size:1rem}
-.chan .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap}
-.chan a{display:inline-flex;align-items:center;min-height:44px}
-
-/* hộp chuyên gia */
-dialog{margin:auto;border:0;border-radius:var(--r-lg);width:min(860px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;background:var(--g800);color:var(--on-dark);overflow:hidden;box-shadow:0 40px 120px -20px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(6,18,10,.78)}
-dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);animation:mo .6s var(--ease)}
-@keyframes mo{from{opacity:0;transform:translateY(30px) scale(.97)}}
-.vong{position:relative;overflow:hidden;background:#17331C}
-.vong img{position:absolute;left:50%;top:12%;height:112%;width:auto;max-width:none;transform:translateX(-50%)}
-.hop{padding:48px 44px;overflow:auto;display:flex;flex-direction:column;justify-content:center;min-height:min(520px,calc(100dvh - 32px))}
-.hop .nghe{color:var(--lime);font-weight:500;font-size:1.125rem}
-.hop h2{white-space:nowrap;margin:8px 0 10px;font-size:clamp(1.9rem,4.4vw,3rem);font-weight:600}
-.hop .vt{font-size:1.1875rem;color:var(--on-dark)}
-.hop .gt{margin:28px 0 0;color:var(--on-dark-2);text-wrap:pretty}
-.dong{position:absolute;z-index:2;top:16px;right:16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--g600);color:#fff;transition:background-color .25s,transform .35s var(--ease)}
-.dong:hover{background:var(--g500)}.dong:active{transform:scale(.92)}.dong svg{width:20px;height:20px}
-@media (max-width:760px) and (orientation:portrait){
-  dialog[open]{display:block;overflow:auto;overscroll-behavior:contain}
-  .dong{position:sticky;top:14px;margin:14px 14px -60px auto}
-  .vong{height:min(92vw,50dvh,400px)}.vong img{top:9%;height:135%}.vong::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--g800))}
-  .hop{display:block;min-height:0;padding:12px 24px 34px;overflow:visible}.hop h2{font-size:clamp(1.7rem,8.4vw,2.2rem)}.hop .gt{margin:18px 0 0}
-}
 
 .vao{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i,0)*.08s)}
 .vao.on{opacity:1;transform:none}
@@ -205,48 +118,42 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gr
 @media (max-width:860px){
   h1 .l{display:block}h1{font-size:clamp(3.4rem,18vw,5.6rem);line-height:1.02}
   .acts{flex-direction:column;align-items:center;gap:16px}.acts .btn{width:min(310px,100%)}
-  .neo .btn{min-height:54px;font-size:1.0625rem;padding:0 1em;gap:.45em}.btn-fb .mk{width:25px;height:25px}.btn-fb .wm{height:12px}.nhan{width:24px;height:24px}.nhan svg{width:17px;height:17px}.phu{top:calc(100% + 10px);font-size:1rem}
-  .neo .btn-thay svg{display:none}.ten{text-align:center;line-height:1.2}.ten small{display:block;font-size:.86em}
-  .pg{display:none}.brand{gap:9px}
-  h2{font-size:clamp(1.55rem,7.5vw,3.2rem)}.wrap{width:calc(100% - 36px)}
-  .gap{height:330vh}.song{height:340vh}
-  .o5{min-height:300px!important}.o.anh::after{background:linear-gradient(180deg,rgba(6,24,14,0) 30%,rgba(6,24,14,.88) 78%)}
-  .luoi{gap:12px}.o,.o1{grid-column:1/-1;min-height:230px}.o1{min-height:380px}.thayo{min-height:500px}
-  .ba{flex-direction:column;height:auto;gap:12px}.ch,.ch.mo{flex:none;width:100%;height:250px;cursor:default}.ch img,.ch.mo img{filter:none;transform:none;transition:none}.ch em{width:auto}.ch::after{background:linear-gradient(180deg,rgba(6,20,11,0) 22%,rgba(6,20,11,.62) 58%,rgba(6,20,11,.92))}.ch em{color:var(--on-dark)}
-  .thanh span{display:none}.thanh{top:104px;bottom:auto;padding:0;background:none;gap:8px}.thanh b{width:34px}
-  .pha{top:132px}.pha h2{font-size:clamp(2.4rem,12vw,3.6rem)}.pha p{margin-top:12px}
+  .pg{display:none}.brand{gap:9px}.wrap{width:calc(100% - 36px)}
 }
-@media (min-width:600px) and (max-width:860px){
-  .o3,.o4{grid-column:span 6}.ba{flex-direction:row}.ch,.ch.mo{flex:1;width:auto;height:380px}.ch b{font-size:1.75rem}
+/* màn đứng: ảnh ở trên, tên ngay dưới, FarmBlock ở cuối, vẫn gọn trong một màn */
+@media (max-width:860px) and (orientation:portrait){
+  .gap{min-height:640px}
+  .toi{background:linear-gradient(0deg,rgba(6,20,10,.95) 22%,rgba(6,20,10,.6) 44%,rgba(6,20,10,0) 68%),linear-gradient(180deg,rgba(6,20,10,.88) 8%,rgba(6,20,10,.62) 20%,rgba(6,20,10,0) 34%)}
+  .canh{display:flex;flex-direction:column;text-align:center;padding:calc(76px + 2.4svh) 0 max(20px,2.8svh)}
+  .trai{display:contents}
+  .trai h2{order:0;font-size:clamp(1.9rem,min(9vw,5.4svh),3.6rem)}
+  .cg{order:1;flex:1;min-height:0;margin-top:1.4svh}
+  .cg img{height:auto;width:auto;max-width:none;top:0;bottom:auto;height:122%;-webkit-mask:linear-gradient(#000 54%,transparent 80%);mask:linear-gradient(#000 54%,transparent 80%)}
+  .cg figcaption{bottom:0}.cg figcaption::before{inset:-40px -10% -30px}
+  .cg .nghe{font-size:1.125rem}.cg .tn{font-size:clamp(1.9rem,9.4vw,3.4rem);margin:0 0 2px}.cg .vt{font-size:1.0625rem}
+  .fb{order:2;margin-top:2.2svh;padding-top:1.8svh;border-top:1px solid rgba(238,246,230,.22)}
+  .fb .mk{width:32px;height:32px}.fb .wm{height:16px}.fb p{margin-top:0;font-size:1.0625rem}
+  .tin{order:3;margin:1.2svh auto 0;padding:0;border:0;font-size:1rem;line-height:1.45}
 }
-@media (max-width:599px){.thayo img{top:62px;right:6px;height:480px}.ht{--o:72px}}
 /* điện thoại cầm ngang */
 @media (max-height:520px) and (orientation:landscape){
-  .hero,.dinh{min-height:0}.nav{top:8px}.bar{min-height:50px;padding-top:2px;padding-bottom:2px}.mk{width:30px;height:30px}.wm{height:14px}
+  .hero,.gap{min-height:0}.nav{top:8px}.bar{min-height:50px;padding-top:2px;padding-bottom:2px}.mk{width:30px;height:30px}.wm{height:14px}
   .copy{bottom:18px}h1{font-size:clamp(2.8rem,9vw,5rem);line-height:1.05}h1 .l{display:inline}.lead{margin-top:6px;font-size:1.0625rem}
   .acts{flex-direction:row;margin-top:18px;gap:14px}.acts .btn{width:auto;min-height:48px}
-  .neo .btn{min-height:46px}.chot{bottom:12px}.chot h2{font-size:1.75rem}.chot p{margin-top:4px;font-size:1rem;max-width:none}
-  .pha{top:72px}.pha h2{font-size:2.1rem}.pha p{margin-top:6px;font-size:1.0625rem;max-width:40em}.thanh{bottom:10px}
-  .ket{padding:76px 0 32px}.ket .to{font-size:clamp(3.2rem,10vw,5.4rem)}.ket .cung{font-size:1.6rem;margin-top:10px}.ket .cung+p{margin-top:4px;font-size:1.0625rem}
-  .ch,.ch.mo{height:270px}dialog{height:calc(100dvh - 32px)}.hop{padding:24px 30px}.hop h2{font-size:1.75rem}
+  .trai,.cg figcaption{padding:0;bottom:16px}.trai{padding-bottom:16px}.trai h2{font-size:2.3rem}
+  .fb{margin-top:12px}.fb .mk{width:30px;height:30px}.fb .wm{height:15px}.fb p{margin-top:0;font-size:1.0625rem}.tin{margin-top:10px;padding-top:10px;font-size:1rem}
+  .cg .nghe,.cg .vt{font-size:1rem}.cg .tn{font-size:1.9rem;margin:0}
 }
-@media (max-width:350px){.thayo>.btn{padding:0 1.05em}.bar{padding-left:12px;gap:8px}.sap{padding:0 10px}.wm{height:13px}.mk{width:32px;height:32px}}
+@media (max-width:350px){.canh.wrap{width:calc(100% - 24px)}.cg .vt,.fb p{font-size:1rem}.tin{font-size:.9375rem}.bar{padding-left:12px;gap:8px}.sap{padding:0 10px}.wm{height:13px}.mk{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
-  .song{height:auto}.song .dinh{position:relative;height:auto;min-height:0;padding:110px 0 50px}.song canvas,.thanh{display:none}
-  .pha{position:static;transform:none!important;opacity:1;margin:0 auto 60px}
+  html{scroll-behavior:auto}
 }
-@media(max-width:374px){.neo .btn{font-size:.95rem;padding:0 .8em;min-height:50px}.neo .btn-thay svg{width:16px;height:16px}.btn-fb .mk{width:22px;height:22px}.btn-fb .wm{height:10.5px}.nhan{width:20px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg1" x1="83" y1="83" x2="277" y2="277" gradientUnits="userSpaceOnUse"><stop stop-color="#3A8047"/><stop offset="1" stop-color="#86C046"/></linearGradient></defs><symbol id="logo" viewBox="0 0 360 360"><path d="M140.967 19.9768C162.647 -1.70319 197.797 -1.70319 219.477 19.9768L340.467 140.967C362.147 162.647 362.147 197.797 340.467 219.477L219.477 340.467C197.797 362.147 162.647 362.147 140.967 340.467L19.9768 219.477C-1.70319 197.797 -1.70319 162.647 19.9768 140.967L140.967 19.9768Z" fill="url(#lg1)"/><g fill="#F1F7E8"><path d="M64 180L120 150.4L170.4 180L120 209.6Z"/><path d="M296 180L240 150.4L189.6 180L240 209.6Z"/><path d="M118.4 72.8L173.6 104L173.6 162.4L118.4 132.8Z"/><path d="M241.6 72.8L186.4 104L186.4 162.4L241.6 132.8Z"/><path d="M118.4 287.2L173.6 256L173.6 197.6L118.4 227.2Z"/><path d="M241.6 287.2L186.4 256L186.4 197.6L241.6 227.2Z"/></g></symbol>
-  <symbol id="m-bars" viewBox="0 0 100 100"><path fill="#1D4026" d="M0 0h100v100H0z"/><path fill="#295433" d="M14 16h10v68H14z"/><path fill="#183620" d="M45 16h10v68H45zM76 16h10v68H76z"/></symbol>
-  <symbol id="m-star" viewBox="0 0 100 100"><path fill="#183620" d="M0 0h100v100H0z"/><path fill="#2B5835" d="M50 12C53 38 62 47 88 50C62 53 53 62 50 88C47 62 38 53 12 50C38 47 47 38 50 12Z"/></symbol>
-  <symbol id="m-hour" viewBox="0 0 100 100"><path fill="#26502F" d="M0 0h100v100H0z"/><path fill="#1D4026" d="M20 0H80L50 50Z"/><path fill="#173420" d="M20 100H80L50 50Z"/></symbol>
-  <symbol id="m-ring" viewBox="0 0 100 100"><path fill="#1A3A22" d="M0 0h100v100H0z"/><circle cx="50" cy="50" r="27" fill="none" stroke="#28532F" stroke-width="15"/></symbol>
-  <symbol id="m-lines" viewBox="0 0 100 100"><path fill="#1F4429" d="M0 0h100v100H0z"/><path fill="#183620" d="M14 22h72v8H14zM14 46h72v8H14zM14 70h72v8H14z"/></symbol>
-  <symbol id="arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="ra" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></symbol>
 </svg>
 
@@ -267,73 +174,27 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gr
     <h1 id="h1" aria-label="Dưới tầng đất"><span class="l" aria-hidden="true"><span class="c" style="--i:0">Dưới</span></span> <span class="l nw" aria-hidden="true"><span class="c" style="--i:4"><span class="grad">tầng</span></span> <span class="c" style="--i:7"><span class="grad">đất</span></span></span></h1>
     <p class="lead hien" style="animation-delay:2s">Dự án hợp tác về đất trồng, bắt đầu từ phần đất <span class="nw">ít ai nhìn tới.</span></p>
     <div class="acts hien" style="animation-delay:2.25s">
-      <button class="btn btn-thay" type="button" data-thay>Chuyên gia Phạm Tiến Dinh<svg aria-hidden="true"><use href="#arr"/></svg></button>
+      <a class="btn btn-thay" href="#chuyen-gia" data-thay>Chuyên gia Phạm Tiến Dinh<svg aria-hidden="true"><use href="#arr"/></svg></a>
       <a class="btn btn-glass" href="https://farmblock.vn/" target="_blank" rel="noopener">Xem farmblock.vn<svg aria-hidden="true"><use href="#ra"/></svg></a>
     </div>
   </div></div>
 </section>
 
-<section class="gap dark" id="gap" aria-label="FarmBlock và chuyên gia Phạm Tiến Dinh">
-  <div class="dinh">
-    <canvas id="giao" aria-hidden="true"></canvas><div class="toi" id="toi" aria-hidden="true"></div>
-    <div class="neo" id="neo1"><a class="btn btn-fb" href="https://farmblock.vn/" target="_blank" rel="noopener" aria-label="FarmBlock, mở farmblock.vn"><svg class="mk" aria-hidden="true"><use href="#logo"/></svg><svg class="wm" viewBox="0 0 603 70" focusable="false"><path d="M0 68.2207V1.17285H48.1721V12.0217H12.7026V30.0054H44.6545V40.8542H12.7026V68.2207H0Z"/><path d="M47.2622 68.2207L73.3514 1.17285H89.3762L115.563 68.2207H101.786L96.4114 53.951H65.7298L60.3556 68.2207H47.2622ZM69.736 43.1999H92.3075L85.5654 25.0208C85.3048 24.3692 84.9791 23.5547 84.5883 22.5773C84.2626 21.5348 83.9043 20.4271 83.5134 19.2543C83.1226 18.0163 82.7317 16.7782 82.3409 15.5402C81.95 14.3022 81.5917 13.1945 81.266 12.2172H80.7775C80.3866 13.5203 79.8981 15.019 79.3118 16.7131C78.7907 18.4072 78.2695 20.0036 77.7484 21.5022C77.2273 23.0009 76.8039 24.1737 76.4781 25.0208L69.736 43.1999Z"/><path d="M123.476 68.2207V1.17285H158.75C163.701 1.17285 167.805 2.0199 171.062 3.71402C174.319 5.40814 176.762 7.81899 178.39 10.9466C180.019 14.0742 180.833 17.7556 180.833 21.9909C180.833 26.3565 179.856 30.2334 177.902 33.6217C175.948 36.9447 173.081 39.4533 169.303 41.1474L183.178 68.2207H169.303L156.991 43.2977H136.179V68.2207H123.476ZM136.179 32.6443H157.773C161.03 32.6443 163.538 31.6995 165.297 29.8099C167.056 27.9203 167.935 25.314 167.935 21.9909C167.935 19.8407 167.544 18.0488 166.763 16.6154C165.981 15.1167 164.841 13.9764 163.343 13.1945C161.845 12.4126 159.988 12.0217 157.773 12.0217H136.179V32.6443Z"/><path d="M193.516 68.2207V1.17285H213.547L224.1 38.5085C224.491 39.8117 224.882 41.2778 225.272 42.9067C225.663 44.5357 226.022 46.0995 226.347 47.5981C226.738 49.0967 227.031 50.3999 227.227 51.5076H228.008C228.139 50.5302 228.334 49.3248 228.595 47.8913C228.855 46.4578 229.148 44.9266 229.474 43.2977C229.865 41.6035 230.288 39.9746 230.744 38.4108L241.297 1.17285H261.133V68.2207H248.43V34.3058C248.43 31.3085 248.463 28.3113 248.528 25.314C248.593 22.3167 248.658 19.743 248.723 17.5927C248.854 15.4425 248.919 14.1719 248.919 13.781H248.137C248.007 14.3674 247.681 15.638 247.16 17.5927C246.639 19.5475 246.085 21.6651 245.499 23.9457C244.913 26.2262 244.392 28.1809 243.936 29.8099L232.894 68.2207H221.169L210.127 29.9076C209.736 28.5393 209.28 26.9104 208.759 25.0208C208.303 23.066 207.815 21.0787 207.293 19.0588C206.837 17.0389 206.414 15.2796 206.023 13.781H205.241C205.307 15.5402 205.372 17.6579 205.437 20.1339C205.502 22.5448 205.567 25.0208 205.632 27.5619C205.697 30.038 205.73 32.2859 205.73 34.3058V68.2207H193.516Z"/><path d="M275.961 68.2207V1.17285H312.505C316.088 1.17285 319.28 1.85701 322.081 3.22533C324.947 4.59365 327.195 6.51582 328.823 8.99184C330.452 11.4679 331.266 14.3674 331.266 17.6905C331.266 20.2316 330.777 22.5448 329.8 24.6298C328.823 26.7149 327.488 28.4742 325.794 29.9076C324.165 31.276 322.309 32.3185 320.224 33.0352V33.4262C322.7 33.9475 324.915 34.9574 326.869 36.456C328.823 37.8895 330.354 39.7465 331.461 42.0271C332.569 44.2425 333.122 46.8162 333.122 49.7483C333.122 53.9185 332.178 57.3718 330.289 60.1085C328.465 62.8451 325.989 64.8976 322.863 66.2659C319.801 67.5691 316.348 68.2207 312.505 68.2207H275.961ZM288.663 57.3718H310.844C313.515 57.3718 315.697 56.6551 317.391 55.2216C319.15 53.723 320.029 51.4099 320.029 48.2823C320.029 46.4578 319.671 44.8615 318.954 43.4931C318.238 42.1248 317.13 41.0823 315.632 40.3655C314.199 39.5836 312.342 39.1927 310.062 39.1927H288.663V57.3718ZM288.663 28.5393H309.183C311.137 28.5393 312.766 28.1809 314.068 27.4642C315.436 26.7475 316.446 25.7701 317.098 24.5321C317.814 23.2941 318.172 21.9258 318.172 20.4271C318.172 17.5601 317.391 15.4425 315.827 14.0742C314.329 12.7059 312.342 12.0217 309.867 12.0217H288.663V28.5393Z"/><path d="M344.951 68.2207V1.17285H357.653V57.1764H391.267V68.2207H344.951Z"/><path d="M428.499 69.3935C421.529 69.3935 415.503 68.1555 410.422 65.6795C405.341 63.1383 401.432 59.294 398.696 54.1465C396.026 48.999 394.69 42.5158 394.69 34.6968C394.69 26.8126 396.026 20.3294 398.696 15.247C401.432 10.0995 405.341 6.28777 410.422 3.81176C415.503 1.27059 421.529 0 428.499 0C435.534 0 441.56 1.27059 446.575 3.81176C451.656 6.28777 455.532 10.0995 458.203 15.247C460.939 20.3294 462.307 26.8126 462.307 34.6968C462.307 42.5158 460.939 48.999 458.203 54.1465C455.532 59.294 451.656 63.1383 446.575 65.6795C441.56 68.1555 435.534 69.3935 428.499 69.3935ZM428.499 58.6424C431.886 58.6424 434.85 58.1537 437.391 57.1764C439.996 56.199 442.178 54.7655 443.937 52.8759C445.696 50.9212 447.031 48.5429 447.943 45.7411C448.855 42.8741 449.311 39.5836 449.311 35.8696V33.7194C449.311 29.9402 448.855 26.6171 447.943 23.7502C447.031 20.8832 445.696 18.5049 443.937 16.6154C442.178 14.6606 439.996 13.1945 437.391 12.2172C434.85 11.2398 431.886 10.7511 428.499 10.7511C425.111 10.7511 422.115 11.2398 419.509 12.2172C416.969 13.1945 414.819 14.6606 413.06 16.6154C411.301 18.5049 409.966 20.8832 409.054 23.7502C408.207 26.6171 407.784 29.9402 407.784 33.7194V35.8696C407.784 39.5836 408.207 42.8741 409.054 45.7411C409.966 48.5429 411.301 50.9212 413.06 52.8759C414.819 54.7655 416.969 56.199 419.509 57.1764C422.115 58.1537 425.111 58.6424 428.499 58.6424Z"/><path d="M503.662 69.3935C496.822 69.3935 490.959 68.1881 486.073 65.7773C481.253 63.3664 477.54 59.6198 474.934 54.5375C472.394 49.39 471.123 42.7764 471.123 34.6968C471.123 22.9031 473.99 14.1719 479.722 8.50315C485.454 2.83438 493.434 0 503.662 0C509.199 0 514.182 0.944794 518.612 2.83438C523.106 4.72397 526.657 7.59093 529.262 11.4353C531.933 15.2145 533.268 20.0362 533.268 25.9004H520.273C520.273 22.6425 519.556 19.9058 518.123 17.6905C516.755 15.4099 514.833 13.6832 512.358 12.5104C509.883 11.3375 507.049 10.7511 503.857 10.7511C499.427 10.7511 495.747 11.6307 492.815 13.39C489.884 15.0841 487.702 17.6253 486.269 21.0135C484.901 24.4018 484.217 28.6045 484.217 33.6217V35.7719C484.217 40.8542 484.901 45.0895 486.269 48.4777C487.702 51.866 489.852 54.4071 492.718 56.1013C495.649 57.7954 499.362 58.6424 503.857 58.6424C507.244 58.6424 510.208 58.0886 512.749 56.9809C515.289 55.808 517.244 54.1139 518.612 51.8985C520.045 49.618 520.761 46.8488 520.761 43.5909H533.268C533.268 49.4551 531.966 54.3094 529.36 58.1537C526.754 61.9329 523.204 64.7673 518.709 66.6569C514.28 68.4813 509.264 69.3935 503.662 69.3935Z"/><path d="M544.574 68.2207V1.17285H557.277V32.2533L586.981 1.17285H602.517L576.526 28.3438L603.006 68.2207H587.958L567.927 37.2379L557.277 46.6207V68.2207H544.574Z"/></svg></a><p class="phu">Công nghệ, nguồn vốn, đối tác</p></div><div class="neo" id="neox"><span class="nhan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span></div><div class="neo" id="neo2"><button class="btn btn-thay" type="button" data-thay><span class="ten"><small>Chuyên gia</small> Phạm Tiến Dinh</span><svg aria-hidden="true"><use href="#arr"/></svg></button><p class="phu">Hợp tác hỗ trợ khoa học</p></div>
-    <div class="chot" id="chot"><h2>Hai bên, <span class="nw">một mảnh đất.</span></h2><p>FarmBlock bảo trợ và mang công nghệ tới. <span class="nw">Chuyên gia Phạm Tiến Dinh</span> hợp tác <span class="nw">hỗ trợ khoa học</span>.</p></div>
+<section class="gap dark" id="chuyen-gia" aria-labelledby="h-hai">
+  <canvas id="giao" aria-hidden="true"></canvas><div class="toi" aria-hidden="true"></div>
+  <div class="canh wrap">
+    <div class="trai">
+      <h2 id="h-hai" class="vao">Hai bên, <span class="nw">một mảnh đất.</span></h2>
+      <div class="fb vao" style="--i:2"><a id="nguon1" href="https://farmblock.vn/" target="_blank" rel="noopener" aria-label="FarmBlock, mở farmblock.vn"><svg class="mk" aria-hidden="true"><use href="#logo"/></svg><svg class="wm" viewBox="0 0 603 70" focusable="false"><path d="M0 68.2207V1.17285H48.1721V12.0217H12.7026V30.0054H44.6545V40.8542H12.7026V68.2207H0Z"/><path d="M47.2622 68.2207L73.3514 1.17285H89.3762L115.563 68.2207H101.786L96.4114 53.951H65.7298L60.3556 68.2207H47.2622ZM69.736 43.1999H92.3075L85.5654 25.0208C85.3048 24.3692 84.9791 23.5547 84.5883 22.5773C84.2626 21.5348 83.9043 20.4271 83.5134 19.2543C83.1226 18.0163 82.7317 16.7782 82.3409 15.5402C81.95 14.3022 81.5917 13.1945 81.266 12.2172H80.7775C80.3866 13.5203 79.8981 15.019 79.3118 16.7131C78.7907 18.4072 78.2695 20.0036 77.7484 21.5022C77.2273 23.0009 76.8039 24.1737 76.4781 25.0208L69.736 43.1999Z"/><path d="M123.476 68.2207V1.17285H158.75C163.701 1.17285 167.805 2.0199 171.062 3.71402C174.319 5.40814 176.762 7.81899 178.39 10.9466C180.019 14.0742 180.833 17.7556 180.833 21.9909C180.833 26.3565 179.856 30.2334 177.902 33.6217C175.948 36.9447 173.081 39.4533 169.303 41.1474L183.178 68.2207H169.303L156.991 43.2977H136.179V68.2207H123.476ZM136.179 32.6443H157.773C161.03 32.6443 163.538 31.6995 165.297 29.8099C167.056 27.9203 167.935 25.314 167.935 21.9909C167.935 19.8407 167.544 18.0488 166.763 16.6154C165.981 15.1167 164.841 13.9764 163.343 13.1945C161.845 12.4126 159.988 12.0217 157.773 12.0217H136.179V32.6443Z"/><path d="M193.516 68.2207V1.17285H213.547L224.1 38.5085C224.491 39.8117 224.882 41.2778 225.272 42.9067C225.663 44.5357 226.022 46.0995 226.347 47.5981C226.738 49.0967 227.031 50.3999 227.227 51.5076H228.008C228.139 50.5302 228.334 49.3248 228.595 47.8913C228.855 46.4578 229.148 44.9266 229.474 43.2977C229.865 41.6035 230.288 39.9746 230.744 38.4108L241.297 1.17285H261.133V68.2207H248.43V34.3058C248.43 31.3085 248.463 28.3113 248.528 25.314C248.593 22.3167 248.658 19.743 248.723 17.5927C248.854 15.4425 248.919 14.1719 248.919 13.781H248.137C248.007 14.3674 247.681 15.638 247.16 17.5927C246.639 19.5475 246.085 21.6651 245.499 23.9457C244.913 26.2262 244.392 28.1809 243.936 29.8099L232.894 68.2207H221.169L210.127 29.9076C209.736 28.5393 209.28 26.9104 208.759 25.0208C208.303 23.066 207.815 21.0787 207.293 19.0588C206.837 17.0389 206.414 15.2796 206.023 13.781H205.241C205.307 15.5402 205.372 17.6579 205.437 20.1339C205.502 22.5448 205.567 25.0208 205.632 27.5619C205.697 30.038 205.73 32.2859 205.73 34.3058V68.2207H193.516Z"/><path d="M275.961 68.2207V1.17285H312.505C316.088 1.17285 319.28 1.85701 322.081 3.22533C324.947 4.59365 327.195 6.51582 328.823 8.99184C330.452 11.4679 331.266 14.3674 331.266 17.6905C331.266 20.2316 330.777 22.5448 329.8 24.6298C328.823 26.7149 327.488 28.4742 325.794 29.9076C324.165 31.276 322.309 32.3185 320.224 33.0352V33.4262C322.7 33.9475 324.915 34.9574 326.869 36.456C328.823 37.8895 330.354 39.7465 331.461 42.0271C332.569 44.2425 333.122 46.8162 333.122 49.7483C333.122 53.9185 332.178 57.3718 330.289 60.1085C328.465 62.8451 325.989 64.8976 322.863 66.2659C319.801 67.5691 316.348 68.2207 312.505 68.2207H275.961ZM288.663 57.3718H310.844C313.515 57.3718 315.697 56.6551 317.391 55.2216C319.15 53.723 320.029 51.4099 320.029 48.2823C320.029 46.4578 319.671 44.8615 318.954 43.4931C318.238 42.1248 317.13 41.0823 315.632 40.3655C314.199 39.5836 312.342 39.1927 310.062 39.1927H288.663V57.3718ZM288.663 28.5393H309.183C311.137 28.5393 312.766 28.1809 314.068 27.4642C315.436 26.7475 316.446 25.7701 317.098 24.5321C317.814 23.2941 318.172 21.9258 318.172 20.4271C318.172 17.5601 317.391 15.4425 315.827 14.0742C314.329 12.7059 312.342 12.0217 309.867 12.0217H288.663V28.5393Z"/><path d="M344.951 68.2207V1.17285H357.653V57.1764H391.267V68.2207H344.951Z"/><path d="M428.499 69.3935C421.529 69.3935 415.503 68.1555 410.422 65.6795C405.341 63.1383 401.432 59.294 398.696 54.1465C396.026 48.999 394.69 42.5158 394.69 34.6968C394.69 26.8126 396.026 20.3294 398.696 15.247C401.432 10.0995 405.341 6.28777 410.422 3.81176C415.503 1.27059 421.529 0 428.499 0C435.534 0 441.56 1.27059 446.575 3.81176C451.656 6.28777 455.532 10.0995 458.203 15.247C460.939 20.3294 462.307 26.8126 462.307 34.6968C462.307 42.5158 460.939 48.999 458.203 54.1465C455.532 59.294 451.656 63.1383 446.575 65.6795C441.56 68.1555 435.534 69.3935 428.499 69.3935ZM428.499 58.6424C431.886 58.6424 434.85 58.1537 437.391 57.1764C439.996 56.199 442.178 54.7655 443.937 52.8759C445.696 50.9212 447.031 48.5429 447.943 45.7411C448.855 42.8741 449.311 39.5836 449.311 35.8696V33.7194C449.311 29.9402 448.855 26.6171 447.943 23.7502C447.031 20.8832 445.696 18.5049 443.937 16.6154C442.178 14.6606 439.996 13.1945 437.391 12.2172C434.85 11.2398 431.886 10.7511 428.499 10.7511C425.111 10.7511 422.115 11.2398 419.509 12.2172C416.969 13.1945 414.819 14.6606 413.06 16.6154C411.301 18.5049 409.966 20.8832 409.054 23.7502C408.207 26.6171 407.784 29.9402 407.784 33.7194V35.8696C407.784 39.5836 408.207 42.8741 409.054 45.7411C409.966 48.5429 411.301 50.9212 413.06 52.8759C414.819 54.7655 416.969 56.199 419.509 57.1764C422.115 58.1537 425.111 58.6424 428.499 58.6424Z"/><path d="M503.662 69.3935C496.822 69.3935 490.959 68.1881 486.073 65.7773C481.253 63.3664 477.54 59.6198 474.934 54.5375C472.394 49.39 471.123 42.7764 471.123 34.6968C471.123 22.9031 473.99 14.1719 479.722 8.50315C485.454 2.83438 493.434 0 503.662 0C509.199 0 514.182 0.944794 518.612 2.83438C523.106 4.72397 526.657 7.59093 529.262 11.4353C531.933 15.2145 533.268 20.0362 533.268 25.9004H520.273C520.273 22.6425 519.556 19.9058 518.123 17.6905C516.755 15.4099 514.833 13.6832 512.358 12.5104C509.883 11.3375 507.049 10.7511 503.857 10.7511C499.427 10.7511 495.747 11.6307 492.815 13.39C489.884 15.0841 487.702 17.6253 486.269 21.0135C484.901 24.4018 484.217 28.6045 484.217 33.6217V35.7719C484.217 40.8542 484.901 45.0895 486.269 48.4777C487.702 51.866 489.852 54.4071 492.718 56.1013C495.649 57.7954 499.362 58.6424 503.857 58.6424C507.244 58.6424 510.208 58.0886 512.749 56.9809C515.289 55.808 517.244 54.1139 518.612 51.8985C520.045 49.618 520.761 46.8488 520.761 43.5909H533.268C533.268 49.4551 531.966 54.3094 529.36 58.1537C526.754 61.9329 523.204 64.7673 518.709 66.6569C514.28 68.4813 509.264 69.3935 503.662 69.3935Z"/><path d="M544.574 68.2207V1.17285H557.277V32.2533L586.981 1.17285H602.517L576.526 28.3438L603.006 68.2207H587.958L567.927 37.2379L557.277 46.6207V68.2207H544.574Z"/></svg></a><p>Bảo trợ, công nghệ, nguồn vốn, đối tác</p></div>
+      <p class="tin vao" style="--i:3">Thông tin chi tiết sẽ công bố <span class="nw">tại farmblock.vn.</span></p>
+    </div>
+    <figure class="cg vao" id="nguon2" style="--i:1">
+      <img src="m/chuyen-gia-dung.webp" width="635" height="1228" alt="Chuyên gia Phạm Tiến Dinh" loading="lazy" decoding="async">
+      <figcaption><p class="nghe">Chuyên gia nông nghiệp</p><p class="tn">Phạm Tiến Dinh</p><p class="vt">Hợp tác <span class="nw">hỗ trợ khoa học</span> <span class="nw">cho FarmBlock</span></p></figcaption>
+    </figure>
   </div>
 </section>
-
-<section class="loi" aria-label="Lời dẫn"><div class="wrap"><p id="loi">Nhìn một khu vườn, ta thấy lá, thấy hoa, [real-flower] thấy quả. [coffee-cherries] Phần quyết định cây khoẻ hay yếu lại nằm dưới_mặt_đất. [about-redsoil] FarmBlock mang công_nghệ, chuyên_gia Phạm_Tiến_Dinh hỗ_trợ khoa_học, cùng xuống tận tầng_rễ để nghe xem đất đang_cần_gì.</p></div></section>
-
-<section class="song dark" id="song" aria-label="Nghe đất">
-  <div class="dinh">
-    <canvas id="luong" aria-hidden="true"></canvas>
-    <div class="pha on"><h2>Khi đất khát</h2><p>Sóng gấp và vụn. Nước đã rút khỏi tầng rễ trước khi chiếc lá đầu tiên kịp héo.</p></div>
-    <div class="pha"><h2>Khi đất chua</h2><p>Sóng nghẹn lại. Phân vẫn bón đều mà rễ không ăn được bao nhiêu.</p></div>
-    <div class="pha"><h2>Khi đất <span class="grad">khoẻ</span></h2><p>Sóng dài và sâu, đều như một <span class="nw">nhịp thở.</span> Đây là âm thanh cả dự án đi tìm.</p></div>
-    <div class="thanh" aria-hidden="true"><b></b><b></b><b></b><span>Hình sóng minh hoạ</span></div>
-  </div>
-</section>
-
-<section class="vai" aria-labelledby="h-vai"><div class="wrap">
-  <h2 id="h-vai" class="vao">Số liệu từ công nghệ.<br>Kết luận từ chuyên gia.</h2>
-  <div class="luoi">
-    <article class="o anh o1 vao"><img src="m/dev-camera.webp" alt="Cột camera chạy pin mặt trời giữa các hàng cà phê" style="object-position:50% 40%" loading="lazy" decoding="async"><div><h3>Công nghệ</h3><p>Camera, trạm thời tiết và đầu đo đất ghi số liệu <span class="nw">ngay tại vườn.</span></p></div></article>
-    <article class="o anh thayo dark o2 vao" style="--i:1"><span class="ht" aria-hidden="true"></span><img src="m/chuyen-gia-dung.webp" alt="Chuyên gia Phạm Tiến Dinh" loading="lazy" decoding="async"><div><h3>Chuyên gia <span class="nw">nông nghiệp</span></h3><p>Hợp tác hỗ trợ khoa học <span class="nw">cho FarmBlock.</span></p></div><button class="btn btn-thay" type="button" data-thay>Phạm Tiến Dinh<svg aria-hidden="true"><use href="#arr"/></svg></button></article>
-    <article class="o lime o3 vao"><svg xmlns="http://www.w3.org/2000/svg" class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--fb-ic-accent, #F2F8EA)" stroke="none" d="M12 13.5C12 10 9.6 7.8 6 7.8c0 3.6 2.4 5.7 6 5.7z"/><path d="M12 20v-9"/><path d="M12 13.5C12 10 9.6 7.8 6 7.8c0 3.6 2.4 5.7 6 5.7z"/><path d="M12 11c0-3.2 2.2-5 6-5 0 3.6-2.4 5-6 5z"/><path d="M6 20h12"/></g></svg>
-<h3>Bảo trợ và tài trợ</h3><p>FarmBlock bảo trợ dự án và tài trợ chi phí thực hiện.</p></article>
-    <article class="o o4 vao" style="--i:1"><svg xmlns="http://www.w3.org/2000/svg" class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--fb-ic-accent, #B5E383)" stroke="none" d="M4.4 12h15.2l-2 6.5H6.4z"/><path d="M2.5 7.5h19l-3.6 11H6.1z"/><path d="M7.5 15h3.5M13.5 15h2.5"/></g></svg>
-<h3>Nguồn vốn</h3><p>FarmBlock thu xếp nguồn vốn cho từng giai đoạn của dự án.</p></article>
-    <article class="o anh o5 vao" style="--i:2"><img src="m/real-farmers.webp" alt="Bà con nông dân trong một buổi tập huấn của FarmBlock" loading="lazy" decoding="async"><div><h3>Đối tác</h3><p>FarmBlock kết nối nông hộ, chuyên gia và doanh nghiệp cùng tham gia.</p></div></article>
-  </div>
-</div></section>
-
-<section class="chuong dark" aria-labelledby="h-ch"><div class="wrap">
-  <h2 id="h-ch" class="vao">Ba giai đoạn</h2>
-  <div class="ba vao" id="ba">
-    <button class="ch mo" type="button" aria-expanded="true"><img src="m/season-dry.webp" alt="" loading="lazy"><span><b>Khảo sát</b><em>Lấy mẫu, đo đạc và ghi lại hiện trạng đất tại vườn.</em></span></button>
-    <button class="ch" type="button" aria-expanded="false"><img src="m/season-flower.webp" alt="" loading="lazy"><span><b>Đánh giá</b><em>Chuyên gia đọc số liệu, xác định đất đang thiếu gì và thừa gì.</em></span></button>
-    <button class="ch" type="button" aria-expanded="false"><img src="m/coffee-cherries.webp" alt="" loading="lazy"><span><b>Cải tạo</b><em>Điều chỉnh nước, phân bón và cách canh tác theo kết quả đánh giá.</em></span></button>
-  </div>
-</div></section>
-
-<section class="ket dark" id="ket"><video id="bm" muted loop playsinline preload="none"></video><div class="wrap">
-  <div class="to vao">Coming soon</div>
-  <p class="cung vao" style="--i:1">FarmBlock <span>×</span> <b class="nw">Phạm Tiến Dinh</b></p>
-  <p class="vao" style="--i:2">Thông tin chi tiết sẽ công bố <span class="nw">tại farmblock.vn.</span></p>
-  <div class="acts vao" style="--i:3"><button class="btn btn-thay" type="button" data-thay>Chuyên gia Phạm Tiến Dinh<svg aria-hidden="true"><use href="#arr"/></svg></button><a class="btn btn-glass" href="https://farmblock.vn/" target="_blank" rel="noopener">Xem farmblock.vn<svg aria-hidden="true"><use href="#ra"/></svg></a></div>
-</div></section>
 </main>
-<footer class="chan dark"><div class="wrap"><span>Dưới tầng đất, dự án do FarmBlock bảo trợ</span><a href="https://farmblock.vn/">farmblock.vn</a></div></footer>
-
-<dialog id="hop" class="dark" aria-labelledby="h-hop">
-  <button class="dong" type="button" id="dong" aria-label="Đóng lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="vong"><span class="ht" aria-hidden="true"></span><img src="m/chuyen-gia-dung.webp" loading="lazy" decoding="async" alt="Chuyên gia Phạm Tiến Dinh"></div>
-  <div class="hop">
-    <p class="nghe">Chuyên gia nông nghiệp</p>
-    <h2 id="h-hop">Phạm Tiến Dinh</h2>
-    <p class="vt">Hợp tác <span class="nw">hỗ trợ khoa học</span> <span class="nw">cho FarmBlock</span></p>
-    <p class="gt">Tư vấn chuyên môn trồng trọt, từ chọn đất, chọn giống đến chăm sóc và thu hoạch.</p>
-  </div>
-</dialog>
 
 </body>
 </html>

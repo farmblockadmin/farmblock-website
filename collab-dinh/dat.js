@@ -182,7 +182,9 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   else if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
 }), {threshold: [0, .02, .5]});
 [hero, gap, ...$$('.vao')].forEach(x => io.observe(x));
-sauTai(dungSong);
+sauTai(() => { dungSong(); ket.classList.add('nap'); });
+const bm = $('#bm'), ket = $('#ket');
+new IntersectionObserver(([e]) => { if (it || tietKiem) return; if (e.isIntersecting) { if (!bm.src) bm.src = 'm/binh-minh.mp4'; bm.play().catch(() => {}); } else bm.pause(); }, {rootMargin: '-2px'}).observe(ket);
 const io4 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('ngung', !e.isIntersecting)));
 $$('.btn-thay,.grad').forEach(x => io4.observe(x));
 

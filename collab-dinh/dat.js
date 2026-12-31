@@ -127,9 +127,9 @@ const HOT = Array.from({length: nho ? 90 : 220}, () => [ng(), ng(), .6 + ng() * 
 /* ---------- Hai cây cà phê bằng chấm sáng: mọc từ hạt bụi đất, gốc nối thẳng xuống bộ rễ ---------- */
 const cc = $('#cay'); let veCay = () => {}, gMem = it ? 1 : 0, gDich = 0;
 const taoCay = n => {
-  const la = [], qua = [], P = [], TAU = 6.2832, K = doc ? 15 : 14, hep = doc ? .8 : 1;
+  const la = [], qua = [], P = [], TAU = 6.2832, K = doc ? 15 : 14, hep = doc ? .92 : 1.04;
   for (let k = 0; k < K; k++) {
-    const y0 = .17 + .76 * Math.pow(k / (K - 1), .92), L = .1 + .27 * Math.pow(1 - Math.pow(k / (K - 1), 1.9), .7) * (.72 + .28 * Math.min(1, k / 3)) * hep;
+    const y0 = .17 + .76 * Math.pow(k / (K - 1), .92), L = (.15 + .25 * Math.pow(1 - Math.pow(k / (K - 1), 3), .8) * (.66 + .34 * Math.min(1, k / 4))) * hep;
     for (let b = 0; b < 2; b++) {
       const az = k * 1.72 + b * 3.1416 + (ng() - .5) * .6, Lb = L * (.8 + ng() * .4), len = .75 + .5 * y0, c = Math.cos(az), s = Math.sin(az), cho = r => [c * Lb * r, y0 + Lb * (len * r - (.95 + .1 * len) * r * r), s * Lb * r];
       for (let i = 0; i < 30; i++) { const r = ng(), q = cho(r); P.push([...q, y0 * .8 + r * .12, .42, 0]); }
@@ -143,7 +143,7 @@ const taoCay = n => {
   }
   for (let i = 0; i < n * .03; i++) { const y = ng(), a = ng() * TAU, r = .012 * (1.2 - y); P.push([Math.cos(a) * r + Math.sin(y * 7) * .008, y * .95, Math.sin(a) * r, y * .75, .25 + .4 * (Math.cos(a) * .5 + .5), 0]); }
   for (const [x, y, z, sinh, m, g0] of qua) for (let i = 0; i < 16; i++) {      // loại 1: quả (cây trái), loại 2: hoa trắng (cây phải)
-    const a = ng() * TAU, w = ng() * 2 - 1, h = Math.sqrt(1 - w * w), r = .0078; if (m < .62) P.push([x + Math.cos(a) * h * r, y + w * r, z + Math.sin(a) * h * r, sinh + .06, .5 + .5 * w, 1]);
+    const a = ng() * TAU, w = ng() * 2 - 1, h = Math.sqrt(1 - w * w), r = .0078; if (m < .34) P.push([x + Math.cos(a) * h * r, y + w * r, z + Math.sin(a) * h * r, sinh + .06, .5 + .5 * w, 1]);
     const c5 = g0 + Math.floor(ng() * 5) * TAU / 5, d = Math.sqrt(ng()) * .017; P.push([x + Math.cos(c5) * d, y + .006 + Math.sin(c5) * d * .8, z + (ng() - .5) * .008, sinh + .1, .6 + .4 * d / .017, 2]);
   }
   const moi = Math.max(8, Math.floor((n - P.length) / la.length));
@@ -161,7 +161,7 @@ const taoCay = n => {
 const dungCay = () => {
   const gl = cc.getContext('webgl', {alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance'}); if (!gl) return;
   const VC = `precision highp float;attribute vec4 a;attribute vec3 b;
-uniform vec2 R;uniform vec3 O;uniform float T,A,g,t,hor,gy,D,px,ben,quet,ld;varying vec4 c;
+uniform vec2 R;uniform vec3 O;uniform float T,A,g,t,hor,gy,D,px,chin,quet,ld;varying vec4 c;
 float h(float n){return fract(sin(n)*43758.5453);}
 void main(){
   float sinh=a.w,k=ld>.5?1.:clamp((g*1.35-sinh)/.32,0.,1.),e=1.-pow(1.-k,3.);vec3 p=a.xyz;float r=b.z;
@@ -175,43 +175,45 @@ void main(){
   }
   vec3 w=O+p*T;float s=D/(D+w.z);
   gl_Position=vec4((R.x*.5+w.x*s)/R.x*2.-1.,1.-(hor+(gy-hor)*s-w.y*s)/R.y*2.,clamp(w.z/(T*9.)*.9,-.95,.98),1.);
-  float xa=smoothstep(.15,5.5,w.z/T),v=exp(-pow((w.y/T-quet)*11.,2.));if(ld<.5&&(b.y>1.5&&ben<0.||b.y>.5&&b.y<1.5&&ben>0.)){gl_Position=vec4(9.);}
+  float xa=smoothstep(.15,5.5,w.z/T),v=exp(-pow((w.y/T-quet)*11.,2.));
   vec3 m;
   if(ld>.5){m=mix(vec3(.24,.17,.09),vec3(.5,.42,.2),b.x);}
   else if(b.y>1.5)m=mix(vec3(.62,.6,.42),vec3(1.,.99,.9),b.x);
   else if(b.y>.5)m=mix(vec3(.4,.05,.04),vec3(.98,.33,.2),b.x);
-  else{vec3 xanh=mix(vec3(.02,.11,.06),vec3(.55,.9,.4),b.x*b.x*1.3),vang=mix(vec3(.05,.15,.06),vec3(.93,.99,.58),b.x*b.x*1.3);m=mix(xanh,vang,ben*.5+.5);}
+  else{vec3 xanh=mix(vec3(.02,.11,.06),vec3(.55,.9,.4),b.x*b.x*1.3),vang=mix(vec3(.05,.15,.06),vec3(.93,.99,.58),b.x*b.x*1.3);m=mix(xanh,vang,smoothstep(-.3,.3,p.x)*.75);}
   m*=1.-.35*smoothstep(-.1,.32,p.z)*(1.-ld);
-  m+=v*(ben>0.?vec3(.42,.36,.18):vec3(.24,.42,.18))*(1.-ld)*(1.-xa);
+  m+=v*vec3(.3,.4,.18)*(1.-ld)*(1.-xa);
   m=mix(m,vec3(.36,.52,.4),xa*.75);
-  float al=(ld>.5?.75:smoothstep(0.,.12,k))*(1.-xa*.62);c=vec4(m,al);
+  float hq=ld>.5||b.y<.5?1.:b.y>1.5?1.-.72*smoothstep(0.,1.,(chin-.45+h(r*51.)*.3)*3.):smoothstep(0.,1.,(chin-.3-h(r*51.)*.3)*3.);float al=(ld>.5?.75:smoothstep(0.,.12,k))*(1.-xa*.62)*hq;if(al<.03)gl_Position=vec4(9.,9.,9.,1.);c=vec4(m,al);
   gl_PointSize=max(1.,px*s*(.75+.5*h(r*7.))*(b.y>.5&&ld<.5?1.1:1.));
 }`, FC = 'precision mediump float;varying vec4 c;void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25||c.a<.02)discard;gl_FragColor=vec4(c.rgb*c.a,c.a);}';
   const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, VC)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FC)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return; } gl.useProgram(pr);
-  const u = {}; for (const n of ['R', 'O', 'T', 'A', 'g', 't', 'hor', 'gy', 'D', 'px', 'ben', 'quet', 'ld']) u[n] = gl.getUniformLocation(pr, n);
+  const u = {}; for (const n of ['R', 'O', 'T', 'A', 'g', 't', 'hor', 'gy', 'D', 'px', 'chin', 'quet', 'ld']) u[n] = gl.getUniformLocation(pr, n);
   const goi = P => { const B = new Float32Array(P.length * 7); P.forEach((q, i) => { B.set(q, i * 7); B[i * 7 + 6] = ng(); }); const o = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW); return [o, P.length]; };
   const dat = []; for (let i = 0; i < (nho ? 5000 : 14000); i++) { const z = Math.pow(ng(), 1.7) * 7, x = (ng() * 2 - 1) * (1.6 + z * 1.3); dat.push([x, 0, z - .05, 0, ng(), 0]); }
   const cay = goi(taoCay(nho ? 46000 : 68000)), nen = goi(dat), la = gl.getAttribLocation(pr, 'a'), lb = gl.getAttribLocation(pr, 'b'); gl.enableVertexAttribArray(la); gl.enableVertexAttribArray(lb);
   const dung_ = ([o]) => { gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.vertexAttribPointer(la, 4, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(lb, 3, gl.FLOAT, false, 28, 16); };
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   let muc = 1, cu = 0, cham = 0, xoay = 0;
-  veCay = (t, W, H, G, x1, x2, xuong) => {
+  veCay = (t, W, H, G, x, lon, xuong, G1) => {
     const d = Math.min(devicePixelRatio || 1, nho ? 2 : 1.5), w = Math.round(W * d), h = Math.round(H * d); if (cc.width !== w || cc.height !== h) { cc.width = w; cc.height = h; }
     const dt = t - cu; cu = t; if (dt > .026 && dt < .2) { if (++cham > 40 && muc > .4) { muc *= .75; cham = 0; } } else if (cham > 0) cham -= .5;     // máy yếu thì bớt chấm
     gMem += (gDich - gMem) * Math.min(1, dt * 3.2); xoay += (nhin[0] - xoay) * .05;
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform2f(u.R, W, H);
-    const T = Math.min(H * (doc ? .54 : .62), W * (doc ? 1.2 : .5)), D = T * 1.9, hor = G - H * (doc ? .085 : .1) * (1 - xuong * .8);
+    const T = Math.min((G1 - (H < 520 ? 50 : 84)) * .93, W * .95), D = T * 2.2, hor = G - H * (doc ? .07 : .085) * (1 - xuong * .45);
     gl.uniform1f(u.T, T); gl.uniform1f(u.t, t); gl.uniform1f(u.hor, hor); gl.uniform1f(u.gy, G); gl.uniform1f(u.D, D); gl.uniform1f(u.quet, (t * .32) % 2.2 - .1); gl.uniform1f(u.g, gMem);
-    gl.uniform1f(u.ld, 1); gl.uniform1f(u.ben, 0); gl.uniform1f(u.A, 0); gl.uniform3f(u.O, 0, 0, 0); gl.uniform1f(u.px, 2 * d); dung_(nen); gl.drawArrays(gl.POINTS, 0, nen[1]);
+    gl.uniform1f(u.ld, 1); gl.uniform1f(u.chin, 0); gl.uniform1f(u.A, 0); gl.uniform3f(u.O, 0, 0, 0); gl.uniform1f(u.px, 2 * d); dung_(nen); gl.drawArrays(gl.POINTS, 0, nen[1]);
     gl.uniform1f(u.ld, 0); dung_(cay);
-    const ve = (x, z, ben, goc, n, px) => { gl.uniform3f(u.O, x, 0, z); gl.uniform1f(u.ben, ben); gl.uniform1f(u.A, goc); gl.uniform1f(u.px, px * d); gl.drawArrays(gl.POINTS, 0, Math.min(cay[1], Math.floor(n * muc))); };
-    const co = T / (doc ? 300 : 330) * (muc < 1 ? 1 / Math.sqrt(muc) : 1);
-    [1.5, 2.6, 3.9, 5.6].forEach((z, i) => { const s = D / (D + z * T), nua = W / 2 / s, b = T * .82; for (let x = b * .5; x < nua + b * .4; x += b) for (const q of [-1, 1]) ve(q * x, z * T, q, x + i * 2 + t * .02, (nho ? 7000 : 12000) / (1 + i), 1.9 * co / s * (.62 + i * .06)); });
-    ve(x1 - W / 2, 0, -1, t * .13 + xoay * .8, cay[1], (nho ? 1.25 : 1.55) * co); ve(x2 - W / 2, 0, 1, 1.9 - t * .13 + xoay * .8, cay[1], (nho ? 1.25 : 1.55) * co);
+    const ve = (x, z, T, goc, n, px) => { gl.uniform1f(u.T, T); gl.uniform3f(u.O, x, 0, z); gl.uniform1f(u.A, goc); gl.uniform1f(u.px, px * d); gl.drawArrays(gl.POINTS, 0, Math.min(cay[1], Math.floor(n * muc))); };
+    const co = T / 300 * (muc < 1 ? 1 / Math.sqrt(muc) : 1), nho_ = T * .7;
+    gl.uniform1f(u.chin, .55);       // hàng cây phía sau, chừa lối giữa cho cây chính
+    [1.7, 2.6, 3.7, 5, 6.6].forEach((z, i) => { const s = D / (D + z * T), nua = W / 2 / s, b = T * .62; for (let k = 0, X = T * .62; X < nua + b * .4; k++, X = T * .62 + k * b) for (const q of [-1, 1]) ve(q * X, z * T, nho_, X + i * 2 + t * .02, (nho ? 5200 : 9000) / (1 + i * .8), 1.7 * co / s * (.5 + i * .05)); });
+    gl.uniform1f(u.chin, tron(.6, 1, lon)); gl.uniform1f(u.g, gMem * (.5 + .5 * lon));
+    ve(x - W / 2, 0, T * (.68 + .32 * lon), t * .13 + xoay * .8, cay[1], (nho ? 1.2 : 1.45) * co * (.7 + .3 * lon));
   };
 };
-let canh = [1, 1, 1, 0, 0, 0], pg = 0, thayGap = false, neoW = [0, 0], reCu = '';
+let canh = [1, 1, 1, 0, 0, 0, 1], pg = 0, thayGap = false, neoW = [0, 0], reCu = '';
 const NHIP = it ? [] : [0, 1].flatMap(b => [0, 1, 2].map(i => { const e = document.createElement('i'); e.className = 'nhip n' + b; rc.after(e); return [e, b, i]; }));
 let diemRe = null, gRe = 0, dangCu = 0;
 function dungRe(n, dm) {
@@ -225,13 +227,13 @@ function veNhip(t) {        // nhịp sáng chạy từ hai tên xuống chỗ g
 }
 function veRe() {
   const khoa = pg + '|' + rc.clientWidth + '|' + rc.clientHeight + '|' + neoW; if (khoa === reCu) return; reCu = khoa;
-  const [W, H] = coCanvas(rc, rx, nho ? 2 : 1.5), cx = rx, xuong = tron(.16, .56, pg), G0 = H * (doc ? .7 : .77), G = G0 + (H * .26 - G0) * xuong, gan = tron(.16, .5, pg);
-  tren.style.transform = `translateY(${(G - H).toFixed(1)}px)`; canh = [W, H, G, 0, 0, xuong];
+  const [W, H] = coCanvas(rc, rx, nho ? 2 : 1.5), cx = rx, xuong = tron(.16, .56, pg), G0 = H * (doc ? .6 : .66), yc = chot.offsetTop, G1 = Math.min(H * (doc ? .475 : .5), yc - H * .21), G = G0 + (G1 - G0) * xuong, gan = tron(.16, .5, pg);
+  tren.style.transform = `translateY(${(G - H).toFixed(1)}px)`; canh = [W, H, G, W / 2, tron(.2, .84, pg), xuong, G1];
   const gan_ = nho ? 32 : 62, tong = neoW[0] + neoW[1] + gan_, s = Math.min(1, (W - 24) / tong), ax = W / 2 + (-tong / 2 + neoW[0] / 2) * s, bx = W / 2 + (tong / 2 - neoW[1] / 2) * s;
   const nx1 = W * .25 + (ax - W * .25) * gan, nx2 = W * .75 + (bx - W * .75) * gan, ny = G, xx = W / 2 + (-tong / 2 + neoW[0] + gan_ / 2) * s;
   const dat_ = (e, x, y, k) => { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${k.toFixed(3)})`; };
   const s1 = s * (nho ? 1 : 1.4 - .4 * tron(.16, .4, pg)); dat_(neo[0], nx1, ny, s1); dat_(neo[2], nx2, ny, s1); dat_(neo[1], xx, ny, tron(.44, .54, pg) * 1.15 + .001); neo[1].style.opacity = tron(.44, .5, pg);
-  const mo = 1 - tron(.12, .24, pg); phu.forEach(e => { e.style.opacity = mo; e.style.transform = `translateY(${G.toFixed(1)}px)`; }); canh[3] = nx1; canh[4] = nx2;
+  const mo = 1 - tron(.12, .24, pg); phu.forEach(e => { e.style.opacity = mo; e.style.transform = `translateY(${G.toFixed(1)}px)`; }); canh[3] = W / 2 + (xx - W / 2) * gan;
   const kc = tron(.8, .9, pg); chot.style.opacity = kc; chot.style.transform = `translate(-50%,${((1 - kc) * 26).toFixed(1)}px)`;
   cx.clearRect(0, 0, W, H); diemRe = null; if (G > H - 1) return;
   // lòng đất: các tầng sáng dần tới tối, có hạt
@@ -240,12 +242,12 @@ function veRe() {
   cx.fillStyle = nen; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W + 12; x += 12) cx.lineTo(x, bo(x)); cx.lineTo(W, H); cx.fill();
   for (let i = 1; i < 6; i++) { const y = G + H * (.05 + .125 * i * (.7 + i * .06)); cx.strokeStyle = `rgba(245,228,161,${(.13 - i * .018).toFixed(3)})`; cx.lineWidth = 1; cx.beginPath(); for (let x = 0; x <= W + 16; x += 16) { const Y = y + Math.sin(x * .006 + i * 1.9) * 12 + Math.sin(x * .017 + i) * 5; x ? cx.lineTo(x, Y) : cx.moveTo(x, Y); } cx.stroke(); }
   for (const [x, y, r, a] of HOT) { const Y = G + 14 + y * H * .74; if (Y > H) continue; cx.fillStyle = `rgba(214,170,120,${(.34 * a * (1 - y)).toFixed(3)})`; cx.beginPath(); cx.arc(x * W, Y, r, 0, 7); cx.fill(); }
-  const g = tron(.18, .8, pg), sau = H * .42, amp = Math.min(W * .06, 62), A = [W / 2 - ax, bx - W / 2], lx0 = xx;
+  const g = tron(.12, .76, pg), sau = Math.min(H * .27, (yc - G1) * 1.02), amp = Math.min(W * .06, 62), A = [W / 2 - ax, bx - W / 2], lx0 = xx;
   const diem = (b, u) => { const k = tron(0, .46, u), f = Math.max(0, u - .3) / .7 * Math.PI * 2.6, dau = b ? 1 : -1, r = (b ? bx - lx0 : lx0 - ax) * (1 - k) + amp * k * (1 - .35 * u); return [lx0 + dau * r * Math.cos(f) + Math.sin(u * 17 + b * 3) * 3, G + 6 + u * sau, dau * Math.sin(f)]; };
   diemRe = diem; gRe = g; cx.lineCap = cx.lineJoin = 'round';
   const bo_ = new Map();
   // rễ con trước, rễ cái sau
-  const dm = Math.min(W * (nho ? .3 : .37), 620);
+  const dm = Math.min(W * (nho ? .3 : .34), H * .55);
   if (dangCu !== dm) { dangCu = dm; for (const n of RE) dungRe(n, dm); }
   const them = (kh, P, x0, y0, c) => {
     let D = bo_.get(kh); if (!D) bo_.set(kh, D = new Path2D());

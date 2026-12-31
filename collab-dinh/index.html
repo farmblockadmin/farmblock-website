@@ -24,7 +24,7 @@
 <link rel="preload" href="m/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="m/hero-dt.webp" as="image" fetchpriority="high" media="(max-width:860px) and (orientation:portrait)">
 <link rel="preload" href="m/hero.webp" as="image" fetchpriority="high" media="not all and (max-width:860px) and (orientation:portrait)">
-<script src="dat.js?v=5f49589c" defer></script>
+<script src="dat.js?v=b58d49ce" defer></script>
 <style>
 @font-face{font-family:Archivo;src:url(m/archivo.woff2) format("woff2");font-weight:400 600;font-stretch:100% 108%;font-display:swap}
 :root{color-scheme:light;
@@ -146,9 +146,9 @@ p{text-wrap:pretty}
 .o.lime{background:var(--lime)}.o.lime p{color:var(--g600)}
 .o.toi{background:var(--g800);color:var(--on-dark)}.o.toi p{color:var(--on-dark-2)}.o.toi .ic{color:var(--on-dark)}
 .o1{grid-column:span 7;min-height:500px}.o2{grid-column:span 5}.o3,.o4,.o5{grid-column:span 4}
-.thayo{align-items:flex-start;gap:20px;background:#2C3E22}
-.thayo img{object-position:50% 92%}
-.thayo.anh::after{background:linear-gradient(180deg,rgba(12,31,16,0) 42%,rgba(12,31,16,.8) 66%,rgba(12,31,16,.96) 88%)}
+.thayo{align-items:flex-start;gap:20px;background:linear-gradient(180deg,#263F31,#2F5342 60%)}
+.thayo img{left:auto;right:-3%;top:0;width:auto;height:84%;aspect-ratio:900/1092;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
+.o.thayo.anh::after{background:linear-gradient(180deg,rgba(12,31,16,0) 40%,rgba(12,31,16,.86) 66%,#0C1F10 82%)}
 .thayo>.btn{z-index:1}
 .thayo>div,.thayo>.btn{position:relative}
 
@@ -212,15 +212,15 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gr
   .gap{height:330vh}.song{height:340vh}
   .phu{padding:0 12px}
   .o5{min-height:300px!important}.o.anh::after{background:linear-gradient(180deg,rgba(6,24,14,0) 30%,rgba(6,24,14,.88) 78%)}
-  .luoi{gap:12px}.o,.o1{grid-column:1/-1;min-height:230px}.o1{min-height:380px}.thayo{min-height:500px}.thayo img{top:auto;bottom:0;height:122%}.thayo.anh::after{background:linear-gradient(180deg,rgba(12,31,16,0) 44%,rgba(12,31,16,.82) 68%,rgba(12,31,16,.96) 88%)}
+  .luoi{gap:12px}.o,.o1{grid-column:1/-1;min-height:230px}.o1{min-height:380px}.thayo{min-height:500px}
   .ba{flex-direction:column;height:auto;gap:12px}.ch,.ch.mo{flex:none;width:100%;height:250px;cursor:default}.ch img,.ch.mo img{filter:none;transform:none;transition:none}.ch em{width:auto}.ch::after{background:linear-gradient(180deg,rgba(6,20,11,0) 22%,rgba(6,20,11,.62) 58%,rgba(6,20,11,.92))}.ch em{color:var(--on-dark)}
   .thanh span{display:none}.thanh{top:104px;bottom:auto;padding:0;background:none;gap:8px}.thanh b{width:34px}
   .pha{top:132px}.pha h2{font-size:clamp(2.4rem,12vw,3.6rem)}.pha p{margin-top:12px}
 }
 @media (min-width:600px) and (max-width:860px){
-  .thayo img{height:100%;object-position:50% 58%}
   .o3,.o4{grid-column:span 6}.ba{flex-direction:row}.ch,.ch.mo{flex:1;width:auto;height:380px}.ch b{font-size:1.75rem}
 }
+@media (max-width:599px){.thayo img{right:0;width:100%;height:auto;-webkit-mask:none;mask:none}}
 /* điện thoại cầm ngang */
 @media (max-height:520px) and (orientation:landscape){
   .hero,.dinh{min-height:0}.nav{top:8px}.bar{min-height:50px;padding-top:2px;padding-bottom:2px}.mk{width:30px;height:30px}.wm{height:14px}
@@ -296,7 +296,7 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gr
   <h2 id="h-vai" class="vao">Số liệu từ công nghệ.<br>Kết luận từ chuyên gia.</h2>
   <div class="luoi">
     <article class="o anh o1 vao"><img src="m/dev-camera.webp" alt="Cột camera chạy pin mặt trời giữa các hàng cà phê" style="object-position:50% 40%" loading="lazy" decoding="async"><div><h3>Công nghệ</h3><p>Camera, trạm thời tiết và đầu đo đất ghi số liệu <span class="nw">ngay tại vườn.</span></p></div></article>
-    <article class="o anh thayo dark o2 vao" style="--i:1"><img src="m/chuyen-gia-vuon.webp" alt="Chân dung chuyên gia Phạm Tiến Dinh" loading="lazy" decoding="async"><div><h3>Chuyên gia <span class="nw">nông nghiệp</span></h3><p>Hợp tác hỗ trợ khoa học <span class="nw">cho FarmBlock.</span></p></div><button class="btn btn-thay" type="button" data-thay>Phạm Tiến Dinh<svg aria-hidden="true"><use href="#arr"/></svg></button></article>
+    <article class="o anh thayo dark o2 vao" style="--i:1"><img src="m/chuyen-gia-vest.webp" alt="Chân dung chuyên gia Phạm Tiến Dinh" loading="lazy" decoding="async"><div><h3>Chuyên gia <span class="nw">nông nghiệp</span></h3><p>Hợp tác hỗ trợ khoa học <span class="nw">cho FarmBlock.</span></p></div><button class="btn btn-thay" type="button" data-thay>Phạm Tiến Dinh<svg aria-hidden="true"><use href="#arr"/></svg></button></article>
     <article class="o lime o3 vao"><svg xmlns="http://www.w3.org/2000/svg" class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--fb-ic-accent, #F2F8EA)" stroke="none" d="M12 13.5C12 10 9.6 7.8 6 7.8c0 3.6 2.4 5.7 6 5.7z"/><path d="M12 20v-9"/><path d="M12 13.5C12 10 9.6 7.8 6 7.8c0 3.6 2.4 5.7 6 5.7z"/><path d="M12 11c0-3.2 2.2-5 6-5 0 3.6-2.4 5-6 5z"/><path d="M6 20h12"/></g></svg>
 <h3>Bảo trợ và tài trợ</h3><p>FarmBlock bảo trợ dự án và tài trợ chi phí thực hiện.</p></article>
     <article class="o o4 vao" style="--i:1"><svg xmlns="http://www.w3.org/2000/svg" class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--fb-ic-accent, #B5E383)" stroke="none" d="M4.4 12h15.2l-2 6.5H6.4z"/><path d="M2.5 7.5h19l-3.6 11H6.1z"/><path d="M7.5 15h3.5M13.5 15h2.5"/></g></svg>
@@ -325,7 +325,7 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gr
 
 <dialog id="hop" class="dark" aria-labelledby="h-hop">
   <button class="dong" type="button" id="dong" aria-label="Đóng lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="vong"><img src="m/chuyen-gia-vuon.webp" width="1000" height="1213" loading="lazy" decoding="async" alt="Chân dung Phạm Tiến Dinh"></div>
+  <div class="vong"><img src="m/chuyen-gia-vest.webp" width="900" height="1092" loading="lazy" decoding="async" alt="Chân dung Phạm Tiến Dinh"></div>
   <div class="hop">
     <p class="nghe">Chuyên gia nông nghiệp</p>
     <h2 id="h-hop">Phạm Tiến Dinh</h2>

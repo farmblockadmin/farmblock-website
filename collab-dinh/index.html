@@ -184,18 +184,25 @@ p{text-wrap:pretty}
 .chan a{display:inline-flex;align-items:center;min-height:44px}
 
 /* hộp chuyên gia */
-dialog{margin:auto;border:0;border-radius:var(--r-lg);width:min(520px,calc(100% - 32px));padding:0;background:var(--g800);color:var(--on-dark);overflow:hidden}
-dialog::backdrop{background:rgba(6,18,10,.72)}
-dialog[open]{animation:mo .6s var(--ease)}
-@keyframes mo{from{opacity:0;transform:translateY(30px) scale(.96)}}
-.vong{position:relative;height:240px;overflow:hidden;background:var(--g900)}
-.vong i{position:absolute;left:50%;top:54%;width:90px;height:90px;margin:-45px;border-radius:50%;border:1.5px solid var(--lime);opacity:0;animation:lan 4.8s linear infinite;animation-delay:calc(var(--i)*-.8s)}
-@keyframes lan{0%{transform:scale(.4);opacity:0}15%{opacity:.8}100%{transform:scale(6);opacity:0}}
-.vong svg{position:absolute;left:50%;top:54%;width:76px;height:76px;margin:-38px}
-.hop{padding:28px clamp(22px,5vw,36px) 34px}
-.hop h2{white-space:nowrap;font-size:clamp(1.35rem,6.6vw,2.2rem);font-weight:500}
-.hop p{margin:12px 0 24px;color:var(--on-dark-2)}
-.dong{background:rgba(238,246,230,.1);color:#fff}.dong:hover{background:rgba(238,246,230,.18)}
+dialog{margin:auto;border:0;border-radius:var(--r-lg);width:min(860px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;background:var(--g800);color:var(--on-dark);overflow:hidden;box-shadow:0 40px 120px -20px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(6,18,10,.78)}
+dialog[open]{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);animation:mo .6s var(--ease)}
+@keyframes mo{from{opacity:0;transform:translateY(30px) scale(.97)}}
+.vong{position:relative;overflow:hidden;background:#2A4636}
+.vong img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 0}
+.hop{padding:48px 44px;overflow:auto;display:flex;flex-direction:column;justify-content:center;min-height:min(520px,calc(100dvh - 32px))}
+.hop .nghe{color:var(--lime);font-weight:500;font-size:1.125rem}
+.hop h2{white-space:nowrap;margin:8px 0 10px;font-size:clamp(1.9rem,4.4vw,3rem);font-weight:600}
+.hop .vt{font-size:1.1875rem;color:var(--on-dark)}
+.hop .gt{margin:28px 0 0;color:var(--on-dark-2);text-wrap:pretty}
+.dong{position:absolute;z-index:2;top:16px;right:16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--g600);color:#fff;transition:background-color .25s,transform .35s var(--ease)}
+.dong:hover{background:var(--g500)}.dong:active{transform:scale(.92)}.dong svg{width:20px;height:20px}
+@media (max-width:760px) and (orientation:portrait){
+  dialog[open]{display:block;overflow:auto;overscroll-behavior:contain}
+  .dong{position:sticky;top:14px;margin:14px 14px -60px auto}
+  .vong{height:min(92vw,50dvh,400px)}.vong img{object-position:50% 8%}.vong::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--g800))}
+  .hop{display:block;min-height:0;padding:12px 24px 34px;overflow:visible}.hop h2{font-size:clamp(1.7rem,8.4vw,2.2rem)}.hop .gt{margin:18px 0 0}
+}
 
 .vao{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i,0)*.08s)}
 .vao.on{opacity:1;transform:none}
@@ -226,7 +233,7 @@ dialog[open]{animation:mo .6s var(--ease)}
   .phu{top:calc(50% + 34px)}.neo .btn{min-height:46px}.chot{bottom:12px}.chot h2{font-size:1.75rem}.chot p{margin-top:4px;font-size:1rem;max-width:none}
   .pha{top:72px}.pha h2{font-size:2.1rem}.pha p{margin-top:6px;font-size:1.0625rem;max-width:40em}.thanh{bottom:10px}
   .ket{padding:76px 0 32px}.ket .to{font-size:clamp(3.2rem,10vw,5.4rem)}.ket .cung{font-size:1.6rem;margin-top:10px}.ket .cung+p{margin-top:4px;font-size:1.0625rem}
-  .ch,.ch.mo{height:270px}.vong{height:110px}.hop{padding:18px 28px 22px}.hop p{margin:6px 0 14px}
+  .ch,.ch.mo{height:270px}dialog{height:calc(100dvh - 32px)}.hop{padding:24px 30px}.hop h2{font-size:1.75rem}
 }
 @media (max-width:350px){.thayo>.btn{padding:0 1.05em}.bar{padding-left:12px;gap:8px}.sap{padding:0 10px}.wm{height:13px}.mk{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){
@@ -320,8 +327,14 @@ dialog[open]{animation:mo .6s var(--ease)}
 <footer class="chan dark"><div class="wrap"><span>Dưới tầng đất, dự án do FarmBlock bảo trợ</span><a href="https://farmblock.vn/">farmblock.vn</a></div></footer>
 
 <dialog id="hop" class="dark" aria-labelledby="h-hop">
-  <div class="vong" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><svg><use href="#logo"/></svg></div>
-  <div class="hop"><h2 id="h-hop">Phạm Tiến Dinh</h2><p>Chuyên gia nông nghiệp, hợp tác <span class="nw">hỗ trợ khoa học</span> <span class="nw">cho FarmBlock.</span></p><button class="btn dong" type="button" id="dong">Đóng lại</button></div>
+  <button class="dong" type="button" id="dong" aria-label="Đóng lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="vong"><img src="m/chuyen-gia.webp" width="900" height="1092" loading="lazy" decoding="async" alt="Chân dung Phạm Tiến Dinh"></div>
+  <div class="hop">
+    <p class="nghe">Chuyên gia nông nghiệp</p>
+    <h2 id="h-hop">Phạm Tiến Dinh</h2>
+    <p class="vt">Hợp tác <span class="nw">hỗ trợ khoa học</span> <span class="nw">cho FarmBlock</span></p>
+    <p class="gt">Tư vấn chuyên môn trồng trọt, từ chọn đất, chọn giống đến chăm sóc và thu hoạch.</p>
+  </div>
 </dialog>
 
 </body>

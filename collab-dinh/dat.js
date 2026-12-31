@@ -177,10 +177,10 @@ function cuon() {            // chạy một lần mỗi khung hình, không đo
 addEventListener('scroll', () => { canCuon = true; }, {passive: true}); addEventListener('resize', doVt); new ResizeObserver(doVt).observe(document.body); doVt(); cuon();
 
 const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.target === hero) { thayHero = e.isIntersecting; if (thayHero) phatHero(); else vid.pause(); }
-  else if (e.target === gap) { thayGap = e.intersectionRatio > .5; if (!e.isIntersecting) tGap = -1; }
+  if (e.target === hero) { thayHero = e.intersectionRatio > .01; if (thayHero) phatHero(); else vid.pause(); }
+  else if (e.target === gap) { thayGap = e.intersectionRatio > .5; if (e.intersectionRatio < .02) tGap = -1; }
   else if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
-}), {threshold: [0, .5]});
+}), {threshold: [0, .02, .5]});
 [hero, gap, ...$$('.vao')].forEach(x => io.observe(x));
 sauTai(dungSong);
 const io4 = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('ngung', !e.isIntersecting)));

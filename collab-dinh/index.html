@@ -112,16 +112,12 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.5em) rotate(4deg);ani
 .cg .vt{font-size:1.1875rem}
 p{text-wrap:pretty}
 
-/* màn cuối: ba giai đoạn ở trên, Coming soon ở dưới */
+/* màn cuối: Coming soon */
 .ket{position:relative;min-height:max(100svh,560px);display:grid;overflow:hidden;color:#fff;background:#1c1a17 center/cover;isolation:isolate}
 .ket.nap{background-image:url(m/binh-minh.jpg)}
 .ket video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.ket::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,20,10,.8),rgba(8,22,12,.52) 34%,rgba(8,20,11,.06) 60%,rgba(8,20,11,.86))}
-.ket .wrap{display:flex;flex-direction:column;justify-content:space-between;gap:48px;padding:clamp(112px,17vh,170px) 0 clamp(40px,7vh,76px)}
-.ba{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,44px)}
-.ba li{border-top:1px solid rgba(238,246,230,.34);padding-top:18px}
-.ba b{display:block;font-size:clamp(1.6rem,2.3vw,2.1rem);font-weight:500;letter-spacing:-.02em;line-height:1.2}
-.ba span{display:block;margin-top:8px;color:var(--on-dark-2);max-width:23em;text-wrap:pretty}
+.ket::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,20,10,.62),rgba(8,20,11,.12) 30%,rgba(8,20,11,.3) 62%,rgba(8,20,11,.78))}
+.ket .wrap{display:flex;flex-direction:column;justify-content:center;padding:96px 0 72px}
 .cuoi{text-align:center}
 .ket .to{font-size:clamp(2.9rem,14.6vw,13.2rem);font-weight:500;font-stretch:104%;letter-spacing:-.055em;line-height:1;white-space:nowrap;text-shadow:0 6px 60px rgba(8,20,11,.4)}
 .cuoi p{margin-top:clamp(14px,2.2vh,24px);font-size:clamp(1.125rem,1.5vw,1.375rem);color:var(--on-dark)}
@@ -151,12 +147,10 @@ p{text-wrap:pretty}
   .tin{order:3;margin:1.2svh auto 0;padding:0;border:0;font-size:1rem;line-height:1.45}
 }
 @media (max-width:640px){
-  .ket .wrap{padding:calc(80px + 3svh) 0 max(28px,5svh);gap:32px}.ba{grid-template-columns:minmax(0,1fr);gap:clamp(14px,2.4svh,22px)}.ba li{padding-top:clamp(12px,2svh,18px)}.ba b{font-size:1.5rem}.ba span{margin-top:4px;font-size:1.0625rem;line-height:1.45}
-}
+  }
 /* điện thoại cầm ngang */
 @media (max-height:520px) and (orientation:landscape){
-  .ket{min-height:100svh}.ket .wrap{padding:76px 0 18px;gap:16px}.ba li{padding-top:10px}.ba b{font-size:1.375rem}.ba span{margin-top:2px;font-size:1rem;line-height:1.4}.ket .to{font-size:clamp(3.2rem,11vw,5.6rem)}.cuoi p{margin-top:6px;font-size:1.0625rem}
-  .hero,.gap{min-height:0}.nav{top:8px}.bar{min-height:50px;padding-top:2px;padding-bottom:2px}.mk{width:30px;height:30px}.wm{height:14px}
+  .ket{min-height:100svh}.ket .wrap{padding:66px 0 18px}  .hero,.gap{min-height:0}.nav{top:8px}.bar{min-height:50px;padding-top:2px;padding-bottom:2px}.mk{width:30px;height:30px}.wm{height:14px}
   .copy{bottom:18px}h1{font-size:clamp(2.8rem,9vw,5rem);line-height:1.05}h1 .l{display:inline}.lead{margin-top:6px;font-size:1.0625rem}
   .acts{flex-direction:row;margin-top:18px;gap:14px}.acts .btn{width:auto;min-height:48px}
   .trai,.cg figcaption{padding:0;bottom:16px}.trai{padding-bottom:16px}.trai h2{font-size:2.3rem}
@@ -215,14 +209,9 @@ p{text-wrap:pretty}
 </section>
 
 <section class="ket dark" id="ket" aria-labelledby="h-ket"><video id="bm" muted loop playsinline preload="none" aria-hidden="true"></video><div class="wrap">
-  <ol class="ba">
-    <li class="vao"><b>Khảo sát</b><span>Lấy mẫu, đo đạc và ghi lại hiện trạng đất tại vườn.</span></li>
-    <li class="vao" style="--i:1"><b>Đánh giá</b><span>Chuyên gia đọc số liệu, xác định đất đang thiếu gì và thừa gì.</span></li>
-    <li class="vao" style="--i:2"><b>Cải tạo</b><span>Điều chỉnh nước, phân bón và cách canh tác theo kết quả đánh giá.</span></li>
-  </ol>
   <div class="cuoi">
-    <h2 id="h-ket" class="to vao" style="--i:2" lang="en">Coming soon</h2>
-    <p class="vao" style="--i:3">Thông tin chi tiết sẽ công bố tại <a href="https://farmblock.vn/" target="_blank" rel="noopener">farmblock.vn</a></p>
+    <h2 id="h-ket" class="to vao" lang="en">Coming soon</h2>
+    <p class="vao" style="--i:2">Thông tin chi tiết sẽ công bố tại <a href="https://farmblock.vn/" target="_blank" rel="noopener">farmblock.vn</a></p>
   </div>
 </div></section>
 </main>

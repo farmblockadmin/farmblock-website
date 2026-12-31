@@ -321,6 +321,11 @@ if (nho) ch.forEach(b => { b.classList.add('mo'); b.tabIndex = -1; b.removeAttri
 else ch.forEach(b => { b.addEventListener('click', () => moCh(b)); b.addEventListener('focus', () => moCh(b)); b.addEventListener('pointerenter', () => moCh(b)); });
 
 /* ---------- Cuộn và vòng vẽ ---------- */
+// hoạ tiết ô vuông của FarmBlock sau lưng chuyên gia, thỉnh thoảng lật một ô
+const MAU_O = ['bars', 'ring', 'hour', 'ring', 'lines', 'hour', 'ring', 'star', 'ring', 'bars', 'hour', 'lines'];
+$$('.ht').forEach((h, r) => { h.innerHTML = Array.from({length: 12 * 9}, (_, i) => `<svg><use href="#m-${MAU_O[(i % 12 * 5 + (i / 12 | 0) * 7 + (i / 12 | 0) % 3 + r) % 12]}"/></svg>`).join('');
+  if (!it) { let thay = false; new IntersectionObserver(([e]) => { thay = e.isIntersecting; }).observe(h); setInterval(() => { if (thay && !document.hidden) h.children[(Math.random() * 6 | 0) * 12 + (Math.random() * 7 | 0)].classList.toggle('lat'); }, 1100); } });
+
 const nav = $('#nav');
 let vt = {}, canCuon = true, pCu = -1, kCu = -1;
 const doVt = () => { const tr = e => e.getBoundingClientRect().top + scrollY; vt = {H: innerHeight, hero: hero.offsetHeight, loi: tr(loi), loiH: loi.offsetHeight, gap: tr(gap), gapH: gap.offsetHeight - gap.firstElementChild.offsetHeight, song: tr(song), songH: song.offsetHeight - song.firstElementChild.offsetHeight || 1}; canCuon = true; };
